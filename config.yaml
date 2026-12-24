@@ -80,7 +80,9 @@ qualite:
   tasmax: {min: -30.0, max: 60.0, moyenne_min: 10.0, moyenne_max: 40.0}
   pr:     {min: 0.0, max: 500.0, total_annuel_max: 1500.0}
 
-indicateurs: [TXmoy, TXx, TX35, VCJ, PRtot, R1, CDD, RX1]
+indicateurs_par_variable:
+  tasmax: [TXmoy, TXx, TX35, VCJ]
+  pr: [PRtot, R1, CDD, RX1]
 pluie_seche_mm_an: 50.0        # sous ce total passé, changement donné en mm et non en %
 
 limites:

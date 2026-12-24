@@ -26,7 +26,7 @@ Petit : des chemins et des résumés, jamais des tableaux de données.
 | `bilan` | `BilanIncertitude` | Évaluateur |
 | `faits` | liste de `Fait` | Code |
 | `brouillon` | section → texte avec étiquettes | Rédacteur |
-| `verification` | `RapportVerification` | Vérificateur |
+| `verification` | `GrilleVerification` | Vérificateur |
 | `essais` | boucle → nombre | Code |
 | `appels_llm` | entier | Client LLM |
 | `alertes` | liste, on ajoute sans effacer | Tous |
@@ -38,12 +38,14 @@ Les champs exacts sont dans la ligne « Schéma » de chaque prompt de `src/llm/
 
 | Contrat | Contrôles en plus de la forme |
 |---|---|
-| `Plan` | Valeurs prises dans `config.yaml` ; étapes dans le bon ordre ; si `hors_perimetre`, une raison |
-| `SelectionModeles` | 5 retenus, 2 remplaçants, noms connus, sans doublon |
-| `ChoixMethode` | Méthode connue ; réglage dans la liste autorisée |
-| `BilanIncertitude` | Au plus 4 messages solides et 3 fragiles |
-| `Fait` | Créé **par le code** : `id`, `indicateur`, `zone`, `periode`, `scenario`, `valeur`, `borne_basse`, `borne_haute`, `unite`, `accord`, `formule_autorisee` |
-| `RapportVerification` | Une erreur a une section, une phrase et une correction |
+| `Plan` | Valeurs prises dans `config.yaml` ; les cinq étapes, dans l'ordre ; indicateurs cohérents avec les variables ; si `hors_perimetre`, une raison et des listes vidées |
+| `DecisionImprevu` | Action parmi trois ; une alerte si on continue |
+| `SelectionModeles` | Noms connus, sans doublon entre les listes. Le nombre (1 pour le socle, 5 pour la cible) est contrôlé par le Collecteur |
+| `ChoixMethode` | Méthode connue ; réglage dans la liste autorisée, obligatoire pour réessayer |
+| `BilanIncertitude` | Au plus 4 messages solides et 3 fragiles ; aucun chiffre libre |
+| `Section` | Titre et paragraphes non vides |
+| `Fait` | Créé **par le code** : `id`, `indicateur`, `zone`, `periode`, `scenario`, `valeur`, `borne_basse`, `borne_haute`, `unite`, `accord`, `etiquette`, `formule_autorisee`. Avec un seul modèle : ni bornes ni accord |
+| `GrilleVerification` | Sept critères notés 0 ou 1 par section ; une erreur a une section, un critère, une phrase et une correction |
 
 **Forme et sens sont deux contrôles différents.** Un JSON valide peut citer un score faux. Le code compare donc `score_cite` et `scores_cites` au vrai tableau.
 

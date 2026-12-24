@@ -45,7 +45,7 @@ Le Rédacteur écrit `{{F012}}` à la place d'un chiffre. Le code remplace cette
 | Downscaler-Statistique | La méthode principale par variable | `ChoixMethode` | Meilleur score parmi les méthodes acceptées |
 | Évaluateur-Incertitude | Messages solides et fragiles | `BilanIncertitude` | Source calculée, phrases types |
 | Rédacteur-Rapport | Les phrases | Sections avec étiquettes | Rapport à trous |
-| Vérificateur | La clarté du texte | `RapportVerification` | Contrôles par code seulement |
+| Vérificateur | La clarté du texte | `GrilleVerification` | Contrôles par code seulement |
 
 Détails, contrats et graphe : `docs/ARCHITECTURE.md`.
 

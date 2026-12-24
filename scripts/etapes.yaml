@@ -17,3 +17,19 @@
       attendu: "SONDES TERMINÉES"
       limite_s: 1800
       montrer: 30
+
+"1.2":
+  titre: Journal et contrats
+  controles:
+    - nom: Tests automatiques
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      montrer: 2
+    - nom: Trace d'essai, avec accents et clé masquée
+      commande: [python, scripts/lire_trace.py, --essai]
+      attendu: "(?s)MASQUÉ.*alerte 1"
+      montrer: 12
+    - nom: Trace complète d'un seul type
+      commande: [python, scripts/lire_trace.py, essai_journal, --type, llm, --complet]
+      attendu: "évoluer"
+      montrer: 5

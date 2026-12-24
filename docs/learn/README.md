@@ -12,5 +12,6 @@ Une fiche par étape, à lire **avant** le commit : il faut pouvoir expliquer l'
 | Étape | Français | Arabe | Notions principales |
 |---|---|---|---|
 | 1.1 | `phase-1/etape-1.1.md` | `ar/phase-1/etape-1.1.md` | dépôt, environnement, test, Git, unités, grille, EQM, QDM |
+| 1.2 | `phase-1/etape-1.2.md` | `ar/phase-1/etape-1.2.md` | JSON, trace, contrat, forme et sens |
 
 Le modèle d'une fiche : `_MODELE.md`.

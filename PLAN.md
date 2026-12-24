@@ -368,6 +368,7 @@ Types : llm, outil, decision, boucle, alerte
 | Contrat | Champs | Contrôles |
 |---|---|---|
 | `Plan` | `hors_perimetre`, `raison_hors_perimetre`, `zones`, `variables`, `scenarios`, `periodes`, `indicateurs`, `etapes`, `hypotheses`, `justification` | Valeurs de `config.yaml` ; étapes dans l'ordre ; indicateurs cohérents avec les variables |
+| `DecisionImprevu` | `action`, `raison`, `alerte_pour_le_rapport` | Une alerte est obligatoire si on continue |
 | `SelectionModeles` | `retenus`, `remplacants`, `ecartes`, `reserve` | Noms connus, aucun doublon entre les listes |
 | `ChoixMethode` | `action`, `variable`, `methode`, `reglage`, `scores_cites`, `raison`, `methodes_ecartees`, `reserve` | Méthode connue ; réglage permis ; obligatoire si `reessayer` |
 | `BilanIncertitude` | `sources`, `messages_solides`, `messages_fragiles`, `avertissements` | 4 solides et 3 fragiles au plus ; aucun chiffre |

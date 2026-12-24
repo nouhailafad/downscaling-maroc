@@ -17,28 +17,14 @@ import sys
 import time
 from pathlib import Path
 
+import _commun  # noqa: F401
 import yaml
+
+from src.journal import masquer, valeurs_secretes
 
 RACINE = Path(__file__).resolve().parents[1]
 LIGNES_MAX = 400          # un compte rendu doit rester lisible
-_CLE = re.compile(r"AIza[\w-]{20,}|AQ\.[\w-]{20,}|sk-[\w-]{20,}|gsk_\w{20,}|gh[pousr]_\w{20,}")
 _INTERDITS = re.compile(r"(^|/)\.env$|\.nc$|\.sqlite$|\.cdsapirc$|(^|/)\.?venv/|^donnees(_synthetiques)?/(?!\.gitkeep$)")
-
-
-def valeurs_secretes(fichier_env: Path) -> list[str]:
-    """Valeurs du fichier .env, pour pouvoir les masquer. Elles ne sont jamais affichées."""
-    if not fichier_env.exists():
-        return []
-    from dotenv import dotenv_values
-
-    return [v for v in dotenv_values(fichier_env).values() if v and len(v) >= 8]
-
-
-def masquer(texte: str, secrets: list[str]) -> str:
-    """Remplace toute clé connue, ou qui ressemble à une clé."""
-    for s in sorted(secrets, key=len, reverse=True):
-        texte = texte.replace(s, "[MASQUÉ]")
-    return _CLE.sub("[MASQUÉ]", texte)
 
 
 def fichiers_interdits(suivis: list[str]) -> list[str]:
