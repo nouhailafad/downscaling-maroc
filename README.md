@@ -27,6 +27,7 @@ Le détail, les clés et les autres systèmes : `SETUP.md`. Les données : `DATA
 python scripts/verifier_etape.py 1.1       # contrôle complet d'une étape du plan
 python scripts/verifier_installation.py    # installation et état des données
 python scripts/essai_rapide.py             # une correction complète sur un modèle
+python scripts/tester_llm.py               # trois vraies demandes à Gemini
 python scripts/lire_trace.py               # ce que les agents ont fait
 python -m pytest                           # tous les tests
 ```

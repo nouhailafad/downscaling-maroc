@@ -1,0 +1,7 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "tokens": 1017,
+ "utilisateur": "<donnees>\nDemande : Comment vont évoluer les canicules à Agadir vers 2050 ?\nDonnées disponibles localement : 8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2041-2060', '2081-2100']\n</donnees>\nProduis le plan.",
+ "reponse": "{\"hors_perimetre\": false, \"raison_hors_perimetre\": \"\", \"zones\": [\"souss_massa\"], \"variables\": [\"tasmax\"], \"scenarios\": [\"ssp245\", \"ssp585\"], \"periodes\": [\"2041-2060\"], \"indicateurs\": [\"TXmoy\", \"TXx\", \"TX35\", \"VCJ\"], \"etapes\": [\"collecter\", \"corriger\", \"evaluer\", \"rediger\", \"verifier\"], \"hypotheses\": [\"Aucun scénario précisé : les deux sont étudiés.\"], \"justification\": \"Agadir correspond à la zone souss_massa. La notion de canicule implique la variable tasmax et les indicateurs associés. La période vers 2050 correspond à 2041-2060.\"}"
+}

@@ -35,6 +35,6 @@
 | Question | Avant l'étape | Réponse |
 |---|---|---|
 | Quel fichier de contour pour « Maroc entier », et quelle source ? | 2.2 | |
-| Limite Gemini par jour, page « Rate limits » d'AI Studio ? | 1.3 | |
+| Limite Gemini par jour, page « Rate limits » d'AI Studio ? | 1.3 | 500 par jour, 15 par minute, 250 000 tokens par minute |
 | Seuils des barrières après la validation complète ? | 6.1 | |
-| Heure de remise, forme du rapport, durée de la soutenance ? | 8.3 | |
+| Forme du rapport, durée de la soutenance ? Remise prévue le 26 décembre à 18 h | 8.3 | |

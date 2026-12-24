@@ -1,12 +1,12 @@
 import pytest
 
-from src.llm.fournisseur import Fournisseur, FournisseurIndisponible
+from src.llm.fournisseur import CleRefusee, Fournisseur, FournisseurIndisponible, QuotaDuJourEpuise
 from src.llm.prompts import DOSSIER, remplir, systeme, variables
 
 
 class Erreur(Exception):
-    def __init__(self, code):
-        super().__init__(f"code {code}")
+    def __init__(self, code, message=""):
+        super().__init__(f"code {code} {message}")
         self.status_code = code
 
 
@@ -26,7 +26,7 @@ def _scenario(*suite):
 
 def test_surcharge_puis_reponse():
     envoyer, attendre, appels, pauses = _scenario(Erreur(429), Erreur(503), "{}")
-    assert Fournisseur(["a"], envoyer, attendre).completer("s", "u") == "{}"
+    assert Fournisseur(["a"], envoyer, attendre).completer("s", "u").texte == "{}"
     assert appels == ["a", "a", "a"] and pauses == [5, 15]
 
 
@@ -39,10 +39,41 @@ def test_modele_disparu_remplace_sans_attendre():
 
 
 def test_cle_fausse_arrete_tout_de_suite():
-    envoyer, attendre, appels, _ = _scenario(Erreur(401))
-    with pytest.raises(Erreur):
-        Fournisseur(["a"], envoyer, attendre).completer("s", "u")
-    assert len(appels) == 1
+    for code, message in ((401, "x"), (400, "API key not valid")):
+        envoyer, attendre, appels, _ = _scenario(Erreur(code, message))
+        with pytest.raises(CleRefusee):
+            Fournisseur(["a"], envoyer, attendre).completer("s", "u")
+        assert len(appels) == 1
+
+
+def test_quota_du_jour_sans_attente_inutile():
+    jour = "quotaId: GenerateRequestsPerDayPerProjectPerModel-FreeTier, retryDelay: 27s"
+    envoyer, attendre, appels, pauses = _scenario(Erreur(429, jour), "{}", Erreur(429, jour))
+    f = Fournisseur(["a", "secours"], envoyer, attendre)
+    assert f.completer("s", "u").modele == "secours"
+    for _ in range(2):                                   # la seconde fois, aucune requête n'est envoyée
+        with pytest.raises(QuotaDuJourEpuise):
+            f.completer("s", "u")
+    assert appels == ["a", "secours", "secours"] and pauses == []
+
+
+def test_delai_conseille_respecte():
+    envoyer, attendre, _, pauses = _scenario(Erreur(429, "PerMinute, 'retryDelay': '27s'"), "{}")
+    Fournisseur(["a"], envoyer, attendre).completer("s", "u")
+    assert pauses == [28]
+
+
+def test_rythme_par_minute():
+    temps, pauses = [0.0], []
+
+    def attendre(s):
+        pauses.append(s)
+        temps[0] += s
+
+    f = Fournisseur(["a"], lambda *_: "{}", attendre, par_minute=3, horloge=lambda: temps[0])
+    for _ in range(7):
+        f.completer("s", "u")
+    assert pauses == [61, 61]
 
 
 def test_panne_longue_signalee():

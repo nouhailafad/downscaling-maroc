@@ -1,0 +1,7 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "tokens": 1085,
+ "utilisateur": "<donnees>\nDemande : Fais-moi un rapport sur le climat du Maroc en fin de siècle.\nDonnées disponibles localement : 8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2041-2060', '2081-2100']\n</donnees>\nProduis le plan.",
+ "reponse": "{\"hors_perimetre\": false, \"raison_hors_perimetre\": \"\", \"zones\": [\"rif_nord\", \"casablanca_settat\", \"marrakech_haut_atlas\", \"souss_massa\", \"oriental\", \"sud_saharien\"], \"variables\": [\"tasmax\", \"pr\"], \"scenarios\": [\"ssp245\", \"ssp585\"], \"periodes\": [\"2081-2100\"], \"indicateurs\": [\"TXmoy\", \"TXx\", \"TX35\", \"VCJ\", \"PRtot\", \"R1\", \"CDD\", \"RX1\"], \"etapes\": [\"collecter\", \"corriger\", \"evaluer\", \"rediger\", \"verifier\"], \"hypotheses\": [\"Aucune zone spécifique précisée : toutes les zones du Maroc sont incluses.\", \"Aucun scénario spécifique précisé : les deux sont étudiés.\", \"Aucune variable spécifique précisée : toutes les variables sont incluses.\", \"Indicateurs déduits des variables tasmax et pr.\"], \"justification\": \"La demande concerne l'ensemble du Maroc pour la fin du siècle avec toutes les variables et scénarios disponibles.\"}"
+}

@@ -33,3 +33,20 @@
       commande: [python, scripts/lire_trace.py, essai_journal, --type, llm, --complet]
       attendu: "évoluer"
       montrer: 5
+
+"1.3":
+  titre: Client LLM
+  controles:
+    - nom: Tests automatiques
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      montrer: 2
+    - nom: Vrai Gemini, trois demandes puis le cache
+      commande: [python, scripts/tester_llm.py, --neuf]
+      attendu: "LLM VÉRIFIÉ"
+      limite_s: 1200
+      montrer: 30
+    - nom: Trace des vrais appels
+      commande: [python, scripts/lire_trace.py]
+      attendu: "appels réels au LLM"
+      montrer: 14

@@ -1,0 +1,7 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "tokens": 915,
+ "utilisateur": "<donnees>\nDemande : Quel temps fera-t-il demain à Paris ?\nDonnées disponibles localement : 8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2041-2060', '2081-2100']\n</donnees>\nProduis le plan.",
+ "reponse": "{\"hors_perimetre\": true, \"raison_hors_perimetre\": \"La demande concerne Paris, qui est hors du périmètre géographique du Maroc.\", \"zones\": [], \"variables\": [], \"scenarios\": [], \"periodes\": [], \"indicateurs\": [], \"etapes\": [], \"hypotheses\": [], \"justification\": \"Paris n'appartient à aucune zone climatique marocaine couverte par le rapport.\"}"
+}
