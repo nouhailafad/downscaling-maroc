@@ -1,0 +1,39 @@
+"""Petites données fabriquées, partagées par les tests. Aucun réseau, aucun fichier volumineux."""
+import numpy as np
+import pytest
+import xarray as xr
+
+LAT = np.array([31.0, 31.25, 31.5])
+LON = np.array([-8.0, -7.75, -7.5])
+
+
+def dates(debut, fin):
+    return xr.date_range(f"{debut}-01-01T12", f"{fin}-12-31T12", freq="D", calendar="noleap", use_cftime=True)
+
+
+def cube(valeurs, temps, unite, nom):
+    return xr.DataArray(np.asarray(valeurs, dtype="float32"), dims=("time", "lat", "lon"), name=nom,
+                        coords={"time": temps, "lat": LAT, "lon": LON}, attrs={"units": unite})
+
+
+def temperature(debut, fin, decalage=0.0, sd=2.0, graine=0):
+    t = dates(debut, fin)
+    saison = 8 * np.sin(2 * np.pi * (np.arange(len(t)) % 365 - 100) / 365)
+    bruit = np.random.default_rng(graine).normal(0, sd, (len(t), 3, 3))
+    return cube(22 + saison[:, None, None] + decalage + bruit, t, "degC", "tasmax")
+
+
+def pluie(debut, fin, facteur=1.0, prob=0.15, echelle=7.0, graine=0):
+    t = dates(debut, fin)
+    rng = np.random.default_rng(graine)
+    v = facteur * rng.gamma(0.7, echelle, (len(t), 3, 3)) * (rng.random((len(t), 3, 3)) < prob)
+    return cube(v, t, "mm/d", "pr")
+
+
+@pytest.fixture(scope="session")
+def fabrique():
+    class F:
+        pass
+
+    F.temperature, F.pluie, F.cube, F.dates = staticmethod(temperature), staticmethod(pluie), staticmethod(cube), staticmethod(dates)
+    return F

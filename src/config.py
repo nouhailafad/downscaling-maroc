@@ -1,0 +1,40 @@
+"""Lecture de config.yaml et des dossiers de données."""
+from __future__ import annotations
+
+import os
+from functools import lru_cache
+from pathlib import Path
+
+import yaml
+
+RACINE = Path(__file__).resolve().parents[1]
+
+
+@lru_cache(maxsize=1)
+def charger_config() -> dict:
+    """Lit config.yaml une seule fois."""
+    with open(RACINE / "config.yaml", encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def dossier_donnees() -> Path:
+    """Dossier des données.
+
+    Vaut `donnees/` en temps normal. Avec la variable d'environnement
+    MODE_DONNEES=synthetiques, vaut `donnees_synthetiques/` : on peut alors coder
+    et tester sans attendre la fin des téléchargements.
+    """
+    mode = os.environ.get("MODE_DONNEES", "reelles")
+    if mode not in ("reelles", "synthetiques"):
+        raise ValueError(f"MODE_DONNEES vaut « {mode} » : utilise « reelles » ou « synthetiques ».")
+    return RACINE / ("donnees_synthetiques" if mode == "synthetiques" else "donnees")
+
+
+def chemin_gcm(modele: str, variable: str, experience: str, debut: int, fin: int) -> Path:
+    """Chemin d'un fichier de modèle mondial extrait par le notebook Colab."""
+    return dossier_donnees() / "brut" / "cmip6" / f"{modele}_{variable}_{experience}_{debut}_{fin}.nc"
+
+
+def chemin_era5(variable: str, annee: int) -> Path:
+    """Chemin d'une année d'ERA5."""
+    return dossier_donnees() / "brut" / "era5" / f"era5_{variable}_{annee}.nc"

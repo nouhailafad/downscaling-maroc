@@ -1,0 +1,31 @@
+# Secrets
+.env
+*.key
+.cdsapirc
+.streamlit/secrets.toml
+
+# Données et résultats : trop gros pour Git
+donnees/*
+!donnees/.gitkeep
+donnees_synthetiques/
+executions/*
+!executions/.gitkeep
+*.nc
+*.zarr/
+*.sqlite
+
+# Python
+.venv/
+venv/
+bcsd_env/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Systèmes et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.deepai-code/

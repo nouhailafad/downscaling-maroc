@@ -1,0 +1,29 @@
+{
+  "description": "Première demande : IPSL complet, puis le passé des 7 autres candidats. La suite est écrite par l'agent Collecteur (étape 4.3).",
+  "extractions": [
+    {"modele": "IPSL-CM6A-LR", "variable": "tasmax", "experience": "historical", "debut": 1981, "fin": 2014},
+    {"modele": "IPSL-CM6A-LR", "variable": "tasmax", "experience": "ssp585", "debut": 2081, "fin": 2100},
+    {"modele": "IPSL-CM6A-LR", "variable": "pr", "experience": "historical", "debut": 1981, "fin": 2014},
+    {"modele": "IPSL-CM6A-LR", "variable": "tasmax", "experience": "ssp245", "debut": 2041, "fin": 2060},
+    {"modele": "IPSL-CM6A-LR", "variable": "tasmax", "experience": "ssp245", "debut": 2081, "fin": 2100},
+    {"modele": "IPSL-CM6A-LR", "variable": "tasmax", "experience": "ssp585", "debut": 2041, "fin": 2060},
+    {"modele": "IPSL-CM6A-LR", "variable": "pr", "experience": "ssp245", "debut": 2041, "fin": 2060},
+    {"modele": "IPSL-CM6A-LR", "variable": "pr", "experience": "ssp245", "debut": 2081, "fin": 2100},
+    {"modele": "IPSL-CM6A-LR", "variable": "pr", "experience": "ssp585", "debut": 2041, "fin": 2060},
+    {"modele": "IPSL-CM6A-LR", "variable": "pr", "experience": "ssp585", "debut": 2081, "fin": 2100},
+    {"modele": "INM-CM5-0", "variable": "tasmax", "experience": "historical", "debut": 1981, "fin": 2014},
+    {"modele": "INM-CM5-0", "variable": "pr", "experience": "historical", "debut": 1981, "fin": 2014},
+    {"modele": "MIROC6", "variable": "tasmax", "experience": "historical", "debut": 1981, "fin": 2014},
+    {"modele": "MIROC6", "variable": "pr", "experience": "historical", "debut": 1981, "fin": 2014},
+    {"modele": "MRI-ESM2-0", "variable": "tasmax", "experience": "historical", "debut": 1981, "fin": 2014},
+    {"modele": "MRI-ESM2-0", "variable": "pr", "experience": "historical", "debut": 1981, "fin": 2014},
+    {"modele": "GFDL-ESM4", "variable": "tasmax", "experience": "historical", "debut": 1981, "fin": 2014},
+    {"modele": "GFDL-ESM4", "variable": "pr", "experience": "historical", "debut": 1981, "fin": 2014},
+    {"modele": "NorESM2-MM", "variable": "tasmax", "experience": "historical", "debut": 1981, "fin": 2014},
+    {"modele": "NorESM2-MM", "variable": "pr", "experience": "historical", "debut": 1981, "fin": 2014},
+    {"modele": "MPI-ESM1-2-HR", "variable": "tasmax", "experience": "historical", "debut": 1981, "fin": 2014},
+    {"modele": "MPI-ESM1-2-HR", "variable": "pr", "experience": "historical", "debut": 1981, "fin": 2014},
+    {"modele": "EC-Earth3", "variable": "tasmax", "experience": "historical", "debut": 1981, "fin": 2014},
+    {"modele": "EC-Earth3", "variable": "pr", "experience": "historical", "debut": 1981, "fin": 2014}
+  ]
+}

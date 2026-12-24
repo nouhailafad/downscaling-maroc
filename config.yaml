@@ -1,0 +1,100 @@
+# Réglages du projet. Tout ce qui peut changer est ici, jamais dans le code ni dans un prompt.
+# Règle : seul·e l'humain modifie ce fichier. Chaque changement est noté dans DECISIONS.md.
+
+periodes:
+  passe: [1981, 2014]
+  futurs:
+    "2041-2060": [2041, 2060]
+    "2081-2100": [2081, 2100]
+
+scenarios: [ssp245, ssp585]
+variables: [tasmax, pr]
+
+# Grille fine d'ERA5 : centres des pixels, pas de 0,25 degré (61 latitudes x 65 longitudes = 3 965 points)
+grille:
+  lat_min: 21.0
+  lat_max: 36.0
+  lon_min: -17.0
+  lon_max: -1.0
+  pas: 0.25
+
+# Boîte d'extraction des modèles mondiaux : plus large, pour que l'interpolation ait des voisins
+boite_extraction:
+  lat_min: 18.0
+  lat_max: 39.0
+  lon_min: -20.0
+  lon_max: 2.0
+
+# Rectangles [lat_min, lat_max, lon_min, lon_max]. À vérifier sur une carte (étape 2.2)
+zones:
+  rif_nord:             {nom: "Rif et Nord",           boite: [34.5, 35.9, -6.2, -3.0]}
+  casablanca_settat:    {nom: "Casablanca-Settat",     boite: [32.5, 33.8, -8.6, -6.6]}
+  marrakech_haut_atlas: {nom: "Marrakech-Haut Atlas",  boite: [30.8, 32.0, -9.0, -6.5]}
+  souss_massa:          {nom: "Souss-Massa",           boite: [29.5, 30.8, -9.8, -8.2]}
+  oriental:             {nom: "Oriental",              boite: [32.5, 35.0, -3.5, -1.2]}
+  sud_saharien:         {nom: "Sud saharien",          boite: [21.0, 28.0, -16.5, -9.0]}
+
+# Zone « maroc_entier » (étape 2.2) : chemin d'un fichier de contour (GeoJSON) choisi et vérifié par toi
+contour_maroc: ""
+
+# sensibilite : réchauffement mondial approximatif pour un doublement du CO2 (littérature)
+modeles_candidats:
+  IPSL-CM6A-LR:  {institut: IPSL,                sensibilite: 4.6}
+  INM-CM5-0:     {institut: INM,                 sensibilite: 1.9}
+  MIROC6:        {institut: MIROC,               sensibilite: 2.6}
+  MRI-ESM2-0:    {institut: MRI,                 sensibilite: 3.1}
+  GFDL-ESM4:     {institut: NOAA-GFDL,           sensibilite: 2.7}
+  NorESM2-MM:    {institut: NCC,                 sensibilite: 2.5}
+  MPI-ESM1-2-HR: {institut: MPI,                 sensibilite: 3.0}
+  EC-Earth3:     {institut: EC-Earth-Consortium, sensibilite: 4.3}
+membre: r1i1p1f1
+modele_socle: IPSL-CM6A-LR
+nombre_modeles_retenus: 5
+nombre_remplacants: 2
+
+methodes: [interpolation, EQM, QDM, BCSD]
+
+downscaling:
+  regroupement: time.month
+  n_quantiles: 50
+  interpolation_facteurs: linear
+  pluie_bruit_mm: 0.05         # bruit ajouté sous ce seuil avant le calage
+  pluie_zero_mm: 0.1           # après correction, tout ce qui est dessous devient 0
+  jour_humide_mm: 1.0
+  # Les seuls réglages que l'agent Downscaler peut essayer :
+  alternatives: {regroupement: [time.dayofyear], n_quantiles: [30], interpolation_facteurs: [nearest]}
+  fenetre_jours: 31            # utilisée seulement avec time.dayofyear
+
+validation:
+  apprentissage: [1981, 2000]
+  test: [2001, 2014]
+  blocs: [[1981, 1991], [1992, 2002], [2003, 2014]]
+  poids: {biais: 0.35, distribution: 0.35, extremes: 0.30}
+  # À ajuster UNE fois après les premiers résultats, puis à geler (étape 6.3)
+  seuils:
+    tasmax: {competence_min: 0.30, ecart_signal_max: 0.3}
+    pr:     {competence_min: 0.15, ecart_signal_max: 10.0, ecart_jours_humides_max: 5.0}
+  seuils_geles: false
+
+qualite:
+  tasmax: {min: -30.0, max: 60.0, moyenne_min: 10.0, moyenne_max: 40.0}
+  pr:     {min: 0.0, max: 500.0, total_annuel_max: 1500.0}
+
+indicateurs: [TXmoy, TXx, TX35, VCJ, PRtot, R1, CDD, RX1]
+pluie_seche_mm_an: 50.0        # sous ce total passé, changement donné en mm et non en %
+
+limites:
+  appels_llm: 25
+  essais_modele: 2
+  essais_methode: 2
+  essais_redaction: 2
+  recursion_graphe: 25
+  memoire_go: 3.0
+
+llm:
+  base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+  variable_cle: GEMINI_API_KEY
+  modele: gemini-3.5-flash-lite
+  modeles_secours: []          # vide par défaut ; un nom ici sert si le premier ne répond plus
+  temperature: 0.2
+  delai_s: 60

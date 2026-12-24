@@ -1,0 +1,38 @@
+# DECISIONS : les choix et leurs raisons
+
+> Une ligne par choix. On n'efface pas une décision : on en ajoute une autre qui la remplace. En soutenance, ce fichier répond à « pourquoi avez-vous fait ça ? ».
+
+| N° | Décision | Raison | Ce que ça coûte |
+|---|---|---|---|
+| D1 | Tout le Maroc, avec 6 sous-zones | Contrastes côte, plaine, montagne, désert | Pluie difficile dans le Sud, très sec |
+| D2 | `tasmax` et `pr`, par jour | Une variable facile, une difficile | Deux traitements différents |
+| D3 | SSP2-4.5 et SSP5-8.5 | Un cas moyen et un cas fort | Double le futur |
+| D4 | 2041–2060 et 2081–2100 | L'incertitude change avec le temps | Double encore |
+| D5 | Pangeo d'abord, ESGF en secours | Lecture directe, sans compte | Transfert lourd |
+| D6 | Extraction dans Google Colab | Les blocs couvrent la planète | Une étape hors de l'ordinateur |
+| D7 | ERA5 par Google Earth Engine, Copernicus en secours | Données quotidiennes prêtes | Compte à valider |
+| D8 | 5 modèles choisis par l'agent parmi 8 | Vraie décision d'agent, contrôlée | 8 passés à extraire |
+| D9 | Interpolation, EQM, QDM, BCSD | Une base et trois concurrentes | Temps de calcul |
+| D10 | `xsdba` principal, `scikit-downscale` isolé pour BCSD | Outil du catalogue respecté, sans blocage | Deux environnements |
+| D11 | Validation par années récentes et par blocs | Deux tests complémentaires | 4 apprentissages par modèle |
+| D12 | 6 agents, topologie superviseur | Retours en arrière possibles, coût limité | Plus de code qu'une chaîne |
+| D13 | LangGraph | Boucles, reprise, pause humaine | Notions à apprendre |
+| D14 | Un seul LLM gratuit : `gemini-3.5-flash-lite` | Simple | Quota par jour |
+| D15 | Aucun code écrit par un LLM n'est exécuté pendant une exécution | Résultats fiables | Pas de question libre |
+| D16 | Validation humaine du rapport final seulement | Démo fluide, responsabilité gardée | Limites à écrire en code |
+| D17 | NetCDF partout | Un seul format | Lecture un peu plus lente |
+| D18 | Streamlit, rapport PDF en français | Démo visuelle | Mise en page |
+| D19 | Fonctions d'abord, serveur MCP ensuite | Avancer vite | Dernière priorité |
+| D20 | On repart du kit, le premier notebook devient une source de pièces | Un notebook seul ne se teste pas et ne reprend pas après une panne | Récrire une partie |
+| D21 | QM et QDM manuels gardés comme **témoins** | Vérifier `xsdba` par une 2ᵉ écriture indépendante | Un fichier de plus |
+| D22 | Aucun mélange de membres CMIP6 | Comparer des simulations de même type | Un modèle incomplet est remplacé |
+| D23 | Données synthétiques pour coder | Ne pas attendre les téléchargements | Ne jamais les mettre dans un résultat |
+
+## À décider par toi
+
+| Question | Quand | Réponse |
+|---|---|---|
+| Quel fichier de contour pour « Maroc entier », et quelle source ? | Avant 2.2 | |
+| Quelle est ma vraie limite Gemini par jour ? | `SETUP.md`, partie 5 | |
+| Seuils des barrières après les premiers résultats ? | 6.3 | |
+| L'usage des IA est-il autorisé, et comment le déclarer ? | Avant 9.2 | |

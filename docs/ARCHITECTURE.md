@@ -1,0 +1,112 @@
+# ARCHITECTURE : agents, contrats, graphe, dépôt
+
+## 1. Vue d'ensemble
+
+```text
+ demande ─► SUPERVISEUR ─► Collecteur ─► Downscaler ─► Évaluateur ─► faits (code) ─► Rédacteur ─► Vérificateur ─► HUMAIN ─► PDF
+                              ▲  │            ▲  │                                       ▲               │
+                              └──┘ modèle     └──┘ score trop                            └───────────────┘
+                                   cassé           faible                                    erreur dans le texte
+```
+Dans le code, chaque agent rend la main au Superviseur, qui choisit la suite. Les agents ne se parlent pas : ils lisent et écrivent un **état partagé**.
+
+**Deux temps séparés.** Les téléchargements durent des heures : ils sont faits une fois, avant. Une exécution des agents lit des données déjà préparées.
+
+## 2. L'état (`src/agents/etat.py`)
+
+Petit : des chemins et des résumés, jamais des tableaux de données.
+
+| Champ | Type | Écrit par |
+|---|---|---|
+| `id_execution`, `demande` | texte | Départ |
+| `plan` | `Plan` | Superviseur |
+| `selection` | `SelectionModeles` | Collecteur |
+| `choix_methodes` | variable → `ChoixMethode` | Downscaler |
+| `chemins` | nom → chemin | Tous |
+| `bilan` | `BilanIncertitude` | Évaluateur |
+| `faits` | liste de `Fait` | Code |
+| `brouillon` | section → texte avec étiquettes | Rédacteur |
+| `verification` | `RapportVerification` | Vérificateur |
+| `essais` | boucle → nombre | Code |
+| `appels_llm` | entier | Client LLM |
+| `alertes` | liste, on ajoute sans effacer | Tous |
+| `decision_humaine` | `approuver`, `corriger`, `refuser` | Humain |
+
+## 3. Les contrats (`src/agents/contrats.py`)
+
+Les champs exacts sont dans la ligne « Schéma » de chaque prompt de `src/llm/prompts/`. Le contrat ajoute les contrôles.
+
+| Contrat | Contrôles en plus de la forme |
+|---|---|
+| `Plan` | Valeurs prises dans `config.yaml` ; étapes dans le bon ordre ; si `hors_perimetre`, une raison |
+| `SelectionModeles` | 5 retenus, 2 remplaçants, noms connus, sans doublon |
+| `ChoixMethode` | Méthode connue ; réglage dans la liste autorisée |
+| `BilanIncertitude` | Au plus 4 messages solides et 3 fragiles |
+| `Fait` | Créé **par le code** : `id`, `indicateur`, `zone`, `periode`, `scenario`, `valeur`, `borne_basse`, `borne_haute`, `unite`, `accord`, `formule_autorisee` |
+| `RapportVerification` | Une erreur a une section, une phrase et une correction |
+
+**Forme et sens sont deux contrôles différents.** Un JSON valide peut citer un score faux. Le code compare donc `score_cite` et `scores_cites` au vrai tableau.
+
+## 4. Règles métier vérifiées par du code
+
+**Collecteur :** statut `ok` ; un seul modèle par institut ; au moins un modèle de sensibilité < 2,7 et un > 4 ; jamais un modèle dernier sur les deux variables. *Pour le socle, une dérogation permet la liste d'un seul modèle : IPSL-CM6A-LR, avec une alerte.*
+
+**Downscaler :** la méthode choisie passe toutes les barrières ; l'interpolation n'est choisie qu'en dernier recours.
+
+**Rapport (avant le LLM Vérificateur) :**
+| Contrôle | Exemple refusé |
+|---|---|
+| Étiquette connue | `{{F999}}` |
+| Aucun chiffre libre, sauf années des périodes et noms de scénarios | « augmente de 30 % » |
+| Aucun calcul en mots | « deux fois plus », « la moitié » |
+| Sens du verbe conforme au signe | « augmente de {{F021}} » si F021 est négatif |
+| Formule d'accord présente pour un fait incertain | |
+| Toutes les limites de `PROJECT_SPEC.md` présentes | |
+
+## 5. Routage du Superviseur
+
+```text
+si appels_llm >= limite                    → FIN, alerte « budget »
+si pas de plan                             → plan par LLM, sinon plan standard
+si plan hors périmètre                     → FIN avec une réponse polie
+si pas de sélection                        → COLLECTEUR
+si un modèle retenu est cassé
+    et essais.modele < 2                   → COLLECTEUR (remplaçant)
+    sinon, 3 modèles valides ou plus       → continuer, alerte « ensemble réduit »
+    sinon                                  → FIN avec un message clair
+si une variable est sans méthode
+    et essais.methode < 2                  → DOWNSCALER
+    sinon                                  → méthode de repli, alerte
+si pas de bilan                            → EVALUATEUR
+si pas de faits                            → FAITS (code)
+si pas de brouillon                        → REDACTEUR
+si brouillon non vérifié                   → VERIFICATEUR
+si erreurs et essais.redaction < 2         → REDACTEUR
+sinon                                      → APPROBATION (pause humaine)
+```
+Chaque branche se termine. Les compteurs augmentent **dans l'état**, jamais dans une variable du module.
+
+## 6. LangGraph : ce qui a été testé
+- `langgraph` 1.3.5, `langgraph-checkpoint-sqlite` 3.2.0.
+- `StateGraph`, `Command(goto=..., update=...)`, `interrupt(...)`, `Command(resume=...)`, `SqliteSaver(sqlite3.connect(chemin, check_same_thread=False))`.
+- L'identifiant d'exécution est le `thread_id`. La reprise marche depuis un autre programme.
+- **Piège :** à la reprise après `interrupt`, le nœud est rejoué **depuis son début**. Les écritures vont dans le nœud suivant.
+
+## 7. Cache des calculs
+Avant un calcul, le code fabrique une empreinte : modèle, variable, scénario, période, méthode, réglages, version du code, mode de données. Même empreinte : résultat réutilisé. Les résultats synthétiques et réels ne se mélangent jamais.
+
+## 8. Dépôt à la fin du projet
+
+```text
+src/
+  config.py  journal.py
+  donnees/   unites  grilles  chargement  qualite  manifeste  masques  preparation  notation
+  science/   methodes  qdm_manuel  metriques  execution  validation  bcsd  indices  incertitude
+  llm/       fournisseur  client  prompts/
+  agents/    contrats  etat  graphe  superviseur  collecteur  downscaler  evaluateur  redacteur  verificateur
+  rapport/   faits  controle  figures  cartes  pdf
+  mcp_serveur.py
+app.py                    interface Streamlit
+scripts/  tests/  evaluation/  notebooks/  bcsd_env/
+donnees/  executions/     ignorés par Git
+```
