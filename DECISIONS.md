@@ -1,6 +1,6 @@
 # DECISIONS : les choix et leurs raisons
 
-> Une ligne par choix. On n'efface pas une décision : on en ajoute une autre qui la remplace. En soutenance, ce fichier répond à « pourquoi avez-vous fait ça ? ».
+> Une ligne par choix. On n'efface pas une décision : on en ajoute une autre qui la remplace.
 
 | N° | Décision | Raison | Ce que ça coûte |
 |---|---|---|---|
@@ -23,16 +23,18 @@
 | D17 | NetCDF partout | Un seul format | Lecture un peu plus lente |
 | D18 | Streamlit, rapport PDF en français | Démo visuelle | Mise en page |
 | D19 | Fonctions d'abord, serveur MCP ensuite | Avancer vite | Dernière priorité |
-| D20 | On repart du kit, le premier notebook devient une source de pièces | Un notebook seul ne se teste pas et ne reprend pas après une panne | Récrire une partie |
+| D20 | Un projet en modules testés remplace le premier notebook | Un notebook seul ne se teste pas et ne reprend pas après une panne | Récrire une partie |
 | D21 | QM et QDM manuels gardés comme **témoins** | Vérifier `xsdba` par une 2ᵉ écriture indépendante | Un fichier de plus |
 | D22 | Aucun mélange de membres CMIP6 | Comparer des simulations de même type | Un modèle incomplet est remplacé |
 | D23 | Données synthétiques pour coder | Ne pas attendre les téléchargements | Ne jamais les mettre dans un résultat |
+| D24 | Développement en 8 phases et 28 étapes, une vérification sous Windows à chaque étape | Trouver les problèmes tôt | Un aller-retour par étape |
+| D25 | Une seule commande de contrôle par étape, `verifier_etape.py` | Moins d'erreurs de manipulation, une trace écrite | Un fichier à tenir à jour |
 
-## À décider par toi
+## À décider
 
-| Question | Quand | Réponse |
+| Question | Avant l'étape | Réponse |
 |---|---|---|
-| Quel fichier de contour pour « Maroc entier », et quelle source ? | Avant 2.2 | |
-| Quelle est ma vraie limite Gemini par jour ? | `SETUP.md`, partie 5 | |
-| Seuils des barrières après les premiers résultats ? | 6.3 | |
-| L'usage des IA est-il autorisé, et comment le déclarer ? | Avant 9.2 | |
+| Quel fichier de contour pour « Maroc entier », et quelle source ? | 2.2 | |
+| Limite Gemini par jour, page « Rate limits » d'AI Studio ? | 1.3 | |
+| Seuils des barrières après la validation complète ? | 6.1 | |
+| Heure de remise, forme du rapport, durée de la soutenance ? | 8.3 | |

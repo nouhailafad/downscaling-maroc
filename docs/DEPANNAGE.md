@@ -40,11 +40,11 @@
 | Streamlit relance tout | Normal : il rejoue le script à chaque clic | Fil séparé et identifiant en session |
 | Serveur MCP muet | Un `print` | Journal sur la sortie d'erreur |
 
-## Méthode de travail
-| Symptôme | Solution |
-|---|---|
-| DeepAI code au lieu de planifier | Annule ses modifications, mode Plan, renvoie le prompt |
-| DeepAI modifie des fichiers non prévus | `git diff --stat`, annule, rappelle les interdits de `AGENTS.md` |
-| Deux corrections ratées | Message 6 de `WORKFLOW.md` |
-| L'assistant oublie son format | « Réponds selon tes instructions, type A » (ou B) |
-| Une demi-journée de retard | Ordre d'abandon de `PROJECT_SPEC.md`, partie 5 |
+## Vérification d'une étape
+| Symptôme | Cause probable | Solution |
+|---|---|---|
+| `ATTENDU MAIS ABSENT` | La commande a tourné sans donner le résultat prévu | Lire la sortie juste au-dessus |
+| `ARRÊTÉ : plus de ... secondes` | Ordinateur chargé ou réseau bloqué | Fermer les autres programmes, relancer |
+| Accents mal affichés | Ancienne console Windows | Le fichier `sortie_X.Y.txt` est correct : l'ouvrir dans VS Code |
+| `Git suit des fichiers interdits` | Une clé ou une donnée a été ajoutée | `git rm --cached fichier`, puis vérifier `.gitignore` |
+| Une livraison casse le projet | | `git restore .`, voir `docs/GIT.md` |

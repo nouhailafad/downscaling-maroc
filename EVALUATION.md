@@ -1,16 +1,17 @@
 # EVALUATION : ce qu'on a mesuré
 
-> **DeepAI** ajoute les résultats. Règles : seulement des valeurs **mesurées**, avec la commande et la date. Pas de résultat ? Écrire « non mesuré ». Un mauvais résultat se garde.
+> Seulement des valeurs **mesurées**, avec la commande et la date. Pas de résultat ? Écrire « non mesuré ». Un mauvais résultat se garde.
 
 ## 1. Fiche de chaque étape
 
-DeepAI ajoute une ligne par étape. La colonne « Je sais l'expliquer » est pour **toi**.
+Une ligne par étape.
 
-| Étape | Critères d'acceptation remplis | Commande | Résultat obtenu | Point faible connu | Je sais l'expliquer |
-|---|---|---|---|---|---|
-| 0 | oui | `python -m pytest` | 35 réussis | rien n'a tourné sur de vraies données | ☐ |
+| Étape | Critères d'acceptation remplis | Commande | Résultat obtenu | Point faible connu |
+|---|---|---|---|---|
+| 0 | oui | `python -m pytest` | 35 réussis | données synthétiques seulement |
+| 1.1 | oui, sous Linux | `python scripts/verifier_etape.py 1.1` | 50 tests, 3 sondes réussies | à confirmer sous Windows |
 
-## 2. Qualité du downscaling (étapes 3.2 et 6.3)
+## 2. Qualité du downscaling (étapes 3.2 et 6.1)
 
 Compétence : 1 = parfait, 0 = pas mieux que l'interpolation.
 
@@ -26,6 +27,14 @@ Compétence : 1 = parfait, 0 = pas mieux que l'interpolation.
 | `pr` | BCSD | | | | | | |
 
 Seuils gelés le : …  Raison : …
+
+### Essais exploratoires, 24 décembre
+
+Ce ne sont pas des résultats : 352 points, un seul modèle (IPSL-CM6A-LR), sans barrière. Les vrais résultats viennent à l'étape 3.2.
+
+- `tasmax` : compétence proche de 0,88 pour EQM et pour QDM.
+- `pr` : résultat **instable**. La compétence va d'environ 0,4 à 0,6 selon les points choisis, et le changement est parfois fortement déformé quand le Sahara est inclus.
+- `pr` : des pluies futures de plus de 1 600 mm/jour apparaissent. C'est impossible. À corriger à l'étape 3.1.
 
 ## 3. Les agents servent-ils à quelque chose ? (étape 8.1)
 

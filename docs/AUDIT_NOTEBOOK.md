@@ -1,12 +1,12 @@
-# AUDIT du premier notebook
+# Du premier notebook au projet
 
-Le notebook `projet_v1111` montre un vrai travail : les données s'ouvrent, QM et QDM sont écrits à la main, et quatre agents appellent des outils. Ce n'est pas du temps perdu. Mais un seul notebook ne se teste pas, ne reprend pas après une panne, et plusieurs choix fausseraient les résultats. Voici ce qui a été gardé, corrigé ou abandonné.
+Le premier prototype tenait dans un notebook, `projet_v1111`. Les données s'y ouvrent, QM et QDM y sont écrits à la main, et quatre agents appellent des outils. Mais un seul notebook ne se teste pas, ne reprend pas après une panne, et plusieurs choix fausseraient les résultats. Voici ce qui a été gardé, corrigé ou abandonné.
 
 *Cet audit vient de la lecture du code. Le notebook ne contient aucune sortie enregistrée : ses résultats n'ont pas pu être vérifiés.*
 
 ## 1. Gardé et réutilisé
 
-| Dans le notebook | Dans le kit | Ce qui a changé |
+| Dans le notebook | Dans le projet | Ce qui a changé |
 |---|---|---|
 | Cellules 4, 5, 6 et « collecte robuste » : catalogue, ouverture, découpage | `notebooks/extraction_colab.ipynb` | `tasmax` et `pr`, marge plus grande, version la plus récente, contrôle du nombre de jours, reprise, manifeste |
 | Cellules 2 et 9 : ERA5 par Copernicus | `scripts/telecharger_era5_cds.py` | Maximum du jour au lieu de la moyenne, pluie ajoutée, plan de secours seulement |
@@ -31,7 +31,7 @@ Le notebook `projet_v1111` montre un vrai travail : les données s'ouvrent, QM e
 | Changement = futur corrigé − ERA5 | L'erreur restante est comptée comme un réchauffement | Futur corrigé − passé corrigé du même modèle |
 | `ACCESS-CM2` SSP5-8.5 pris avec le membre `r2i1p1f1` | On mélange deux simulations différentes | Même membre partout, sinon autre modèle |
 | Années ERA5 absentes acceptées en silence | On apprend sur trop peu d'années sans le savoir | Erreur claire |
-| `np.object = object` | Modifie `numpy` pour tout le programme afin de faire marcher une vieille bibliothèque | Environnement séparé (étape 6.2) |
+| `np.object = object` | Modifie `numpy` pour tout le programme afin de faire marcher une vieille bibliothèque | Environnement séparé (étape 3.3) |
 
 ## 3. Changé, parce que le projet demande autre chose
 
@@ -50,7 +50,3 @@ Le notebook `projet_v1111` montre un vrai travail : les données s'ouvrent, QM e
 ## 4. Abandonné
 
 Les textes en arabe dans le code, les cellules en double, les fonctions définies deux fois, la cellule qui efface les anciens rapports, et les téléchargements dans des fils cachés, où une erreur passe inaperçue.
-
-## 5. À dire en soutenance
-
-« J'ai commencé par un prototype dans un notebook. Il m'a montré trois limites : des chiffres écrits par le LLM sans contrôle, une comparaison jour à jour qui n'a pas de sens, et aucune reprise après une panne. J'ai donc reconstruit le projet en modules testés, et j'ai gardé ma version manuelle de QDM pour vérifier la bibliothèque. »

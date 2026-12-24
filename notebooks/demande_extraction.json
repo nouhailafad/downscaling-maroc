@@ -1,5 +1,5 @@
 {
-  "description": "Première demande : IPSL complet, puis le passé des 7 autres candidats. La suite est écrite par l'agent Collecteur (étape 4.3).",
+  "description": "Première demande : IPSL complet, puis le passé des 7 autres candidats. La suite est écrite par l'agent Collecteur (étape 4.2).",
   "extractions": [
     {"modele": "IPSL-CM6A-LR", "variable": "tasmax", "experience": "historical", "debut": 1981, "fin": 2014},
     {"modele": "IPSL-CM6A-LR", "variable": "tasmax", "experience": "ssp585", "debut": 2081, "fin": 2100},

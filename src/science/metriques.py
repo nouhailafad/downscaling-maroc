@@ -1,6 +1,6 @@
 """Mesures de qualité : biais saisonnier, distribution, compétence, signal.
 
-Les extrêmes et les barrières sont ajoutés à l'étape 3.2, puis complétés à l'étape 6.3.
+Les extrêmes et les barrières sont ajoutés à l'étape 3.2.
 """
 from __future__ import annotations
 

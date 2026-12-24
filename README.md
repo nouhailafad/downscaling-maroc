@@ -1,61 +1,61 @@
 # Downscaling climatique du Maroc par un système multi-agents
 
-Projet du module IA Agentique, catalogue n° 17. À partir d'une demande en français (« Comment vont évoluer les canicules à Marrakech vers 2050 ? »), six agents choisissent des modèles climatiques mondiaux, les corrigent avec ERA5, mesurent l'incertitude et rédigent un rapport PDF dont chaque chiffre est vérifié par du code.
+Projet du module IA Agentique, catalogue n° 17 : « Agent de modélisation climatique régionale par downscaling ».
 
-> Ce README sera réécrit à l'étape 9.1. Pour l'instant, il explique le **kit de démarrage**.
+On pose une question en français, par exemple « Comment vont évoluer les canicules à Agadir vers 2050 ? ». Six agents choisissent des modèles climatiques mondiaux, les corrigent avec ERA5, mesurent l'incertitude et rédigent un rapport PDF. Chaque chiffre du rapport vient d'un calcul et il est vérifié par du code. Rien n'est publié sans l'accord d'un humain.
 
-## Par où commencer
+> **Le code calcule, le modèle de langage décide et explique.**
 
-1. Lis ce fichier, puis `docs/AUDIT_NOTEBOOK.md` : il dit ce qui a été gardé du premier notebook, et pourquoi le reste a changé.
-2. Fais **tout** `SETUP.md`. C'est la seule partie sans IA : comptes, installation, téléchargements.
-3. Lis `WORKFLOW.md` : c'est la méthode que tu répéteras à chaque étape.
-4. Ouvre `FIRST_PROMPT.md` et envoie le premier prompt à DeepAI Code.
+## État
 
-## Qui lit quoi
+En construction. L'avancement est dans `PROGRESS.md`, le plan détaillé dans `PLAN.md`.
 
-| Fichier | Rôle | Toi | DeepAI | ChatGPT ou Claude |
-|---|---|:-:|:-:|:-:|
-| `SETUP.md` | Tout ce que tu fais à la main avant le premier prompt | ✔ | | |
-| `FIRST_PROMPT.md` | Le premier prompt, prêt à copier | ✔ | | |
-| `WORKFLOW.md` | Le cycle plan → accord → code → tests → commit, et tous les messages | ✔ | | |
-| `DATASETS.md` | Télécharger ERA5 et CMIP6, étape par étape | ✔ | ✔ | |
-| `PHASES.md` | Les 9 phases et 30 étapes, avec tests | ✔ | ✔ | ✔ |
-| `PROJECT_SPEC.md` | Ce que le projet doit faire, et ses limites | ✔ | ✔ | ✔ |
-| `docs/ARCHITECTURE.md` | Agents, contrats, graphe, dépôt | ✔ | ✔ | ✔ |
-| `DECISIONS.md` | Les choix et leurs raisons | ✔ | ✔ | ✔ |
-| `PROGRESS.md` | Où en est le projet | ✔ | **écrit** | ✔ |
-| `EVALUATION.md` | Résultats de chaque étape et des expériences | ✔ | **écrit** | |
-| `AGENTS.md` | Consignes chargées par DeepAI à chaque session | | ✔ | |
-| `RULES.md` | Règles de code détaillées | | ✔ | ✔ |
-| `.agents/skills/` | Les 4 procédures de DeepAI | | ✔ | |
-| `docs/assistant/INSTRUCTIONS.md` | Le rôle à coller dans ChatGPT ou Claude | copie | | ✔ |
-| `docs/learn/` | Une fiche par étape, expliquée pour une débutante | ✔ | **écrit** | |
-| `docs/GIT.md`, `docs/DEPANNAGE.md` | Aide-mémoire | ✔ | | |
+## Installation rapide (Windows, PowerShell)
 
-## Ce qui marche déjà
-
-| Partie | Fichiers | Origine |
-|---|---|---|
-| Réglages | `config.yaml`, `src/config.py` | Nouveau |
-| Unités, longitudes, calendrier, interpolation, moyennes de zone | `src/donnees/` | Notebook, corrigé |
-| Interpolation, EQM, QDM (température et pluie) | `src/science/methodes.py` | Nouveau, avec `xsdba` |
-| QM et QDM écrits à la main | `src/science/qdm_manuel.py` | **Notebook** : sert de témoin |
-| Biais, distribution, compétence, signal | `src/science/metriques.py` | Notebook, corrigé |
-| Appels au LLM avec attentes et modèle de secours | `src/llm/fournisseur.py` | Notebook, restructuré |
-| 14 prompts des agents | `src/llm/prompts/` | Guide du projet |
-| Figure des séries | `src/rapport/figures.py` | Notebook, corrigé |
-| Téléchargements | `scripts/`, `notebooks/extraction_colab.ipynb` | Notebook, corrigé |
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env
+python -m pytest
+```
+Le détail, les clés et les autres systèmes : `SETUP.md`. Les données : `DATASETS.md`.
 
 ## Commandes utiles
 
-L'environnement `.venv` doit être activé (voir `SETUP.md`).
-
-```bash
-python -m pytest                                   # tous les tests
-python scripts/verifier_installation.py            # installation et état des données
-python scripts/generer_donnees_synthetiques.py     # fausses données pour coder sans attendre
-python scripts/essai_rapide.py                     # correction complète sur 1 modèle
+```powershell
+python scripts/verifier_etape.py 1.1       # contrôle complet d'une étape du plan
+python scripts/verifier_installation.py    # installation et état des données
+python scripts/essai_rapide.py             # une correction complète sur un modèle
+python -m pytest                           # tous les tests
 ```
+
+## Le dépôt
+
+| Dossier ou fichier | Contenu |
+|---|---|
+| `config.yaml` | Tous les réglages : zones, périodes, modèles, seuils, limites |
+| `src/donnees/` | Lire et préparer les données |
+| `src/science/` | Corriger, valider, mesurer |
+| `src/llm/` | Appeler le modèle de langage, prompts |
+| `src/agents/` | Les agents et leur graphe |
+| `src/rapport/` | Faits, cartes, PDF |
+| `scripts/` | Programmes à lancer |
+| `tests/` | Tests automatiques |
+| `notebooks/` | Extraction de CMIP6 dans Google Colab |
+| `docs/learn/` | Une fiche par étape, expliquée pour une débutante |
+
+## Documents
+
+| Fichier | Rôle |
+|---|---|
+| `PROJECT_SPEC.md` | Ce que le projet doit faire, et ses limites |
+| `docs/ARCHITECTURE.md` | Agents, contrats, graphe |
+| `DECISIONS.md` | Les choix et leurs raisons |
+| `EVALUATION.md` | Les résultats mesurés |
+| `RULES.md` | Les règles de code et de science |
+| `docs/AUDIT_NOTEBOOK.md` | Du premier prototype à ce projet |
+| `docs/GIT.md`, `docs/DEPANNAGE.md` | Aide-mémoire |
 
 ## Sources et mentions
 

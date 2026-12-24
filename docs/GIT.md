@@ -31,7 +31,7 @@ Format du message : `etape X.Y : titre court`, sans accent pour éviter les souc
 
 | Situation | Commande |
 |---|---|
-| Voir ce que DeepAI a changé | `git diff` |
+| Voir ce qui a changé | `git diff` |
 | Annuler un fichier non commité | `git restore chemin/du/fichier` |
 | Annuler **tout** ce qui n'est pas commité | `git restore .` puis `git clean -nd` pour **voir** les nouveaux fichiers, puis `git clean -fd` pour les supprimer |
 | Retirer un fichier du carton | `git restore --staged fichier` |
@@ -45,5 +45,5 @@ Format du message : `etape X.Y : titre court`, sans accent pour éviter les souc
 |---|---|---|
 | `nothing to commit` | Rien n'a changé, ou déjà commité | Rien à faire |
 | `rejected ... fetch first` | GitHub a une version que tu n'as pas | `git pull --rebase`, puis `git push` |
-| `file exceeds 100 MB` | Un gros fichier est dans un commit | Ne force pas : demande à l'assistant |
-| Une clé a été envoyée | | **Supprime la clé chez le fournisseur d'abord**, puis demande à l'assistant |
+| `file exceeds 100 MB` | Un gros fichier est dans un commit | Ne force pas : retire le fichier du commit avant d'envoyer |
+| Une clé a été envoyée | | **Supprime la clé chez le fournisseur d'abord**, puis crée-en une autre |

@@ -1,6 +1,6 @@
-# SETUP : à faire à la main avant le premier prompt
+# SETUP : installer le projet
 
-Durée : 2 à 3 heures, dont beaucoup d'attente. Coche au fur et à mesure. **N'envoie aucun prompt à DeepAI avant la partie 8.**
+Durée : 2 à 3 heures, dont beaucoup d'attente. Coche au fur et à mesure.
 
 Dans ce fichier, « terminal » veut dire **PowerShell** sur Windows, **Terminal** sur macOS ou Linux.
 
@@ -9,7 +9,6 @@ Dans ce fichier, « terminal » veut dire **PowerShell** sur Windows, **Terminal
 - [ ] **Python 3.12** : [python.org/downloads](https://www.python.org/downloads/). Sur Windows, coche « Add python.exe to PATH ». Prends bien une version 3.12, pas une plus récente : le projet a été testé avec elle.
 - [ ] **Git** : [git-scm.com/downloads](https://git-scm.com/downloads), options par défaut.
 - [ ] **Un éditeur**, par exemple VS Code.
-- [ ] **DeepAI Code** : télécharge l'application sur [deepai.org](https://deepai.org), installe-la, connecte-toi.
 
 Vérifie, dans un terminal ouvert **après** l'installation :
 
@@ -28,9 +27,8 @@ git config --global user.email "ton.email@exemple.com"
 
 ## 2. Placer le projet (5 min)
 
-- [ ] Décompresse le kit dans un dossier **simple**, sans accent ni espace, et **hors de OneDrive** : par exemple `C:\projets\downscaling-maroc`. La synchronisation OneDrive bloque les fichiers NetCDF.
+- [ ] Place le projet dans un dossier **simple**, sans accent ni espace, et **hors de OneDrive** : par exemple `C:\projets\downscaling-maroc`. La synchronisation OneDrive bloque les fichiers NetCDF.
 - [ ] Ouvre un terminal dans ce dossier. La commande `dir` (Windows) ou `ls` doit montrer `config.yaml`.
-- [ ] Garde ton ancien notebook **en dehors** de ce dossier. Sinon DeepAI risque de copier l'ancien code.
 
 ## 3. Créer l'environnement Python (15 min)
 
@@ -54,14 +52,14 @@ pip install -r requirements.txt
 ```
 
 - [ ] La ligne du terminal commence par `(.venv)`. **Réactive l'environnement à chaque nouveau terminal.**
-- [ ] Sur Mac : il faut une puce Apple (M1 ou plus récente) et macOS 15 ou plus récent pour ces versions. Avec un autre Mac, envoie l'erreur à l'assistant avant de continuer.
+- [ ] Sur Mac : il faut une puce Apple (M1 ou plus récente) et macOS 15 ou plus récent pour ces versions. Avec un autre Mac, il faudra adapter les versions.
 
-## 4. Tester le kit (10 min)
+## 4. Tester l'installation (10 min)
 
 ```bash
 python -m pytest
 ```
-- [ ] Résultat attendu : `35 passed`. Un avertissement (`warning`) n'est pas une erreur.
+- [ ] Résultat attendu : `50 passed` ou plus. Un avertissement (`warning`) n'est pas une erreur.
 
 Fabrique ensuite les fausses données (environ 150 Mo) et lance un essai complet :
 
@@ -87,12 +85,12 @@ MODE_DONNEES=synthetiques python scripts/essai_rapide.py
 copy .env.example .env      # Windows
 cp .env.example .env        # macOS / Linux
 ```
-- [ ] **Gemini** : tu as déjà une clé, utilisée dans le notebook. Sinon, crée-la dans [Google AI Studio](https://aistudio.google.com). Écris-la dans `.env` après `GEMINI_API_KEY=`. Regarde aussi la page « Rate limits » d'AI Studio et note ta limite par jour dans `DECISIONS.md`.
+- [ ] **Gemini** : crée une clé dans [Google AI Studio](https://aistudio.google.com). Écris-la dans `.env` après `GEMINI_API_KEY=`. Regarde aussi la page « Rate limits » d'AI Studio et note ta limite par jour dans `DECISIONS.md`.
 - [ ] **Earth Engine** : va sur [earthengine.google.com](https://earthengine.google.com), crée un projet Cloud, déclare un usage **non commercial**, niveau *Community*. Écris l'identifiant du projet après `EARTHENGINE_PROJET=`.
 - [ ] Connecte ton ordinateur à Earth Engine, une seule fois : `earthengine authenticate`
-- [ ] **Copernicus (CDS)** : tu as déjà `CDS_KEY`. Écris-la aussi : c'est le plan de secours.
+- [ ] **Copernicus (CDS)** : facultatif, c'est le plan de secours pour ERA5. La clé va après `CDS_KEY=`.
 
-> **Règle absolue.** Une clé ne va jamais dans un prompt, dans une capture d'écran, dans un fichier autre que `.env`, ni sur GitHub. Si tu en publies une par erreur, supprime-la chez le fournisseur et crée-en une autre.
+> **Règle absolue.** Une clé ne va jamais dans un message, dans une capture d'écran, dans une archive envoyée à quelqu'un, dans un fichier autre que `.env`, ni sur GitHub. Si tu en publies une par erreur, supprime-la chez le fournisseur et crée-en une autre.
 
 ## 6. Lancer les téléchargements (30 min, puis attente)
 
@@ -101,7 +99,7 @@ Suis `DATASETS.md`. À la fin de cette partie :
 - [ ] L'essai ERA5 affiche `OK` et le téléchargement complet tourne.
 - [ ] Le notebook Colab a réussi l'essai de la cellule 4 et extrait IPSL-CM6A-LR.
 
-Tu n'as **pas** besoin d'attendre la fin : les phases 1 et 2 se codent avec les fausses données.
+Il n'est pas nécessaire d'attendre la fin : les données synthétiques suffisent pour les tests.
 
 ## 7. Créer le dépôt GitHub (10 min)
 
@@ -116,29 +114,17 @@ git status
 - [ ] **Arrête-toi et lis la liste.** Elle ne doit contenir ni `.env`, ni fichier `.nc`, ni `.venv`. Si l'un d'eux apparaît, ne continue pas.
 
 ```bash
-git commit -m "etape 0 : kit de demarrage"
+git commit -m "premier commit"
 git remote add origin https://github.com/TON_NOM/downscaling-maroc.git
 git push -u origin main
 ```
 - [ ] Le code est visible sur GitHub. Chaque commande est expliquée dans `docs/GIT.md`.
 
-## 8. Préparer les deux IA (15 min)
-
-**DeepAI Code**
-- [ ] Ouvre le dossier du projet (le dossier qui contient `AGENTS.md`).
-- [ ] Repère le choix du modèle et le **mode Plan**. Pour les plans, prends un modèle fort si ta réserve du jour le permet ; pour coder, un modèle gratuit.
-- [ ] Regarde les réglages d'autorisation : garde la validation des modifications.
-
-**ChatGPT ou Claude** (l'assistant)
-- [ ] Crée une conversation, ou mieux un **projet** nommé « Downscaling Maroc ».
-- [ ] Colle le contenu du bloc de `docs/assistant/INSTRUCTIONS.md` : dans les instructions du projet, ou comme premier message.
-- [ ] Ajoute ces fichiers : `PROJECT_SPEC.md`, `PHASES.md`, `RULES.md`, `DECISIONS.md`, `docs/ARCHITECTURE.md`. Si tu ne peux pas joindre de fichiers, colle `PROJECT_SPEC.md` et la partie de `PHASES.md` qui concerne la phase en cours.
-
-## 9. Dernière vérification
+## 8. Dernière vérification
 
 ```bash
 python scripts/verifier_installation.py
+python scripts/sonder.py
 ```
-- [ ] Aucune ligne `[ERREUR]`. Des lignes `[À FAIRE]` sont normales pour les données encore en téléchargement.
-
-Tout est coché ? Ouvre `FIRST_PROMPT.md`.
+- [ ] Aucune ligne `[ERREUR]`. Une ligne `[À FAIRE]` signale seulement une donnée pas encore téléchargée.
+- [ ] La sonde dit si la mémoire suffit et si BCSD (Python 3.9) fonctionne sur cet ordinateur.

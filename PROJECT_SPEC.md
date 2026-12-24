@@ -53,13 +53,11 @@ Détails, contrats et graphe : `docs/ARCHITECTURE.md`.
 
 | Niveau | Contenu | Étapes |
 |---|---|---|
-| **Socle**, obligatoire | IPSL-CM6A-LR, `tasmax`, SSP5-8.5, 2081–2100, interpolation, EQM et QDM, 6 agents, PDF, approbation | 1.1 à 5.3 |
-| **Cible** | 5 modèles, 2 variables, 2 scénarios, 2 périodes, 4 méthodes, incertitude, interface | 6.1 à 7.3 |
-| **Bonus** | Expériences complètes, serveur MCP | 8.1, 8.2 |
+| **Socle**, obligatoire | IPSL-CM6A-LR, 2 variables, 4 méthodes, 6 agents, PDF, approbation | 1.1 à 5.3 |
+| **Cible** | 5 modèles, incertitude, rapport complet, interface, pannes | 6.1 à 7.3 |
+| **Bonus** | Serveur MCP | 8.5 |
 
-Les étapes 9.1 et 9.2 (dépôt propre, rapport, diapositives) sont **obligatoires** dans tous les cas.
-
-**Si le temps manque, dans cet ordre :** serveur MCP, expérience E5, passer à 3 modèles, BCSD (l'écart au catalogue est alors expliqué dans le rapport).
+Les étapes 8.1 à 8.4 (expériences, dépôt, rapport, soutenance) sont obligatoires. L'ordre d'abandon, si le temps manque, est dans `PLAN.md`, partie C.3.
 
 ## 6. Critères de réussite
 

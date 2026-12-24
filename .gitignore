@@ -28,4 +28,7 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
-.deepai-code/
+
+# Archives de livraison
+*.zip
+*.rar

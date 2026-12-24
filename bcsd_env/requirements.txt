@@ -1,4 +1,4 @@
-# Environnement séparé, Python 3.9 uniquement (étape 6.2). Ne pas installer dans .venv.
+# Environnement séparé, Python 3.9 uniquement (étape 3.3). Ne pas installer dans .venv.
 scikit-downscale==0.1.5
 numpy==1.23.5
 pandas==1.5.3

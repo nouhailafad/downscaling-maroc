@@ -1,72 +1,66 @@
 # PROGRESS : où en est le projet
 
-> **DeepAI** met ce fichier à jour à la fin de chaque étape. **Toi**, tu passes une étape à « validée » après tes tests. On n'efface jamais l'historique.
-
 ## Où on en est
 
-- **Étape en cours :** 1.1, plan à demander
-- **Dernière étape validée :** 0, kit de démarrage
-- **Ce qui marche :** `python -m pytest` → 35 tests réussis ; `python scripts/essai_rapide.py` sur les données synthétiques
-- **Problèmes ouverts :** aucun
-- **Prochaine action exacte :** envoyer le message 1 de `FIRST_PROMPT.md`
+- **Étape en cours :** 1.1, livrée, à vérifier sous Windows
+- **Dernière étape validée :** 0, base du projet
+- **Problèmes ouverts :** la correction de la pluie est instable dans les zones très sèches et crée des valeurs impossibles, plus de 1 600 mm/jour (à traiter à l'étape 3.1)
+- **Prochaine action :** `python scripts/verifier_etape.py 1.1`
 
 ## Données
 
-| Donnée | État | Date |
-|---|---|---|
-| ERA5 `tasmax`, 34 années | à télécharger | |
-| ERA5 `pr`, 34 années | à télécharger | |
-| IPSL-CM6A-LR, passé et 4 futurs, 2 variables | à extraire | |
-| Passé des 7 autres modèles | à extraire | |
-| Futurs des modèles retenus | attend l'étape 4.3 | |
+| Donnée | État |
+|---|---|
+| ERA5 `tasmax` et `pr`, 34 années | complet, contrôlé le 24 décembre |
+| CMIP6, passé des 8 modèles | complet, contrôlé le 24 décembre |
+| CMIP6, 4 futurs d'IPSL-CM6A-LR | complet, contrôlé le 24 décembre |
+| CMIP6, futurs des 7 autres modèles, 56 fichiers | à extraire : `DATASETS.md`, partie 3.5 |
 
 ## Étapes
 
-États : `à faire`, `plan approuvé`, `codée`, `validée`, `abandonnée`.
+États : `à faire`, `livrée`, `validée`, `abandonnée`. Une étape devient `validée` après sa vérification sous Windows.
 
 | Étape | Titre | État | Date | Tests | Remarque |
 |---|---|---|---|---|---|
-| 0 | Kit de démarrage | validée | | 35 réussis | |
-| 1.1 | Prise en main et journal | à faire | | | |
-| 1.2 | Contrats pydantic | à faire | | | |
-| 1.3 | Client LLM | à faire | | | |
-| 2.1 | Qualité et manifeste | à faire | | | |
-| 2.2 | Masques et zones | à faire | | | |
-| 2.3 | Préparation | à faire | | | |
-| 2.4 | Note des modèles | à faire | | | |
-| 3.1 | Correction avec cache | à faire | | | |
-| 3.2 | Validation et barrières | à faire | | | |
-| 3.3 | Première carte | à faire | | | |
-| 4.1 | Graphe et reprise | à faire | | | |
-| 4.2 | Superviseur | à faire | | | |
-| 4.3 | Collecteur | à faire | | | |
-| 4.4 | Downscaler | à faire | | | |
-| 5.1 | Faits | à faire | | | |
-| 5.2 | Rédacteur et contrôle | à faire | | | |
-| 5.3 | PDF et approbation, **fin du socle** | à faire | | | |
-| 6.1 | Pluie | à faire | | | |
-| 6.2 | BCSD | à faire | | | |
-| 6.3 | Validation complète | à faire | | | |
-| 6.4 | Huit indicateurs | à faire | | | |
-| 6.5 | Incertitude | à faire | | | |
-| 6.6 | Rapport complet, **fin de la cible** | à faire | | | |
-| 7.1 | Interface | à faire | | | |
-| 7.2 | Approbation et historique | à faire | | | |
-| 7.3 | Six pannes | à faire | | | |
-| 8.1 | Expériences | à faire | | | |
-| 8.2 | MCP | à faire | | | |
-| 9.1 | Dépôt propre | à faire | | | |
-| 9.2 | Rapport et diapositives | à faire | | | |
+| 0 | Base du projet | validée | 2026-12-24 | 35 réussis | |
+| 1.1 | Nettoyage et outils | livrée | 2026-12-24 | 50 réussis | |
+| 1.2 | Journal et contrats | à faire |  |  | |
+| 1.3 | Client LLM | à faire |  |  | |
+| 2.1 | Contrôler et préparer | à faire |  |  | |
+| 2.2 | Terre, zones, cartes | à faire |  |  | |
+| 2.3 | Note des 8 modèles | à faire |  |  | |
+| 3.1 | Moteur rapide | à faire |  |  | |
+| 3.2 | Validation et barrières | à faire |  |  | |
+| 3.3 | BCSD | à faire |  |  | |
+| 3.4 | Indicateurs | à faire |  |  | |
+| 4.1 | Graphe et Superviseur | à faire |  |  | |
+| 4.2 | Collecteur | à faire |  |  | |
+| 4.3 | Downscaler | à faire |  |  | |
+| 4.4 | Boucles et reprise | à faire |  |  | |
+| 5.1 | Faits et contrôle | à faire |  |  | |
+| 5.2 | Rédacteur et Vérificateur | à faire |  |  | |
+| 5.3 | PDF et approbation, **socle** | à faire |  |  | |
+| 6.1 | Choix, gel, calcul complet | à faire |  |  | |
+| 6.2 | Incertitude et Évaluateur | à faire |  |  | |
+| 6.3 | Rapport complet, **cible** | à faire |  |  | |
+| 7.1 | Question et suivi | à faire |  |  | |
+| 7.2 | Résultats, approbation, hors ligne | à faire |  |  | |
+| 7.3 | Six pannes | à faire |  |  | |
+| 8.1 | Expériences | à faire |  |  | |
+| 8.2 | Dépôt propre | à faire |  |  | |
+| 8.3 | Rapport écrit | à faire |  |  | |
+| 8.4 | Diapositives et jury | à faire |  |  | |
+| 8.5 | MCP, bonus | à faire |  |  | |
 
 ## Journal
 
-Le plus récent en haut. Une entrée par étape : ce qui a été fait, fichiers, tests, écarts avec le plan, reste à faire.
+Le plus récent en haut.
 
-### Étape 0, kit de démarrage
-- Réglages, données, trois méthodes, métriques, appels au LLM, 14 prompts, scripts de téléchargement, notebook Colab.
-- Testé : 35 tests ; correction complète sur données synthétiques.
-- **Non testé :** le téléchargement réel avec ton compte Earth Engine, la vitesse de Colab, le vrai LLM.
+### Étape 1.1, nettoyage et outils
+- Dépôt nettoyé, documents réécrits, plan ajouté.
+- `verifier_etape.py` : une commande par étape, un seul fichier de sortie, clés masquées.
+- `sonder.py` : mémoire, vitesse, environnement BCSD.
+- Mesuré pendant le développement (Linux, 2 processeurs) : `scikit-downscale` fonctionne avec Python 3.9.
 
-## Notes de reprise
-
-*(Colle ici le résumé du message 7 de `WORKFLOW.md`.)*
+### Étape 0, base du projet
+- Réglages, lecture des données, interpolation, EQM et QDM, métriques, appels au LLM, 14 prompts, téléchargements.

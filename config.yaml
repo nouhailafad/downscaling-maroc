@@ -70,7 +70,7 @@ validation:
   test: [2001, 2014]
   blocs: [[1981, 1991], [1992, 2002], [2003, 2014]]
   poids: {biais: 0.35, distribution: 0.35, extremes: 0.30}
-  # À ajuster UNE fois après les premiers résultats, puis à geler (étape 6.3)
+  # À ajuster UNE fois après les premiers résultats, puis à geler (étape 6.1)
   seuils:
     tasmax: {competence_min: 0.30, ecart_signal_max: 0.3}
     pr:     {competence_min: 0.15, ecart_signal_max: 10.0, ecart_jours_humides_max: 5.0}

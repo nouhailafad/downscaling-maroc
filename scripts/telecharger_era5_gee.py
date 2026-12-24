@@ -112,7 +112,7 @@ def main() -> None:
         with xr.open_dataset(chemin_era5("tasmax", 2010)) as ds:
             ecart = plus_grand_ecart(ds.tasmax)
         print(f"1er août 2010, {len(REPERES)} lieux comparés à une autre copie d'ERA5 : plus grand écart {ecart:.2f} °C")
-        print("OK" if ecart < 0.3 else "ÉCART : n'avance pas et envoie ce message à l'assistant.")
+        print("OK" if ecart < 0.3 else "ÉCART : arrête-toi, la grille ou les unités sont fausses.")
         return
 
     debut, fin = charger_config()["periodes"]["passe"]

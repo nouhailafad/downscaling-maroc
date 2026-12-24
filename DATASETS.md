@@ -18,7 +18,7 @@ donnees/brut/cmip6/IPSL-CM6A-LR_tasmax_ssp585_2081_2100.nc
 donnees/brut/cmip6/manifeste_extraction.csv
 ```
 
-**Et mes fichiers du premier notebook ?** Ils ne conviennent pas : ils contiennent `tas` (température **moyenne**), de 1995 à 2014. Le projet utilise `tasmax` (température **maximale**) et la pluie, de 1981 à 2014. Garde-les dans Drive, mais ne les mets pas dans ce projet.
+**Les fichiers du premier notebook ne conviennent pas** : ils contiennent `tas` (température **moyenne**), de 1995 à 2014. Le projet utilise `tasmax` (température **maximale**) et la pluie, de 1981 à 2014.
 
 ---
 
@@ -30,7 +30,7 @@ donnees/brut/cmip6/manifeste_extraction.csv
 ```bash
 python scripts/telecharger_era5_gee.py --essai
 ```
-- [ ] La dernière ligne affiche `OK` : la valeur du fichier est la même que celle d'Earth Engine. Si elle affiche `ÉCART`, arrête-toi et envoie la sortie à l'assistant.
+- [ ] La dernière ligne affiche `OK` : les valeurs de 10 lieux sont comparées à une autre copie d'ERA5. Si elle affiche `ÉCART`, arrête-toi : la grille ou les unités sont fausses.
 
 **Téléchargement complet**
 ```bash
@@ -44,7 +44,7 @@ python scripts/telecharger_era5_gee.py
 
 ### Plan de secours : Copernicus (CDS)
 
-À utiliser si Earth Engine n'est pas validé après une demi-journée. Tu connais déjà ce site : tu l'as utilisé dans le notebook.
+À utiliser si Earth Engine n'est pas validé après une demi-journée.
 
 1. Connecte-toi sur [cds.climate.copernicus.eu](https://cds.climate.copernicus.eu) et accepte les licences des deux jeux : *ERA5 post-processed daily statistics on single levels* et *ERA5 hourly data on single levels*.
 2. Mets ta clé dans `.env`, après `CDS_KEY=`.
@@ -74,15 +74,15 @@ La file d'attente peut être longue. **Ne mélange pas les deux sources pour une
 ### 3.3 Extraire
 - [ ] Lance la partie 5. L'ordre est : IPSL complet (10 fichiers), puis le passé des 7 autres (14 fichiers).
 - [ ] Laisse l'onglet ouvert. Session coupée ? Relance toutes les cellules : la reprise est automatique.
-- [ ] Un fichier en erreur n'arrête pas les autres. Note les erreurs pour l'assistant.
+- [ ] Un fichier en erreur n'arrête pas les autres. Relance la partie 5 pour réessayer.
 
 ### 3.4 Rapporter les fichiers
 - [ ] Dès qu'IPSL est fini, télécharge le dossier Drive `cmip6` et copie son contenu (les `.nc` **et** `manifeste_extraction.csv`) dans `donnees/brut/cmip6/`.
 - [ ] `python scripts/verifier_installation.py` → `CMIP6 IPSL-CM6A-LR : passé 2/2, futurs 8/8`.
 - [ ] Recommence quand les autres sont finis.
 
-### 3.5 Plus tard, à l'étape 4.3
-L'agent Collecteur choisit 5 modèles et 2 remplaçants, puis écrit une **nouvelle** `demande_extraction.json`. Mets-la dans Drive à la place de l'ancienne et relance la partie 5.
+### 3.5 Les futurs des 7 autres modèles
+Remplace dans Drive `demande_extraction.json` par `notebooks/demande_futurs.json`, **renommé** `demande_extraction.json` (56 fichiers), puis relance les cellules. Plus tard, l'agent Collecteur saura écrire lui-même cette demande.
 
 ### Plan de secours : ESGF
 Un fichier Pangeo manque ? Cherche-le dans l'archive officielle ESGF par `source_id`, `experiment_id`, `variable_id`, et `table_id = day`. Plus de 30 minutes sur un modèle ? **Change de modèle.**

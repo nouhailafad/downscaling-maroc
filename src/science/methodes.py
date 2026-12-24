@@ -73,5 +73,5 @@ def corriger(methode: str, ref: xr.DataArray, passe: xr.DataArray, futur: xr.Dat
     if methode == "QDM":
         return tuple(_quantiles(xsdba.QuantileDeltaMapping, ref, passe, futur, variable, r))
     if methode == "BCSD":
-        raise NotImplementedError("BCSD est ajouté à l'étape 6.2, dans son environnement séparé.")
+        raise NotImplementedError("BCSD est ajouté à l'étape 3.3, dans son environnement séparé.")
     raise ValueError(f"Méthode inconnue : « {methode} ».")
