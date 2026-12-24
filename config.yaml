@@ -28,17 +28,27 @@ boite_extraction:
   lon_min: -20.0
   lon_max: 2.0
 
-# Rectangles [lat_min, lat_max, lon_min, lon_max]. À vérifier sur une carte (étape 2.2)
+# Rectangles [lat_min, lat_max, lon_min, lon_max]. Vérifiés sur une carte à l'étape 2.2, voir DECISIONS.md, D28
 zones:
-  rif_nord:             {nom: "Rif et Nord",           boite: [34.5, 35.9, -6.2, -3.0]}
+  rif_nord:             {nom: "Rif et Nord",           boite: [34.5, 35.9, -6.2, -3.75]}
   casablanca_settat:    {nom: "Casablanca-Settat",     boite: [32.5, 33.8, -8.6, -6.6]}
   marrakech_haut_atlas: {nom: "Marrakech-Haut Atlas",  boite: [30.8, 32.0, -9.0, -6.5]}
   souss_massa:          {nom: "Souss-Massa",           boite: [29.5, 30.8, -9.8, -8.2]}
-  oriental:             {nom: "Oriental",              boite: [32.5, 35.0, -3.5, -1.2]}
-  sud_saharien:         {nom: "Sud saharien",          boite: [21.0, 28.0, -16.5, -9.0]}
+  oriental:             {nom: "Oriental",              boite: [32.5, 35.0, -3.5, -1.8]}
+  sud_saharien:         {nom: "Sud saharien",          boite: [23.5, 27.5, -16.2, -12.0]}
 
 # Zone « maroc_entier » (étape 2.2) : chemin d'un fichier de contour (GeoJSON) choisi et vérifié par toi
 contour_maroc: ""
+
+# Villes écrites sur les cartes, pour se repérer [lat, lon]
+villes:
+  Tanger: [35.77, -5.80]
+  Casablanca: [33.57, -7.59]
+  Marrakech: [31.63, -7.99]
+  Agadir: [30.42, -9.60]
+  Oujda: [34.68, -1.91]
+  Ouarzazate: [30.92, -6.90]
+  Laâyoune: [27.15, -13.20]
 
 # sensibilite : réchauffement mondial approximatif pour un doublement du CO2 (littérature)
 modeles_candidats:

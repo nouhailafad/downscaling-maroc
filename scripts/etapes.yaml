@@ -68,3 +68,23 @@
       attendu: "PRÉPARATION TERMINÉE : 0 fichier"
       limite_s: 600
       montrer: 2
+
+"2.2":
+  titre: Terre, zones et premières cartes
+  controles:
+    - nom: Tests automatiques
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      montrer: 2
+    - nom: Données recontrôlées avec les nouvelles zones, 2 à 5 minutes
+      commande: [python, scripts/preparer_donnees.py]
+      attendu: "142 ok, 5 casse, 1 suspect"
+      limite_s: 2400
+      montrer: 3
+    - nom: Cinq cartes et repères de géographie
+      commande: [python, scripts/cartes_controle.py]
+      attendu: "CARTES TERMINÉES"
+      limite_s: 900
+      montrer: 24
+  a_regarder:
+    - "ouvrir les 5 images de docs/rendu/figures"

@@ -27,6 +27,7 @@ Le détail, les clés et les autres systèmes : `SETUP.md`. Les données : `DATA
 python scripts/verifier_etape.py 1.1       # contrôle complet d'une étape du plan
 python scripts/verifier_installation.py    # installation et état des données
 python scripts/preparer_donnees.py         # contrôle et prépare toutes les données
+python scripts/cartes_controle.py          # cinq cartes de contrôle
 python scripts/essai_rapide.py             # une correction complète sur un modèle
 python scripts/tester_llm.py               # trois vraies demandes à Gemini
 python scripts/lire_trace.py               # ce que les agents ont fait
@@ -62,4 +63,4 @@ python -m pytest                           # tous les tests
 
 ## Sources et mentions
 
-Contient des informations modifiées du service Copernicus Climate Change (2026). Ni la Commission européenne ni l'ECMWF ne sont responsables de l'usage qui en est fait. Données CMIP6 : Programme mondial de recherche sur le climat (WCRP), copie publique Pangeo.
+Contient des informations modifiées du service Copernicus Climate Change (2026). Ni la Commission européenne ni l'ECMWF ne sont responsables de l'usage qui en est fait. Trait de côte : Natural Earth, domaine public. Données CMIP6 : Programme mondial de recherche sur le climat (WCRP), copie publique Pangeo.

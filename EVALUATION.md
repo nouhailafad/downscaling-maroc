@@ -12,7 +12,8 @@ Une ligne par étape.
 | 1.1 | oui, sous Windows | `python scripts/verifier_etape.py 1.1` | 50 tests, 3 sondes réussies | mémoire libre faible : 1,3 Go |
 | 1.2 | oui, sous Windows | `python scripts/verifier_etape.py 1.2` | 81 tests | |
 | 1.3 | oui | `python scripts/verifier_etape.py 1.3` | 106 tests, 3 plans corrects sur 3 | connexion Internet instable au premier essai |
-| 2.1 | oui, sous Linux | `python scripts/preparer_donnees.py` | 148 fichiers contrôlés, 132 tests | à confirmer sous Windows |
+| 2.1 | oui, sous Windows | `python scripts/preparer_donnees.py` | 148 fichiers contrôlés, 132 tests | limites identiques pour le passé et le futur |
+| 2.2 | oui, sous Linux | `python scripts/cartes_controle.py` | 5 images, 4 repères justes, 149 tests | zones rectangulaires |
 
 ## 2. Qualité du downscaling (étapes 3.2 et 6.1)
 

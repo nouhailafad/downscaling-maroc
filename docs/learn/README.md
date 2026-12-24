@@ -15,5 +15,6 @@ Une fiche par étape, à lire **avant** le commit : il faut pouvoir expliquer l'
 | 1.2 | `phase-1/etape-1.2.md` | `ar/phase-1/etape-1.2.md` | JSON, trace, contrat, forme et sens |
 | 1.3 | `phase-1/etape-1.3.md` | `ar/phase-1/etape-1.3.md` | API, token, cache, budget, erreur 429 |
 | 2.1 | `phase-2/etape-2.1.md` | `ar/phase-2/etape-2.1.md` | contrôle qualité, NetCDF, calendrier, écriture sûre |
+| 2.2 | `phase-2/etape-2.2.md` | `ar/phase-2/etape-2.2.md` | masque, climatologie, résolution, lecture d'une carte |
 
 Le modèle d'une fiche : `_MODELE.md`.

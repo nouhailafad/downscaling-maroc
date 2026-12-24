@@ -31,6 +31,8 @@
 | D25 | Une seule commande de contrôle par étape, `verifier_etape.py` | Moins d'erreurs de manipulation, une trace écrite | Un fichier à tenir à jour |
 | D26 | MIROC6 refusé pour `tasmax` : 66,1 °C près de Marrakech dans le passé | Valeur physiquement impossible, dans nos zones | Un modèle de moins ; INM-CM5-0 et NorESM2-MM couvrent les sensibilités faibles |
 | D27 | Pas de zone « Maroc entier » : les six zones seulement | Aucun contour imposé, et les fonds de carte diffèrent au Sud | Pas de moyenne nationale |
+| D28 | Zones réduites : `sud_saharien` 23,5–27,5 N et 16,2–12,0 O ; `oriental` jusqu'à 1,8 O ; `rif_nord` jusqu'à 3,75 O | 39 % des points du Sud étaient en Mauritanie ; l'Oriental dépassait en Algérie ; le Rif recouvrait l'Oriental | La région de Smara et l'extrême Sud ne sont pas couverts |
+| D29 | Trait de côte Natural Earth 1:10m dans le dépôt, sans frontière | Aucun téléchargement, aucune limite politique à choisir | Les régions officielles ne sont pas dessinées |
 
 ## À décider
 

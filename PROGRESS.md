@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 2.1, livrée, à vérifier sous Windows
-- **Dernière étape validée :** 1.3, client LLM
+- **Étape en cours :** 2.2, livrée, à vérifier sous Windows
+- **Dernière étape validée :** 2.1, contrôler et préparer
 - **Problèmes ouverts :** la correction de la pluie est instable dans les zones très sèches et crée des valeurs impossibles, plus de 1 600 mm/jour (à traiter à l'étape 3.1)
-- **Prochaine action :** `python scripts/verifier_etape.py 2.1`
+- **Prochaine action :** `python scripts/verifier_etape.py 2.2`
 
 ## Données
 
@@ -26,8 +26,8 @@
 | 1.1 | Nettoyage et outils | validée | 2026-12-24 | 50 réussis | vérifiée sous Windows |
 | 1.2 | Journal et contrats | validée | 2026-12-24 | 81 réussis | vérifiée sous Windows |
 | 1.3 | Client LLM | validée | 2026-12-24 | 106 réussis | vérifiée sous Windows avec le vrai Gemini |
-| 2.1 | Contrôler et préparer | livrée | 2026-12-25 | 132 réussis | |
-| 2.2 | Terre, zones, cartes | à faire |  |  | |
+| 2.1 | Contrôler et préparer | validée | 2026-12-25 | 132 réussis | vérifiée sous Windows |
+| 2.2 | Terre, zones, cartes | livrée | 2026-12-25 | 149 réussis | |
 | 2.3 | Note des 8 modèles | à faire |  |  | |
 | 3.1 | Moteur rapide | à faire |  |  | |
 | 3.2 | Validation et barrières | à faire |  |  | |
@@ -55,6 +55,12 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 2.2, terre, zones et cartes
+- Cinq images dans `docs/rendu/figures/`. Les quatre repères de géographie sont justes.
+- Zones corrigées : 39 % des points de « Sud saharien » étaient en Mauritanie. 436 points de terre utiles.
+- Trait de côte dans le dépôt, sans aucune frontière.
+- IPSL : cases d'environ 140 × 240 km. MIROC6 dépasse 48 °C en moyenne de juillet sur presque tout l'intérieur.
 
 ### Étape 2.1, contrôler et préparer
 - 148 fichiers contrôlés : 142 `ok`, 1 `suspect` (MRI-ESM2-0), 5 `casse` (MIROC6, `tasmax`).
