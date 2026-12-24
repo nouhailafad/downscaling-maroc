@@ -422,11 +422,11 @@ FauxFournisseur(reponses), RejouerFournisseur(dossier)
 | Couverture | La grille entoure le Maroc avec une marge | Cassé |
 | Passé et futur | SSP5-8.5 n'est pas plus froid que le passé | Suspect |
 
-- **Le cas MIROC6, déjà mesuré.** Il atteint 66 °C dans la boîte d'extraction, qui descend jusqu'à 18° N. Le contrôle doit dire **où** : dans la zone utile, le fichier est refusé ; en dehors, il est suspect. Le Collecteur reçoit la raison exacte.
+- **Le cas MIROC6, mesuré.** Il atteint 66 °C dans le passé et 73,8 °C dans le futur, **près de Marrakech**, donc dans la zone utile : ses fichiers `tasmax` sont refusés. En dehors de la zone utile, un fichier serait seulement suspect. Le Collecteur reçoit la raison exacte.
 - **Un détail réel.** EC-Earth3 contient des pluies négatives minuscules, dues au codage : mises à zéro au-dessus de −0,001.
-- **Préparation.** ERA5 en un fichier par variable ; modèles sur leur grille grossière ; écriture temporaire puis renommage ; reprise après coupure ; quarantaine pour un fichier cassé.
+- **Préparation.** ERA5 en un fichier par variable ; modèles sur leur grille grossière ; écriture temporaire puis renommage ; reprise après coupure ; un fichier cassé reste dans `brut`, et `ouvrir_prepare` le refuse.
 - **Tests.** Six fichiers abîmés exprès, tous détectés : kelvins étiquetés °C, année manquante, latitude inversée, dates doublées, vides, fichier illisible.
-- **Vérification.** 68 fichiers ERA5 et 24 fichiers CMIP6, avec un statut chacun. Deuxième lancement : rien n'est refait.
+- **Vérification.** 68 fichiers ERA5 et 80 fichiers CMIP6, avec un statut chacun. Deuxième lancement : rien n'est refait.
 - **Fiche.** Unités, calendriers, NetCDF, écriture sûre.
 
 ## Étape 2.2 : terre, zones et premières vraies cartes

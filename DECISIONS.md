@@ -29,12 +29,14 @@
 | D23 | Données synthétiques pour coder | Ne pas attendre les téléchargements | Ne jamais les mettre dans un résultat |
 | D24 | Développement en 8 phases et 28 étapes, une vérification sous Windows à chaque étape | Trouver les problèmes tôt | Un aller-retour par étape |
 | D25 | Une seule commande de contrôle par étape, `verifier_etape.py` | Moins d'erreurs de manipulation, une trace écrite | Un fichier à tenir à jour |
+| D26 | MIROC6 refusé pour `tasmax` : 66,1 °C près de Marrakech dans le passé | Valeur physiquement impossible, dans nos zones | Un modèle de moins ; INM-CM5-0 et NorESM2-MM couvrent les sensibilités faibles |
+| D27 | Pas de zone « Maroc entier » : les six zones seulement | Aucun contour imposé, et les fonds de carte diffèrent au Sud | Pas de moyenne nationale |
 
 ## À décider
 
 | Question | Avant l'étape | Réponse |
 |---|---|---|
-| Quel fichier de contour pour « Maroc entier », et quelle source ? | 2.2 | |
+| Quel fichier de contour pour « Maroc entier », et quelle source ? | 2.2 | Aucun : zone désactivée, voir D27 |
 | Limite Gemini par jour, page « Rate limits » d'AI Studio ? | 1.3 | 500 par jour, 15 par minute, 250 000 tokens par minute |
 | Seuils des barrières après la validation complète ? | 6.1 | |
 | Forme du rapport, durée de la soutenance ? Remise prévue le 26 décembre à 18 h | 8.3 | |

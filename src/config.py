@@ -38,3 +38,12 @@ def chemin_gcm(modele: str, variable: str, experience: str, debut: int, fin: int
 def chemin_era5(variable: str, annee: int) -> Path:
     """Chemin d'une année d'ERA5."""
     return dossier_donnees() / "brut" / "era5" / f"era5_{variable}_{annee}.nc"
+
+
+def boite_attendue() -> list[float]:
+    """Rectangle [lat_min, lat_max, lon_min, lon_max] que chaque fichier doit couvrir."""
+    c = charger_config()
+    if dossier_donnees().name == "donnees_synthetiques":
+        return c["boite_synthetique"]
+    g = c["grille"]
+    return [g["lat_min"], g["lat_max"], g["lon_min"], g["lon_max"]]

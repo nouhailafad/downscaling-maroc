@@ -18,6 +18,9 @@ grille:
   lon_max: -1.0
   pas: 0.25
 
+# Petite zone couverte par les fausses données (scripts/generer_donnees_synthetiques.py)
+boite_synthetique: [30.75, 33.75, -9.0, -6.0]
+
 # Boîte d'extraction des modèles mondiaux : plus large, pour que l'interpolation ait des voisins
 boite_extraction:
   lat_min: 18.0
@@ -78,7 +81,7 @@ validation:
 
 qualite:
   tasmax: {min: -30.0, max: 60.0, moyenne_min: 10.0, moyenne_max: 40.0}
-  pr:     {min: 0.0, max: 500.0, total_annuel_max: 1500.0}
+  pr:     {min: 0.0, max: 500.0, total_annuel_max: 1500.0, negatif_tolere: -0.001}   # négatif minuscule : défaut de codage
 
 indicateurs_par_variable:
   tasmax: [TXmoy, TXx, TX35, VCJ]

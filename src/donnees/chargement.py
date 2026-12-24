@@ -12,7 +12,8 @@ from src.donnees.grilles import normaliser_grille, vers_noleap
 from src.donnees.unites import vers_unite_projet
 
 
-def _normaliser(da: xr.DataArray, variable: str) -> xr.DataArray:
+def normaliser(da: xr.DataArray, variable: str) -> xr.DataArray:
+    """Applique toutes les conventions : noms, grille, calendrier, unité."""
     da = normaliser_grille(da).reset_coords(drop=True)
     da = vers_noleap(da)
     return vers_unite_projet(da, variable).transpose("time", "lat", "lon")
@@ -24,7 +25,7 @@ def charger_gcm(modele: str, variable: str, experience: str, debut: int, fin: in
     if not chemin.exists():
         raise FileNotFoundError(f"Fichier absent : {chemin}. Voir DATASETS.md, partie CMIP6.")
     with xr.open_dataset(chemin) as ds:
-        return _normaliser(ds[variable].load(), variable)
+        return normaliser(ds[variable].load(), variable)
 
 
 def charger_era5(variable: str, debut: int | None = None, fin: int | None = None) -> xr.DataArray:
@@ -37,5 +38,5 @@ def charger_era5(variable: str, debut: int | None = None, fin: int | None = None
     morceaux = []
     for annee in annees:
         with xr.open_dataset(chemin_era5(variable, annee)) as ds:
-            morceaux.append(_normaliser(ds[variable].load(), variable))
+            morceaux.append(normaliser(ds[variable].load(), variable))
     return xr.concat(morceaux, dim="time")

@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 1.3, livrée, à vérifier sous Windows
-- **Dernière étape validée :** 1.2, journal et contrats
+- **Étape en cours :** 2.1, livrée, à vérifier sous Windows
+- **Dernière étape validée :** 1.3, client LLM
 - **Problèmes ouverts :** la correction de la pluie est instable dans les zones très sèches et crée des valeurs impossibles, plus de 1 600 mm/jour (à traiter à l'étape 3.1)
-- **Prochaine action :** `python scripts/verifier_etape.py 1.3`
+- **Prochaine action :** `python scripts/verifier_etape.py 2.1`
 
 ## Données
 
@@ -25,8 +25,8 @@
 | 0 | Base du projet | validée | 2026-12-24 | 35 réussis | |
 | 1.1 | Nettoyage et outils | validée | 2026-12-24 | 50 réussis | vérifiée sous Windows |
 | 1.2 | Journal et contrats | validée | 2026-12-24 | 81 réussis | vérifiée sous Windows |
-| 1.3 | Client LLM | livrée | 2026-12-24 | 106 réussis | |
-| 2.1 | Contrôler et préparer | à faire |  |  | |
+| 1.3 | Client LLM | validée | 2026-12-24 | 106 réussis | vérifiée sous Windows avec le vrai Gemini |
+| 2.1 | Contrôler et préparer | livrée | 2026-12-25 | 132 réussis | |
 | 2.2 | Terre, zones, cartes | à faire |  |  | |
 | 2.3 | Note des 8 modèles | à faire |  |  | |
 | 3.1 | Moteur rapide | à faire |  |  | |
@@ -56,12 +56,17 @@
 
 Le plus récent en haut.
 
+### Étape 2.1, contrôler et préparer
+- 148 fichiers contrôlés : 142 `ok`, 1 `suspect` (MRI-ESM2-0), 5 `casse` (MIROC6, `tasmax`).
+- MIROC6 atteint 66,1 °C près de Marrakech dans le passé, contre 50,1 °C au plus dans ERA5. Il est refusé pour `tasmax`.
+- Données préparées : 1,5 Go. Un second lancement ne refait rien.
+
 ### Étape 1.3, client LLM
 - `src/llm/client.py` : cache, budget, contrat, une seule correction.
 - `src/llm/fournisseur.py` : 15 requêtes par minute au plus, limite du jour reconnue, clé refusée reconnue.
 - `src/llm/enregistrement.py` : réponses enregistrées puis rejouées.
 - Premier essai réel : les 3 plans de Gemini sont corrects. 10 requêtes sur 13 ont échoué à cause d'une connexion instable. Le client fait maintenant plus d'essais, et une coupure ne compte plus dans le budget.
-- Données : les 80 fichiers CMIP6 sont valides. Les 8 modèles prévoient tous un climat plus chaud et plus sec. MIROC6 atteint 73,8 °C, au-dessus de la limite de qualité de 60 °C : à traiter à l'étape 2.1.
+- Données : les 80 fichiers CMIP6 sont valides. Les 8 modèles prévoient tous un climat plus chaud et plus sec.
 
 ### Étape 1.2, journal et contrats
 - `src/journal.py` : une ligne JSON par événement, clés masquées, reprise propre après un arrêt.
