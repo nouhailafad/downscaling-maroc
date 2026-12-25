@@ -48,6 +48,8 @@
 | D42 | Un modèle `suspect` peut être remplaçant, jamais retenu au premier choix | Six modèles seulement sont `ok`. Le point anormal de MRI-ESM2-0 est en Algérie, hors de nos zones | S'il remplace un modèle, une alerte le dit |
 | D43 | Remplacement fait par le code, avec l'ordre choisi par l'agent, sauf si la diversité se perd | Rapide, sans appel au LLM, et toujours pareil | L'agent n'explique pas ce second choix |
 | D44 | Les modèles demandés avec `--modeles` ne passent pas par l'agent | L'humain a déjà décidé | Les règles de diversité ne s'appliquent pas |
+| D45 | Le code refuse une méthode « dominée » : une autre est meilleure de plus de 0,03 et ne déforme pas plus le futur | Sans cette règle, un choix absurde mais accepté par les barrières passerait | L'agent n'est libre que devant un vrai compromis. Avec nos cinq modèles, QDM domine les deux fois |
+| D46 | Les barrières restent sur la moyenne des modèles ; une alerte nomme chaque modèle qui échoue seul | Une seule méthode par variable garde des résultats comparables | Un modèle peut être moins bien corrigé que les autres |
 
 ## À décider
 

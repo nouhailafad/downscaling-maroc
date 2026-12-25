@@ -584,7 +584,7 @@ python scripts/lancer.py "demande" [--sans-llm] [--reprendre ID] [--modeles IPSL
 ## Étape 4.3 : le Downscaler
 
 - **But.** Choisir la méthode en lisant les scores, et l'expliquer.
-- **Fichiers.** `src/agents/downscaler.py`, `tests/test_downscaler_agent.py`.
+- **Fichiers.** `src/agents/downscaler.py`, `controles.py`, `scripts/tester_downscaler.py`, `tests/test_downscaler_agent.py`.
 - **Le code vérifie.** La méthode passe toutes les barrières ; les scores cités sont exacts à 0,01 près ; le réglage est dans la liste.
 - **Boucle.** Aucune méthode acceptée → un réglage autorisé, nouveau calcul, 2 essais au plus → repli et alerte.
 - **Attention au récit.** Avec IPSL, EQM et QDM sont presque à égalité. L'agent doit donc utiliser la règle « à moins de 0,03, choisir celle qui déforme le moins le signal ». C'est une vraie décision, différente de l'exemple du guide.

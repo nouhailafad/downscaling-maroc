@@ -36,6 +36,7 @@ python scripts/calculer_changements.py     # indicateurs, changements futurs et 
 python scripts/lancer.py "ta question"      # lance les agents ; --sans-llm : règles seulement
 python scripts/tester_demandes.py          # le Superviseur comprend-il 12 demandes ?
 python scripts/tester_collecteur.py        # choix des 5 modèles, puis pannes simulées
+python scripts/tester_downscaler.py        # choix de la méthode de correction
 python scripts/essai_rapide.py             # une correction complète sur un modèle
 python scripts/tester_llm.py               # trois vraies demandes à Gemini
 python scripts/lire_trace.py               # ce que les agents ont fait

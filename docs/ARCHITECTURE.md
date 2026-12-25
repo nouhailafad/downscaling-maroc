@@ -29,6 +29,7 @@ Petit : des chemins et des résumés, jamais des tableaux de données.
 | `verification` | `GrilleVerification` | Vérificateur |
 | `essais` | boucle → nombre : `modele`, `methode`, `redaction`, `imprevu`, `humain` | Code |
 | `modeles_casses` | liste, on ajoute sans effacer | Collecteur, Downscaler |
+| `reglages_essayes` | variable → réglages, le dernier est à calculer | Downscaler |
 | `erreur` | étape, type, message | Code, quand un nœud échoue |
 | `statut`, `message`, `options` | textes | Code |
 | `appels_llm` | entier | Client LLM |
@@ -56,7 +57,7 @@ Les champs exacts sont dans la ligne « Schéma » de chaque prompt de `src/llm/
 
 **Collecteur :** statut `ok`, `suspect` permis pour un remplaçant ; un seul modèle par institut ; au moins un modèle de sensibilité < 2,7 et un > 4 ; jamais un modèle dernier sur les deux variables. Chaque nombre écrit dans une raison doit exister dans le tableau des candidats. *Un seul modèle est possible avec `--modeles`, ou si les autres manquent : une alerte le dit.*
 
-**Downscaler :** la méthode choisie passe toutes les barrières ; l'interpolation n'est choisie qu'en dernier recours.
+**Downscaler :** la méthode choisie passe toutes les barrières ; aucune autre méthode acceptée n'est nettement meilleure sans déformer plus le futur ; scores cités exacts à 0,01 près ; l'interpolation n'est choisie qu'en dernier recours.
 
 **Rapport (avant le LLM Vérificateur) :**
 | Contrôle | Exemple refusé |
@@ -113,7 +114,7 @@ src/
   donnees/   unites  grilles  chargement  qualite  manifeste  masques  preparation  notation
   science/   methodes  qdm_manuel  metriques  execution  validation  bcsd  indices  incertitude
   llm/       fournisseur  client  prompts/
-  agents/    contrats  etat  demandes  regles  graphe  lancement  superviseur  collecteur  downscaler  evaluateur  redacteur  verificateur
+  agents/    contrats  controles  etat  demandes  regles  graphe  lancement  superviseur  collecteur  downscaler  evaluateur  redacteur  verificateur
   rapport/   faits  controle  figures  cartes  pdf
   mcp_serveur.py
 app.py                    interface Streamlit

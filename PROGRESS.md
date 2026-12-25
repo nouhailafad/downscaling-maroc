@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 4.2, livrée, à vérifier sous Windows
-- **Dernière étape validée :** 4.1, graphe et Superviseur
+- **Étape en cours :** 4.3, livrée, à vérifier sous Windows
+- **Dernière étape validée :** 4.2, Collecteur
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** `python scripts/verifier_etape.py 4.2`
+- **Prochaine action :** `python scripts/verifier_etape.py 4.3`
 
 ## Données
 
@@ -34,8 +34,8 @@
 | 3.3 | BCSD | validée | 2026-12-25 | 213 réussis | vérifiée sous Windows |
 | 3.4 | Indicateurs | validée | 2026-12-25 | 222 réussis | vérifiée sous Windows, cartes comprises ; 1,3 Go au plus |
 | 4.1 | Graphe et Superviseur | validée | 2026-12-25 | 299 réussis | vérifiée sous Windows ; Gemini : 12 demandes sur 12 |
-| 4.2 | Collecteur | livrée | 2026-12-25 | 342 réussis | |
-| 4.3 | Downscaler | à faire |  |  | |
+| 4.2 | Collecteur | validée | 2026-12-25 | 342 réussis | vérifiée sous Windows ; Gemini : sélection acceptée du premier coup |
+| 4.3 | Downscaler | livrée | 2026-12-25 | 372 réussis | |
 | 4.4 | Boucles et reprise | à faire |  |  | |
 | 5.1 | Faits et contrôle | à faire |  |  | |
 | 5.2 | Rédacteur et Vérificateur | à faire |  |  | |
@@ -55,6 +55,13 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 4.3, Downscaler
+- Une méthode par variable, choisie sur les scores de cinq modèles. Le code refuse une méthode sous une barrière, un score faux, ou une méthode nettement dominée.
+- Cinq modèles : QDM, 0,70 pour `tasmax` et 0,53 pour `pr`. EQM déforme le réchauffement de 1,28 °C avec NorESM2-MM.
+- Aucune méthode acceptée : un réglage à la fois, deux essais, puis l'interpolation avec une alerte.
+- Un modèle qui empêche le calcul est identifié, et le Collecteur le remplace.
+- Collecteur : ses explications disent maintenant ce que chaque modèle apporte au groupe.
 
 ### Étape 4.2, Collecteur
 - Le modèle de langage propose 5 modèles et 2 remplaçants ; le code vérifie les règles et chaque nombre cité.

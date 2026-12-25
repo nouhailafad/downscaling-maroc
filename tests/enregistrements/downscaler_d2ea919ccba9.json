@@ -1,0 +1,7 @@
+{
+ "agent": "downscaler",
+ "modele": "gemini-3.5-flash-lite",
+ "tokens": 1167,
+ "utilisateur": "<donnees>\nVariable : tasmax (°C)\nSeuils : competence_min = 0.3, ecart_signal_max = 0.3\nScores moyens sur 5 modèles et 4 découpages :\nmethode | biais | distribution | extremes | global | ecart_signal | pire modele pour le signal | barrieres\ninterpolation | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | - | référence\nEQM | 0.68 | 0.71 | 0.69 | 0.69 | 0.45 | NorESM2-MM : 1.28 | signal déformé de 0,45 °C, limite 0,30\nQDM | 0.67 | 0.71 | 0.71 | 0.70 | 0.00 | NorESM2-MM : 0.00 | OK\nBCSD | 0.68 | 0.70 | 0.45 | 0.62 | 0.03 | GFDL-ESM4 : 0.05 | OK\nRéglages autorisés : regroupement=time.dayofyear, n_quantiles=30, interpolation_facteurs=nearest\nEssais déjà faits : aucun\n</donnees>\nPrends ta décision.",
+ "reponse": "{\n  \"action\": \"choisir\",\n  \"variable\": \"tasmax (°C)\",\n  \"methode\": \"QDM\",\n  \"reglage\": null,\n  \"scores_cites\": {\n    \"global\": 0.70,\n    \"ecart_signal\": 0.00\n  },\n  \"raison\": \"La méthode QDM offre le meilleur score global tout en respectant parfaitement les barrières sur l'écart de signal. Elle conserve une bonne restitution des extrêmes, bien qu'elle puisse légèrement lisser certaines variations locales.\",\n  \"methodes_ecartees\": [\n    {\n      \"methode\": \"EQM\",\n      \"raison\": \"signal déformé de 0,45 °C, limite 0,30\"\n    },\n    {\n      \"methode\": \"BCSD\",\n      \"raison\": \"score global inférieur et performance plus faible sur les extrêmes\"\n    }\n  ],\n  \"reserve\": \"biais de 0.67\"\n}"
+}

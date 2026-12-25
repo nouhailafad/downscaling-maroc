@@ -31,8 +31,12 @@ def _resume(nom: str, maj: dict) -> str:
         return f"plan : zones {', '.join(p['zones'])} | {', '.join(p['variables'])} | {', '.join(p['scenarios'])} | {', '.join(p['periodes'])}"
     if nom == "collecteur" and (s := maj.get("selection")):
         return "retenus : " + ", ".join(f"{m['modele']} ({m['score_cite']:.2f})" for m in s["retenus"])
+    if nom == "downscaler" and maj.get("modeles_casses"):
+        return f"modèle cassé : {', '.join(maj['modeles_casses'])}"
     if nom == "downscaler" and (c := maj.get("choix_methodes")):
         return " | ".join(f"{v} : {x['methode']} (score {x['scores_cites']['global']:.2f}). {x['raison']}" for v, x in c.items())
+    if nom == "downscaler" and any((maj.get("reglages_essayes") or {}).values()):
+        return "aucune méthode acceptée, réglage à essayer : " + ", ".join(f"{v} {r[-1]}" for v, r in maj["reglages_essayes"].items())
     if nom == "superviseur" and maj.get("essais"):
         return f"nouvel essai {maj['essais']}"
     return maj.get("message", "") or "terminé"

@@ -10,7 +10,9 @@ Règles vérifiées ensuite par le code :
 - au moins un modèle de sensibilité inférieure à 2,7 et un supérieure à 4 ;
 - ne jamais retenir un modèle classé dernier sur tasmax et sur pr.
 
-Pour chaque modèle retenu, donne une raison concrète qui cite son score ou sa sensibilité, exactement comme dans le tableau. N'écris aucun autre nombre.
+Pour chaque modèle retenu, écris une raison d'une phrase qui dit ce qu'il APPORTE au groupe : réalisme, sensibilité faible, moyenne ou forte. Cite son score ou sa sensibilité, exactement comme dans le tableau, et n'écris aucun autre nombre. Ne te contente pas de recopier les nombres.
+Exemple de forme : « Malgré un score faible, il est nécessaire : avec EC-Earth3, c'est le seul modèle très sensible. »
+reserve : la principale limite de ce groupe, en une phrase. Par exemple un score faible, ou une sensibilité peu représentée.
 Si un modèle mieux noté n'est pas retenu, explique pourquoi. Chaque candidat apparaît une seule fois : retenus, remplacants ou ecartes.
 Une bonne note passée ne prouve pas un bon futur : ne l'affirme jamais.
 

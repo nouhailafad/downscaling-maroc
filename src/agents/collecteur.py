@@ -6,7 +6,6 @@ Une proposition refusée est renvoyée une fois avec ses erreurs ; ensuite, la r
 from __future__ import annotations
 
 import json
-import re
 from itertools import combinations
 from typing import TYPE_CHECKING
 
@@ -14,6 +13,7 @@ import pandas as pd
 
 from src.agents import regles
 from src.agents.contrats import SelectionModeles
+from src.agents.controles import TOLERANCE, nombres_absents, nombres_du_texte
 from src.agents.etat import MODELES_MINIMUM, Etat
 from src.config import charger_config
 from src.donnees.manifeste import lire_manifeste
@@ -26,7 +26,6 @@ if TYPE_CHECKING:
     from src.agents.superviseur import Services
 
 SENSIBILITE_FAIBLE, SENSIBILITE_FORTE = 2.7, 4.0        # « moins de 2,7 » et « plus de 4 »
-TOLERANCE = 0.0051                                      # un score cité avec deux décimales est exact
 ESSAIS_LLM = 2                                          # une proposition, puis une correction
 
 
@@ -95,12 +94,9 @@ def _noms(t: pd.DataFrame) -> str:
 
 def nombres_inventes(texte: str, t: pd.DataFrame) -> list[str]:
     """Nombres d'une raison qui ne sont nulle part dans le tableau des candidats."""
-    for nom in sorted(t.modele, key=len, reverse=True):
-        texte = re.sub(rf"(?<![\w-]){re.escape(nom)}(?![\w-])", " ", texte)
-    vrais = [*t.score_global.dropna(), *t.sensibilite, SENSIBILITE_FAIBLE, SENSIBILITE_FORTE, *range(len(t) + 1)]
-    vrais += [float(n.replace(",", ".")) for r in t.raisons for n in re.findall(r"\d+(?:[.,]\d+)?", str(r))]
-    return [n for n in re.findall(r"(?<![\w.,-])\d+(?:[.,]\d+)?(?!\w)", texte)
-            if not any(abs(float(n.replace(",", ".")) - v) <= (TOLERANCE if v < 1 else 1e-6) for v in vrais)]
+    vrais = [*t.score_global.dropna(), *t.sensibilite, SENSIBILITE_FAIBLE, SENSIBILITE_FORTE, *range(len(t) + 1),
+             *(n for r in t.raisons for n in nombres_du_texte(r))]
+    return nombres_absents(texte, vrais, t.modele)
 
 
 def controler_selection(s: SelectionModeles, t: pd.DataFrame, nombre: int) -> list[str]:
