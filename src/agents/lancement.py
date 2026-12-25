@@ -15,6 +15,7 @@ from pathlib import Path
 from langgraph.errors import GraphRecursionError
 from langgraph.types import Command
 
+from src.agents import collecteur
 from src.agents.etat import STATUTS_FINAUX, Etat
 from src.agents.graphe import MEMOIRE, construire_graphe, ouvrir_memoire, reponses_possibles
 from src.agents.regles import AGENTS_PAR_DEFAUT, SECOURS
@@ -23,6 +24,9 @@ from src.config import charger_config
 from src.journal import Journal, chemin_trace
 from src.llm.client import Budget, ClientLLM
 from src.llm.fournisseur import FournisseurIndisponible, fournisseur_reel
+
+# Les vrais agents remplacent peu à peu les règles par défaut
+AGENTS = {**AGENTS_PAR_DEFAUT, "collecteur": collecteur.collecter}
 
 Suivi = Callable[[str, dict], None]                   # reçoit (nom du nœud, mise à jour)
 
@@ -65,7 +69,7 @@ def preparer_services(id_execution: str, sans_llm: bool, appels: int = 0, dossie
         except FournisseurIndisponible as e:
             alertes = [f"Modèle de langage indisponible, règles par défaut partout : {e}"]
             journal.ecrire("superviseur", "alerte", "", alertes[0])
-    return Services(journal, dict(AGENTS_PAR_DEFAUT), client, budget, dict(SECOURS)), alertes
+    return Services(journal, dict(AGENTS), client, budget, dict(SECOURS)), alertes
 
 
 def _config(id_execution: str) -> dict:

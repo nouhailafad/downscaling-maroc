@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 4.1, livrée, à vérifier sous Windows
-- **Dernière étape validée :** 3.4, indicateurs et changements futurs
+- **Étape en cours :** 4.2, livrée, à vérifier sous Windows
+- **Dernière étape validée :** 4.1, graphe et Superviseur
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** `python scripts/verifier_etape.py 4.1`
+- **Prochaine action :** `python scripts/verifier_etape.py 4.2`
 
 ## Données
 
@@ -33,8 +33,8 @@
 | 3.2 | Validation et barrières | validée | 2026-12-25 | 207 réussis | vérifiée sous Windows |
 | 3.3 | BCSD | validée | 2026-12-25 | 213 réussis | vérifiée sous Windows |
 | 3.4 | Indicateurs | validée | 2026-12-25 | 222 réussis | vérifiée sous Windows, cartes comprises ; 1,3 Go au plus |
-| 4.1 | Graphe et Superviseur | livrée | 2026-12-25 | 299 réussis | |
-| 4.2 | Collecteur | à faire |  |  | |
+| 4.1 | Graphe et Superviseur | validée | 2026-12-25 | 299 réussis | vérifiée sous Windows ; Gemini : 12 demandes sur 12 |
+| 4.2 | Collecteur | livrée | 2026-12-25 | 342 réussis | |
 | 4.3 | Downscaler | à faire |  |  | |
 | 4.4 | Boucles et reprise | à faire |  |  | |
 | 5.1 | Faits et contrôle | à faire |  |  | |
@@ -55,6 +55,12 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 4.2, Collecteur
+- Le modèle de langage propose 5 modèles et 2 remplaçants ; le code vérifie les règles et chaque nombre cité.
+- Six groupes seulement respectent toutes les règles, sur 56 possibles. MIROC6 est écarté pour ses 66,1 °C.
+- Un modèle cassé est remplacé sans nouvel appel. Le remplaçant garde la diversité des sensibilités quand c'est possible.
+- EC-Earth3 et IPSL cassés ensemble : aucun autre candidat n'est très sensible. Le système le dit dans une alerte.
 
 ### Étape 4.1, graphe et Superviseur
 - Le circuit complet tourne : demande, plan, modèle, méthode, pause humaine, approbation, reprise dans un autre programme.

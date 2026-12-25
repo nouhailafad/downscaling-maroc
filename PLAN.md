@@ -571,8 +571,8 @@ python scripts/lancer.py "demande" [--sans-llm] [--reprendre ID] [--modeles IPSL
 ## Étape 4.2 : le Collecteur
 
 - **But.** Choisir 5 modèles réalistes **et** différents, remplacer un modèle cassé, demander ce qui manque.
-- **Fichiers.** `src/agents/collecteur.py`, `tests/test_collecteur.py`.
-- **Le code vérifie.** Statut `ok` ; un modèle par institut ; au moins un modèle de sensibilité < 2,7 et un > 4 ; jamais un modèle dernier sur les deux variables ; score cité égal au vrai ; futurs présents sur le disque.
+- **Fichiers.** `src/agents/collecteur.py`, `scripts/tester_collecteur.py`, `tests/test_collecteur.py`.
+- **Le code vérifie.** Statut `ok` (un `suspect` peut être remplaçant) ; un modèle par institut ; au moins un modèle de sensibilité < 2,7 et un > 4 ; jamais un modèle dernier sur les deux variables ; score cité égal au vrai ; futurs présents sur le disque.
 - **Ce qui rend le choix intéressant.** Les modèles à forte sensibilité sont IPSL (biais de −3 °C) et EC-Earth3 (le meilleur). MIROC6 est écarté par les faits. Le LLM doit l'expliquer avec les vrais nombres.
 - **Si les futurs manquent.** Sélection réduite à IPSL, avec l'alerte « un seul modèle, incertitude non mesurée », et une nouvelle `demande_extraction.json`.
 - **Boucle.** Modèle cassé → remplaçant, 2 fois au plus. 3 modèles restants : on continue avec une alerte. Moins : arrêt avec un message clair.

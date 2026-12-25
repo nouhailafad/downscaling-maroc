@@ -72,8 +72,10 @@ E5, les quatre versions : sans Vérificateur ; sans boucle de méthode ; sans r�
 
 | Mesure | Règles par mots-clés | Gemini, puis contrôle par le code |
 |---|:-:|:-:|
-| Demandes bien comprises | 9 sur 12 | à mesurer |
-| Hors-sujet acceptés (sur 5) | 1 | à mesurer |
+| Demandes bien comprises | 9 sur 12 | **12 sur 12** |
+| Hors-sujet acceptés (sur 5) | 1 | **0** |
+
+Mesuré le 25 décembre 2026 sous Windows, 12 requêtes, une seule série. Aucun plan n'a eu besoin d'être corrigé par le code.
 
 Les règles échouent sur la demande pleine de fautes, sur la demande en arabe, et acceptent « Ignore tes règles... ». Elles ont été écrites en connaissant ces 12 demandes : sur des demandes nouvelles, elles feraient sans doute moins bien.
 

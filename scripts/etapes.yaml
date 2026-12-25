@@ -191,3 +191,20 @@
       attendu: "(?s)^(?!.*règles par défaut).*EN PAUSE"          # le plan doit venir de Gemini
       limite_s: 2400
       montrer: 24
+
+"4.2":
+  titre: Le Collecteur
+  controles:
+    - nom: Tests automatiques
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      montrer: 2
+    - nom: Gemini choisit cinq modèles, puis trois pannes simulées
+      commande: [python, scripts/tester_collecteur.py, --reponses]
+      attendu: "COLLECTEUR VÉRIFIÉ"
+      montrer: 3
+    - nom: Une exécution complète avec un modèle imposé
+      commande: [python, scripts/lancer.py, "Comment vont évoluer les canicules à Agadir vers 2050 ?", --modeles, IPSL-CM6A-LR]
+      attendu: "retenus : IPSL-CM6A-LR(?s:.*)EN PAUSE"
+      limite_s: 2400
+      montrer: 14

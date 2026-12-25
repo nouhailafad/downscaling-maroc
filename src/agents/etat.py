@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Annotated, TypedDict
 
+MODELES_MINIMUM = 3                               # en dessous, un ensemble réduit ne veut plus rien dire
 STATUTS_FINAUX = ("publie", "refuse", "hors_perimetre", "arrete")
 
 

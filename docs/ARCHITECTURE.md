@@ -54,7 +54,7 @@ Les champs exacts sont dans la ligne « Schéma » de chaque prompt de `src/llm/
 
 ## 4. Règles métier vérifiées par du code
 
-**Collecteur :** statut `ok` ; un seul modèle par institut ; au moins un modèle de sensibilité < 2,7 et un > 4 ; jamais un modèle dernier sur les deux variables. *Pour le socle, une dérogation permet la liste d'un seul modèle : IPSL-CM6A-LR, avec une alerte.*
+**Collecteur :** statut `ok`, `suspect` permis pour un remplaçant ; un seul modèle par institut ; au moins un modèle de sensibilité < 2,7 et un > 4 ; jamais un modèle dernier sur les deux variables. Chaque nombre écrit dans une raison doit exister dans le tableau des candidats. *Un seul modèle est possible avec `--modeles`, ou si les autres manquent : une alerte le dit.*
 
 **Downscaler :** la méthode choisie passe toutes les barrières ; l'interpolation n'est choisie qu'en dernier recours.
 

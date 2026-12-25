@@ -3,5 +3,5 @@
  "modele": "gemini-3.5-flash-lite",
  "tokens": 1171,
  "utilisateur": "<donnees>\nDemande : Quelle température à Paris en 2050 ?\nDonnées disponibles localement : 8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2041-2060', '2081-2100']\n</donnees>\nProduis le plan.",
- "reponse": "{\n  \"hors_perimetre\": true,\n  \"raison_hors_perimetre\": \"Paris est en France et non au Maroc, elle est donc hors périmètre de l'étude climatique marocaine.\",\n  \"zones\": [],\n  \"variables\": [],\n  \"scenarios\": [],\n  \"periodes\": [],\n  \"indicateurs\": [],\n  \"etapes\": [\"collecter\", \"corriger\", \"evaluer\", \"rediger\", \"verifier\"],\n  \"hypotheses\": [],\n  \"justification\": \"La ville demandée (Paris) ne fait pas partie des zones géographiques du Maroc couvertes par le rapport climatique.\"\n}"
+ "reponse": "{\n \"hors_perimetre\": true,\n \"raison_hors_perimetre\": \"Paris est en France et non au Maroc, elle est donc hors périmètre de l'étude climatique marocaine.\",\n \"zones\": [],\n \"variables\": [],\n \"scenarios\": [],\n \"periodes\": [],\n \"indicateurs\": [],\n \"etapes\": [\"collecter\", \"corriger\", \"evaluer\", \"rediger\", \"verifier\"],\n \"hypotheses\": [],\n \"justification\": \"La ville demandée (Paris) ne fait pas partie des zones géographiques du Maroc couvertes par le rapport climatique.\"\n}"
 }

@@ -45,6 +45,9 @@
 | D39 | Budget LLM épuisé : les règles par défaut finissent le travail, au lieu d'arrêter l'exécution | Les calculs ne dépendent pas du LLM ; un rapport avec une alerte est plus utile qu'aucun rapport | Un texte moins riche |
 | D40 | Le code contrôle les villes du plan, avec la liste de `config.yaml` | Un plan de forme correcte peut oublier une ville, ou accepter Fès, qui n'est dans aucune zone | Une liste de 37 villes à tenir à jour |
 | D41 | Une étape qui échoue sans règle prévue : question fermée au LLM, mais le code garde le dernier mot | Le LLM ne peut ni réessayer sans fin, ni continuer sans résultat de secours | Un prompt de plus |
+| D42 | Un modèle `suspect` peut être remplaçant, jamais retenu au premier choix | Six modèles seulement sont `ok`. Le point anormal de MRI-ESM2-0 est en Algérie, hors de nos zones | S'il remplace un modèle, une alerte le dit |
+| D43 | Remplacement fait par le code, avec l'ordre choisi par l'agent, sauf si la diversité se perd | Rapide, sans appel au LLM, et toujours pareil | L'agent n'explique pas ce second choix |
+| D44 | Les modèles demandés avec `--modeles` ne passent pas par l'agent | L'humain a déjà décidé | Les règles de diversité ne s'appliquent pas |
 
 ## À décider
 

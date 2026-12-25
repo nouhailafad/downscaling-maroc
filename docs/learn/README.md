@@ -22,5 +22,6 @@ Une fiche par étape, à lire **avant** le commit : il faut pouvoir expliquer l'
 | 3.3 | `phase-3/etape-3.3.md` | `ar/phase-3/etape-3.3.md` | BCSD, désagrégation, deux environnements |
 | 3.4 | `phase-3/etape-3.4.md` | `ar/phase-3/etape-3.4.md` | les huit indicateurs, changement, zone sèche |
 | 4.1 | `phase-4/etape-4.1.md` | `ar/phase-4/etape-4.1.md` | graphe, nœud, état, point de sauvegarde, routage |
+| 4.2 | `phase-4/etape-4.2.md` | `ar/phase-4/etape-4.2.md` | ensemble de modèles, sensibilité climatique, règle en code |
 
 Le modèle d'une fiche : `_MODELE.md`.

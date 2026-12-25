@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 from src.agents.contrats import DecisionImprevu, Plan, zones_permises
 from src.agents.demandes import LONGUEUR_MAX, controler_plan, plan_par_regles, refus
-from src.agents.etat import STATUTS_FINAUX, Etat, appliquer, fusionner
+from src.agents.etat import MODELES_MINIMUM, STATUTS_FINAUX, Etat, appliquer, fusionner
 from src.agents.regles import methode_de_repli
 from src.config import charger_config
 from src.journal import Journal
@@ -21,7 +21,6 @@ from src.llm.client import ERREURS_LLM, Budget, ClientLLM
 from src.llm.prompts import remplir, systeme
 
 FIN = "fin"
-MODELES_MINIMUM = 3
 Agent = Callable[[Etat, "Services"], dict]
 
 

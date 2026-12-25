@@ -26,7 +26,7 @@ INTERDITS = ("casse", "absent")
 
 
 def collecter(etat: Etat, services: Services) -> dict:
-    """Garde les modèles demandés, ou le modèle du socle. Un modèle inutilisable est remplacé par le mieux noté."""
+    """Modèles imposés par l'humain, ou modèle du socle. Le vrai choix de cinq modèles est dans collecteur.py. Un modèle inutilisable est remplacé par le mieux noté."""
     notes = lire_notation().set_index("modele")
     manifeste = lire_manifeste()
     voulus = etat.get("options", {}).get("modeles") or [charger_config()["modele_socle"]]
