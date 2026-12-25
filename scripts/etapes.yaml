@@ -101,3 +101,16 @@
       attendu: "NOTATION TERMINÉE"
       limite_s: 900
       montrer: 36
+
+"3.1":
+  titre: Moteur de correction rapide
+  controles:
+    - nom: Tests automatiques
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      montrer: 2
+    - nom: Correction d'IPSL-CM6A-LR, deux variables, deux méthodes
+      commande: [python, scripts/corriger.py, --neuf]
+      attendu: "CORRECTION TERMINÉE"
+      limite_s: 2400
+      montrer: 20

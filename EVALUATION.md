@@ -14,7 +14,8 @@ Une ligne par étape.
 | 1.3 | oui | `python scripts/verifier_etape.py 1.3` | 106 tests, 3 plans corrects sur 3 | connexion Internet instable au premier essai |
 | 2.1 | oui, sous Windows | `python scripts/preparer_donnees.py` | 148 fichiers contrôlés, 132 tests | limites identiques pour le passé et le futur |
 | 2.2 | oui, sous Windows | `python scripts/cartes_controle.py` | 5 images, 4 repères justes, 149 tests | zones rectangulaires |
-| 2.3 | oui, sous Linux | `python scripts/noter_modeles.py` | 7 modèles utilisables, 156 tests | score relatif au groupe |
+| 2.3 | oui, sous Windows | `python scripts/noter_modeles.py` | 7 modèles utilisables, 156 tests | score relatif au groupe |
+| 3.1 | oui, sous Linux | `python scripts/corriger.py` | IPSL corrigé, pluie au plus 142,5 mm, 184 tests | 1 à 3 % des jours de pluie plafonnés |
 
 ## 2. Qualité du downscaling (étapes 3.2 et 6.1)
 
@@ -39,7 +40,7 @@ Ce ne sont pas des résultats : 352 points, un seul modèle (IPSL-CM6A-LR), sans
 
 - `tasmax` : compétence proche de 0,88 pour EQM et pour QDM.
 - `pr` : résultat **instable**. La compétence va d'environ 0,4 à 0,6 selon les points choisis, et le changement est parfois fortement déformé quand le Sahara est inclus.
-- `pr` : des pluies futures de plus de 1 600 mm/jour apparaissent. C'est impossible. À corriger à l'étape 3.1.
+- `pr` : des pluies futures de plus de 1 600 mm/jour apparaissent. C'est impossible. Corrigé à l'étape 3.1.
 
 ## 3. Les agents servent-ils à quelque chose ? (étape 8.1)
 

@@ -81,6 +81,9 @@ downscaling:
   interpolation_facteurs: linear
   pluie_bruit_mm: 0.05         # bruit ajouté sous ce seuil avant le calage
   pluie_zero_mm: 0.1           # après correction, tout ce qui est dessous devient 0
+  # Plafonds de la pluie. Choisis sur 1981-2000 seulement, avec 7 modèles : voir DECISIONS.md, D31
+  pluie_rapport_max: 2.0       # la valeur du modèle peut au plus doubler face à son quantile de référence
+  pluie_multiple_max: 2.0      # sécurité : au plus 2 fois le maximum local d'ERA5
   jour_humide_mm: 1.0
   # Les seuls réglages que l'agent Downscaler peut essayer :
   alternatives: {regroupement: [time.dayofyear], n_quantiles: [30], interpolation_facteurs: [nearest]}

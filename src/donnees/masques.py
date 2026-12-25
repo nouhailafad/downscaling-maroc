@@ -65,3 +65,33 @@ def moyenne_masque(da: xr.DataArray, masque: xr.DataArray) -> xr.DataArray:
     if not bool(masque.any()):
         raise ValueError("Le masque ne contient aucun point.")
     return da.where(masque).weighted(np.cos(np.deg2rad(da.lat))).mean(["lat", "lon"])
+
+
+def vers_points(da: xr.DataArray, masque: xr.DataArray) -> xr.DataArray:
+    """Garde seulement les points du masque : (time, point). Un modèle grossier est interpolé en ces points.
+
+    Avec 436 points au lieu de 3 965, tout le reste va neuf fois plus vite.
+    """
+    i, j = np.nonzero(masque.values)
+    lat = xr.DataArray(masque.lat.values[i], dims="point")
+    lon = xr.DataArray(masque.lon.values[j], dims="point")
+    memes = np.isin(lat.values, da.lat.values).all() and np.isin(lon.values, da.lon.values).all()
+    if memes:
+        sortie = da.sel(lat=lat, lon=lon)
+    else:
+        if (float(da.lat.min()) > float(lat.min()) or float(da.lat.max()) < float(lat.max())
+                or float(da.lon.min()) > float(lon.min()) or float(da.lon.max()) < float(lon.max())):
+            raise ValueError("Le modèle ne couvre pas tous les points demandés.")
+        sortie = da.interp(lat=lat, lon=lon, method="linear")
+    return sortie.astype("float32").assign_attrs(da.attrs).transpose("time", "point")
+
+
+def vers_carte(da: xr.DataArray, masque: xr.DataArray) -> xr.DataArray:
+    """Opération inverse, pour dessiner : (…, lat, lon), vide hors du masque."""
+    i, j = np.nonzero(masque.values)
+    autres = [d for d in da.dims if d != "point"]
+    valeurs = np.full((*(da.sizes[d] for d in autres), *masque.shape), np.nan, dtype="float32")
+    valeurs[..., i, j] = da.transpose(*autres, "point").values
+    coords = {d: da[d] for d in autres if d in da.coords}
+    return xr.DataArray(valeurs, dims=(*autres, "lat", "lon"), coords={**coords, "lat": masque.lat, "lon": masque.lon},
+                        name=da.name, attrs=da.attrs)

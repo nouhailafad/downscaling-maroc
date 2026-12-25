@@ -1,4 +1,7 @@
-"""Méthodes de downscaling derrière une seule fonction : `corriger`.
+"""EQM et QDM avec la bibliothèque `xsdba`, derrière une seule fonction : `corriger`.
+
+Rôle : TÉMOIN. Les calculs du projet passent par moteur.py, bien plus rapide. Les tests vérifient
+que les deux donnent le même résultat. Ici, la pluie n'est pas plafonnée.
 
 Règle importante : on ne compare jamais un jour simulé au même jour réel. Un modèle
 climatique reproduit des statistiques, pas le calendrier. Tout se fait par distribution.

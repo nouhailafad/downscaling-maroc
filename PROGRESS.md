@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 2.3, livrée, à vérifier sous Windows
-- **Dernière étape validée :** 2.2, terre, zones et cartes
-- **Problèmes ouverts :** la correction de la pluie est instable dans les zones très sèches et crée des valeurs impossibles, plus de 1 600 mm/jour (à traiter à l'étape 3.1)
-- **Prochaine action :** `python scripts/verifier_etape.py 2.3`
+- **Étape en cours :** 3.1, livrée, à vérifier sous Windows
+- **Dernière étape validée :** 2.3, note des 8 modèles
+- **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la qualité de la pluie sera mesurée à l'étape 3.2
+- **Prochaine action :** `python scripts/verifier_etape.py 3.1`
 
 ## Données
 
@@ -28,8 +28,8 @@
 | 1.3 | Client LLM | validée | 2026-12-24 | 106 réussis | vérifiée sous Windows avec le vrai Gemini |
 | 2.1 | Contrôler et préparer | validée | 2026-12-25 | 132 réussis | vérifiée sous Windows |
 | 2.2 | Terre, zones, cartes | validée | 2026-12-25 | 149 réussis | vérifiée sous Windows, images comprises |
-| 2.3 | Note des 8 modèles | livrée | 2026-12-25 | 156 réussis | |
-| 3.1 | Moteur rapide | à faire |  |  | |
+| 2.3 | Note des 8 modèles | validée | 2026-12-25 | 156 réussis | vérifiée sous Windows |
+| 3.1 | Moteur rapide | livrée | 2026-12-25 | 184 réussis | |
 | 3.2 | Validation et barrières | à faire |  |  | |
 | 3.3 | BCSD | à faire |  |  | |
 | 3.4 | Indicateurs | à faire |  |  | |
@@ -55,6 +55,12 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 3.1, moteur de correction rapide
+- `src/science/moteur.py` : EQM et QDM pour tous les points à la fois, environ 3 secondes par correction (Linux, 436 points).
+- Accord avec `xsdba` : moins de 0,01 °C d'écart moyen avec les facteurs au plus proche.
+- Pluie impossible réglée : maximum futur d'IPSL de 142,5 mm au lieu de 1 625. Moins de 3 % des jours de pluie sont plafonnés.
+- `tasmax`, SSP5-8.5, fin de siècle : QDM garde +5,74 °C ; EQM le transforme en +6,38 °C.
 
 ### Étape 2.3, noter les modèles
 - EC-Earth3 (0,88) puis GFDL-ESM4 (0,84). MIROC6 est dernier pour `tasmax`. IPSL-CM6A-LR est sixième.
