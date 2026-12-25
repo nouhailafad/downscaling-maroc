@@ -19,5 +19,6 @@ Une fiche par étape, à lire **avant** le commit : il faut pouvoir expliquer l'
 | 2.3 | `phase-2/etape-2.3.md` | `ar/phase-2/etape-2.3.md` | corrélation, tendance, score relatif, sensibilité climatique |
 | 3.1 | `phase-3/etape-3.1.md` | `ar/phase-3/etape-3.1.md` | quantile, EQM, QDM, rapport plafonné, cache |
 | 3.2 | `phase-3/etape-3.2.md` | `ar/phase-3/etape-3.2.md` | apprentissage et test, fuite de données, compétence, barrière |
+| 3.3 | `phase-3/etape-3.3.md` | `ar/phase-3/etape-3.3.md` | BCSD, désagrégation, deux environnements |
 
 Le modèle d'une fiche : `_MODELE.md`.

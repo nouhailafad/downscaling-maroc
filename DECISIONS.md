@@ -37,6 +37,8 @@
 | D31 | Pluie : le rapport entre le modèle et son quantile est limité à 2, puis la valeur à 2 fois le maximum local d'ERA5 | Choisi sans regarder le futur : apprentissage 1981-1990, contrôle 1991-2000, 7 modèles. Erreur moyenne sur la pluie maximale annuelle (EQM) : 15,6 mm sans plafond, 7,6 avec 5, 6,5 avec 3, **5,8 avec 2**, 6,2 avec 1,5 | Un quantile de pluie ne peut pas plus que doubler dans le futur |
 | D32 | Moteur `numpy` pour les calculs, `xsdba` comme témoin dans les tests | Environ 6 fois plus rapide, même résultat à 0,01 °C près | Nos corrections ne sont pas mélangées entre deux mois voisins |
 | D33 | Signal déformé : on garde le **pire** des quatre futurs, pas la moyenne | Une méthode ne doit tromper dans aucun scénario | Plus sévère pour EQM |
+| D34 | BCSD sur des moyennes **mensuelles**, puis retour aux jours du modèle | La moyenne mobile de `scikit-downscale` compte 9 lignes : 9 ans en mensuel, mais 9 jours en quotidien. En quotidien, l'écart-type de juillet passe de 2,0 à 2,8 °C | Les extrêmes quotidiens sont moins bien corrigés |
+| D35 | BCSD, pluie : passé et futur prédits ensemble, puis passé ramené à une moyenne de 1 | Futur prédit seul : une pluie divisée par deux donne un rapport de 1,0 | Le changement reste affaibli : barrière |
 
 ## À décider
 

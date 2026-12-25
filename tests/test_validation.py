@@ -99,10 +99,10 @@ def test_tableau_moyenne_les_modeles(monkeypatch):
         return {"decoupages": d, "ecart_signal": {"interpolation": 0.0, "EQM": 0.8, "QDM": 0.0}[methode], "maximum": 50.0}
 
     monkeypatch.setattr(v, "valider", faux)
-    t = v.tableau_scores("tasmax", ["A", "B"]).set_index("methode")
+    t = v.tableau_scores("tasmax", ["A", "B"], ["interpolation", "EQM", "QDM"]).set_index("methode")
     assert t.loc["QDM", "global"] == pytest.approx((0.75 + 0.5) / 2) and t.loc["EQM", "global"] == pytest.approx(0.5)
     assert t.loc["QDM", "barrieres"] == "OK" and "signal" in t.loc["EQM", "barrieres"] and t.loc["interpolation", "barrieres"] == "référence"
-    assert len(v.tableau_scores("tasmax", ["A", "B"]).attrs["detail"]) == 6
+    assert len(v.tableau_scores("tasmax", ["A", "B"], ["interpolation", "EQM", "QDM"]).attrs["detail"]) == 6
 
 
 def test_erreur_nulle_partout():

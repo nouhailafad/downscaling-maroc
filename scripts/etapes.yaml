@@ -127,3 +127,21 @@
       attendu: "VALIDATION TERMINÉE"
       limite_s: 2400
       montrer: 32
+
+"3.3":
+  titre: BCSD, la méthode du catalogue
+  controles:
+    - nom: Tests automatiques
+      commande: [python, -m, pytest, -rs]
+      attendu: "[0-9]+ passed"
+      montrer: 4
+    - nom: Environnement BCSD
+      commande: [python, scripts/installer_bcsd.py]
+      attendu: "BCSD PRÊT"
+      limite_s: 1800
+      montrer: 6
+    - nom: Trois méthodes comparées sur IPSL-CM6A-LR, 2 à 5 minutes
+      commande: [python, scripts/valider.py]
+      attendu: "(?s)BCSD .*VALIDATION TERMINÉE"
+      limite_s: 2400
+      montrer: 34

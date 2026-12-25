@@ -20,9 +20,11 @@ import xarray as xr
 from src.config import charger_config, dossier_donnees
 from src.donnees.masques import masque_terre, points_utiles, vers_points
 from src.donnees.preparation import ERA5, chemin_prepare, ouvrir_prepare
+from src.science.bcsd import VERSION_BCSD, corriger_bcsd
 from src.science.moteur import METHODES_MOTEUR, VERSION_MOTEUR, apprendre, reglages_moteur
 
 PASSE = "passe"
+METHODES = (*METHODES_MOTEUR, "BCSD")
 
 
 @dataclass
@@ -63,7 +65,7 @@ def _cle(modele: str, variable: str, methode: str, reglages: dict, masque: xr.Da
                 *(chemin_prepare(modele, variable, e, x, y) for e, x, y in _periodes().values())]
     etats = [(p.name, p.stat().st_size, p.stat().st_mtime_ns) if p.exists() else (p.name, 0, 0) for p in fichiers]
     points = hashlib.sha256(masque.values.tobytes()).hexdigest()
-    texte = json.dumps([VERSION_MOTEUR, modele, variable, methode, reglages, etats, points], sort_keys=True, default=str)
+    texte = json.dumps([VERSION_BCSD if methode == "BCSD" else VERSION_MOTEUR, modele, variable, methode, reglages, etats, points], sort_keys=True, default=str)
     return hashlib.sha256(texte.encode()).hexdigest()[:16]
 
 
@@ -93,17 +95,29 @@ def _lire_cache(chemin: Path) -> tuple[dict[str, xr.DataArray], dict] | None:
         return None
 
 
+def _corriger_avec_bcsd(modele: str, variable: str, masque: xr.DataArray) -> tuple[dict, dict]:
+    a, b = charger_config()["periodes"]["passe"]
+    taches = [{"apprentissage": tuple(range(a, b + 1)), "experience": e, "debut": x, "fin": y, "garder": tuple(range(x, y + 1))}
+              for e, x, y in _periodes().values()]
+    resultats = dict(zip(_periodes(), corriger_bcsd(modele, variable, taches, masque), strict=True))
+    return {n: r[0] for n, r in resultats.items()}, {n: r[1] for n, r in resultats.items()}
+
+
 def executer(modele: str, variable: str, methode: str, reglages: dict | None = None, etendue: str = "zones",
              cache: bool = True) -> Resultat:
     """Apprend sur tout le passé (1981-2014), puis corrige le passé et les quatre futurs."""
     debut = time.monotonic()
-    if methode not in METHODES_MOTEUR:
-        raise ValueError(f"Méthode inconnue : « {methode} ». Possibles ici : {', '.join(METHODES_MOTEUR)}.")
-    r = reglages_moteur(reglages)
+    if methode not in METHODES:
+        raise ValueError(f"Méthode inconnue : « {methode} ». Possibles : {', '.join(METHODES)}.")
+    r = reglages_moteur(None if methode == "BCSD" else reglages)          # BCSD n'utilise pas les réglages du moteur
     masque = points_de_calcul(etendue)
     chemin = dossier_donnees() / "corrige" / f"{modele}_{variable}_{methode}_{_cle(modele, variable, methode, r, masque)}.nc"
     lu = _lire_cache(chemin) if cache else None
-    if lu is None:
+    if lu is None and methode == "BCSD":
+        series, stats = _corriger_avec_bcsd(modele, variable, masque)
+        if cache:
+            _ecrire_cache(chemin, series, stats)
+    elif lu is None:
         ref = vers_points(ouvrir_prepare(ERA5, variable), masque)
         correction, series, stats = None, {}, {}
         for graine, (nom, (experience, a, b)) in enumerate(_periodes().items(), 1):

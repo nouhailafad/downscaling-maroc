@@ -17,6 +17,7 @@ import xarray as xr
 from src.config import charger_config, dossier_donnees
 from src.donnees.masques import vers_points
 from src.donnees.preparation import ERA5, ouvrir_prepare
+from src.science.bcsd import BcsdIndisponible, corriger_bcsd
 from src.science.execution import _cle, executer, points_de_calcul
 from src.science.metriques import (
     biais_saisonnier,
@@ -94,7 +95,7 @@ def _signal(modele: str, variable: str, methode: str, reglages: dict) -> tuple[f
 
 def valider(modele: str, variable: str, methode: str, reglages: dict | None = None, cache: bool = True) -> dict:
     """Toutes les mesures d'un modèle avec une méthode : {"decoupages": {nom: erreurs}, "ecart_signal": ..., "maximum": ...}."""
-    r = reglages_moteur(reglages)
+    r = reglages_moteur(None if methode == "BCSD" else reglages)
     cle = _cle(modele, variable, methode, r, points_de_calcul("zones"))
     plan = json.dumps([VERSION_VALIDATION, [(d.nom, d.test) for d in decoupages()]])
     chemin = dossier_donnees() / "corrige" / f"validation_{modele}_{variable}_{methode}_{cle}_{hashlib.sha256(plan.encode()).hexdigest()[:6]}.json"
@@ -105,7 +106,13 @@ def valider(modele: str, variable: str, methode: str, reglages: dict | None = No
             pass                                                        # fichier abîmé : on recalcule
     masque = points_de_calcul("zones")
     ref, passe = (vers_points(ouvrir_prepare(s, variable), masque) for s in (ERA5, modele))
-    mesures = {d.nom: mesurer_decoupage(ref, passe, methode, variable, d, r) for d in decoupages()}
+    if methode == "BCSD":                                               # les quatre découpages en un seul appel
+        a, b = charger_config()["periodes"]["passe"]
+        taches = [{"apprentissage": d.apprentissage, "experience": "historical", "debut": a, "fin": b, "garder": d.test} for d in decoupages()]
+        mesures = {d.nom: mesurer_erreurs(y, garder_annees(ref, d.test), variable)
+                   for d, (y, _) in zip(decoupages(), corriger_bcsd(modele, variable, taches, masque), strict=True)}
+    else:
+        mesures = {d.nom: mesurer_decoupage(ref, passe, methode, variable, d, r) for d in decoupages()}
     signal, maximum = _signal(modele, variable, methode, r)
     resultat = {"decoupages": mesures, "ecart_signal": signal, "maximum": max(maximum, *(m["maximum"] for m in mesures.values()))}
     if cache:
@@ -168,9 +175,16 @@ def scores_modele(modele: str, variable: str, methodes: list[str], reglages: dic
 def tableau_scores(variable: str, modeles: list[str], methodes: list[str] | None = None, reglages: dict | None = None) -> pd.DataFrame:
     """Scores moyens sur les modèles, une ligne par méthode, avec les barrières. Lu par l'agent Downscaler.
 
-    Le détail par modèle est dans `resultat.attrs["detail"]`.
+    Dans `resultat.attrs` : « detail », les lignes par modèle, et « alertes », par exemple si BCSD ne peut pas tourner.
     """
-    methodes = methodes or [REFERENCE, "EQM", "QDM"]
+    methodes, alertes = list(methodes or charger_config()["methodes"]), []
+    if "BCSD" in methodes:
+        try:
+            for m in modeles:
+                valider(m, variable, "BCSD")
+        except BcsdIndisponible as e:
+            methodes.remove("BCSD")
+            alertes.append(f"BCSD absente de la comparaison. {e}")
     detail = pd.concat([scores_modele(m, variable, methodes, reglages) for m in modeles], ignore_index=True)
     moyennes = detail.drop(columns=["modele", "maximum", "vides"]).groupby("methode", sort=False).mean()
     moyennes["maximum"] = detail.groupby("methode", sort=False).maximum.max()
@@ -179,5 +193,5 @@ def tableau_scores(variable: str, modeles: list[str], methodes: list[str] | None
     t["barrieres"] = ["référence" if ligne["methode"] == REFERENCE else " ; ".join(barrieres(ligne, variable)) or "OK"
                       for ligne in t.to_dict("records")]
     t = t[COLONNES]
-    t.attrs["detail"] = detail.to_dict("records")
+    t.attrs |= {"detail": detail.to_dict("records"), "alertes": alertes}
     return t

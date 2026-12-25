@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 3.2, livrée, à vérifier sous Windows
+- **Étape en cours :** 3.3, livrée, à vérifier sous Windows
 - **Dernière étape validée :** 3.1, moteur rapide
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** `python scripts/verifier_etape.py 3.2`
+- **Prochaine action :** `python scripts/verifier_etape.py 3.3`
 
 ## Données
 
@@ -31,7 +31,7 @@
 | 2.3 | Note des 8 modèles | validée | 2026-12-25 | 156 réussis | vérifiée sous Windows |
 | 3.1 | Moteur rapide | validée | 2026-12-25 | 184 réussis | vérifiée sous Windows : 8 à 13 s par correction, 0,6 Go |
 | 3.2 | Validation et barrières | livrée | 2026-12-25 | 207 réussis | |
-| 3.3 | BCSD | à faire |  |  | |
+| 3.3 | BCSD | livrée | 2026-12-25 | 213 réussis | |
 | 3.4 | Indicateurs | à faire |  |  | |
 | 4.1 | Graphe et Superviseur | à faire |  |  | |
 | 4.2 | Collecteur | à faire |  |  | |
@@ -55,6 +55,11 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 3.3, BCSD
+- `scikit-downscale` tourne dans Python 3.9, sur des moyennes mensuelles, puis on retrouve les jours.
+- IPSL, `tasmax` : 0,77, accepté, derrière QDM (0,84). IPSL, `pr` : 0,55, refusé, le changement est affaibli de 19 points.
+- Deux pièges de la bibliothèque mesurés : données quotidiennes, futur prédit seul.
 
 ### Étape 3.2, validation et barrières
 - IPSL, `tasmax` : EQM et QDM ont le même score, 0,84. EQM est refusé car il déforme le réchauffement de 0,64 °C, pour une limite de 0,30.

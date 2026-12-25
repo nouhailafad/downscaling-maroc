@@ -59,6 +59,8 @@ def main() -> int:
         for r in t.to_dict("records"):
             print(f"{r['methode']:14} {r['biais']:6.2f} {r['distribution']:8.2f} {r['extremes']:8.2f} {r['global']:7.2f} "
                   f"{r['ecart_signal']:7.2f} {r['maximum']:6.0f}  {r['barrieres']}")
+        for alerte in t.attrs["alertes"]:
+            print(f"[ALERTE] {alerte}")
         print(f"Règle par défaut : {choix[variable].methode}. {choix[variable].raison}")
         if len(modeles) == 1:
             autres = [m for m in t.methode if m != REFERENCE]

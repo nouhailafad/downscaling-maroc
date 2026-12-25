@@ -20,6 +20,7 @@ import _commun  # noqa: F401
 import psutil
 
 from src.config import RACINE, charger_config, chemin_era5, chemin_gcm
+from src.science.bcsd import python_bcsd
 
 ENV_BCSD = RACINE / "bcsd_env" / ".venv"
 
@@ -95,11 +96,6 @@ def _memoire_max() -> float:
     import resource
 
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * (1 if sys.platform == "darwin" else 1024) / 1e9
-
-
-def python_bcsd():
-    """Chemin du Python de l'environnement BCSD, selon le système."""
-    return ENV_BCSD / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
 
 def _commande(arguments: list[str], limite_s: int) -> tuple[bool, str]:
