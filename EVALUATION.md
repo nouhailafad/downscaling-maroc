@@ -79,6 +79,24 @@ Mesuré le 25 décembre 2026 sous Windows, 12 requêtes, une seule série. Aucun
 
 Les règles échouent sur la demande pleine de fautes, sur la demande en arabe, et acceptent « Ignore tes règles... ». Elles ont été écrites en connaissant ces 12 demandes : sur des demandes nouvelles, elles feraient sans doute moins bien.
 
+### Sept situations difficiles (étape 4.4)
+
+Vraies données, règles par défaut, sans Gemini. « Terminée » veut dire : jusqu'à la pause humaine.
+
+| Situation | Résultat | Nouveaux essais |
+|---|---|:-:|
+| Tout va bien | terminée, 5 modèles | 0 |
+| Un modèle cassé pendant le calcul | terminée, 1 remplaçant, alerte | 1 |
+| Les deux modèles les plus sensibles cassés | terminée, 2 remplaçants, alerte « moins varié » | 1 |
+| Aucune méthode acceptée pour la pluie | terminée, interpolation, alerte | 2 |
+| Modèle de langage muet | terminée, règles par défaut, alertes | 0 |
+| Budget de 3 appels | terminée, 3 appels, puis règle par défaut | 0 |
+| Programme tué, puis reprise | terminée, rien de refait | 0 |
+
+### Stabilité du choix de Gemini
+
+Même tableau, deux versions de la consigne du Collecteur : deux listes différentes, IPSL-CM6A-LR ou INM-CM5-0 en cinquième. Les deux respectent les règles. La liste finale est donc fixée une seule fois, à l'étape 6.1.
+
 ## 4. Les six pannes (étape 7.3)
 
 | Panne | Attendu | Observé | Trace |

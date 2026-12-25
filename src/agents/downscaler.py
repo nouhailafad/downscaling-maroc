@@ -110,7 +110,8 @@ def _nombres_connus(t: pd.DataFrame, variable: str, n_modeles: int) -> list[floa
 def tableau_pour_llm(t: pd.DataFrame) -> str:
     """Une ligne par méthode. Le pire modèle est montré : une moyenne peut cacher un mauvais cas."""
     detail = pd.DataFrame(t.attrs.get("detail", []))
-    lignes = ["methode | biais | distribution | extremes | global | ecart_signal | pire modele pour le signal | barrieres"]
+    lignes = ["methode | competence_biais | competence_distribution | competence_extremes | competence_globale | ecart_signal | "
+              "pire modele pour le signal | barrieres"]
     for r in t.to_dict("records"):
         pire = "-"
         if len(detail) and r["methode"] != REFERENCE:

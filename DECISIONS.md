@@ -50,6 +50,7 @@
 | D44 | Les modèles demandés avec `--modeles` ne passent pas par l'agent | L'humain a déjà décidé | Les règles de diversité ne s'appliquent pas |
 | D45 | Le code refuse une méthode « dominée » : une autre est meilleure de plus de 0,03 et ne déforme pas plus le futur | Sans cette règle, un choix absurde mais accepté par les barrières passerait | L'agent n'est libre que devant un vrai compromis. Avec nos cinq modèles, QDM domine les deux fois |
 | D46 | Les barrières restent sur la moyenne des modèles ; une alerte nomme chaque modèle qui échoue seul | Une seule méthode par variable garde des résultats comparables | Un modèle peut être moins bien corrigé que les autres |
+| D47 | Les tournures « le seul », « le plus sensible », « le meilleur score » sont vérifiées par le code dans les raisons du Collecteur | Le 25 décembre, une raison fausse a été acceptée : elle ne citait que de vrais nombres | Seules ces tournures sont contrôlées ; une autre erreur de sens peut passer |
 
 ## À décider
 

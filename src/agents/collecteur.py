@@ -6,6 +6,7 @@ Une proposition refusée est renvoyée une fois avec ses erreurs ; ensuite, la r
 from __future__ import annotations
 
 import json
+import re
 from itertools import combinations
 from typing import TYPE_CHECKING
 
@@ -14,6 +15,7 @@ import pandas as pd
 from src.agents import regles
 from src.agents.contrats import SelectionModeles
 from src.agents.controles import TOLERANCE, nombres_absents, nombres_du_texte
+from src.agents.demandes import simplifier
 from src.agents.etat import MODELES_MINIMUM, Etat
 from src.config import charger_config
 from src.donnees.manifeste import lire_manifeste
@@ -99,6 +101,26 @@ def nombres_inventes(texte: str, t: pd.DataFrame) -> list[str]:
     return nombres_absents(texte, vrais, t.modele)
 
 
+def affirmations_fausses(modele: str, raison: str, groupe: list[str], t: pd.DataFrame) -> list[str]:
+    """« Le seul modèle peu sensible », « le plus sensible », « le meilleur score » : est-ce vrai dans le groupe ?
+
+    Seules ces tournures, simples et fréquentes, sont contrôlées. Le reste du texte est lu par l'humain.
+    """
+    texte, g = simplifier(raison), t[t.modele.isin([*groupe, modele])].set_index("modele")
+    fautes = []
+    for camp, mots, membres in (
+            ("peu sensible", r"inferieure|faibles?|basse|peu sensibles?", list(g[g.sensibilite < SENSIBILITE_FAIBLE].index)),
+            ("très sensible", r"superieure|elevee|fortes?|tres sensibles?", list(g[g.sensibilite > SENSIBILITE_FORTE].index))):
+        if re.search(rf"\b(?:seule?|unique)\b(?:(?!\bscore\b).)*\b(?:{mots})\b", texte) and membres != [modele]:
+            fautes.append(f"{modele} n'est pas le seul modèle {camp} du groupe : {', '.join(membres) or 'aucun'}.")
+    for motif, colonne, extreme, nom in ((r"\ble plus sensible\b", "sensibilite", "idxmax", "le plus sensible"),
+                                         (r"\ble moins sensible\b", "sensibilite", "idxmin", "le moins sensible"),
+                                         (r"\b(?:le meilleur|meilleur) score\b", "score_global", "idxmax", "le meilleur score")):
+        if re.search(motif, texte) and (vrai := getattr(g[colonne], extreme)()) != modele:
+            fautes.append(f"{modele} : « {nom} » est faux, c'est {vrai}.")
+    return fautes
+
+
 def controler_selection(s: SelectionModeles, t: pd.DataFrame, nombre: int) -> list[str]:
     """Contrôle du SENS. Toutes les erreurs d'un coup, pour une seule demande de correction."""
     bons, vrai = utilisables(t, nombre), t.set_index("modele")
@@ -121,6 +143,8 @@ def controler_selection(s: SelectionModeles, t: pd.DataFrame, nombre: int) -> li
     for m in (*s.retenus, *s.remplacants, *s.ecartes):
         if faux := nombres_inventes(m.raison, t):
             erreurs.append(f"{m.modele} : la raison cite {', '.join(faux)}, absent du tableau.")
+    for m in s.retenus:
+        erreurs += affirmations_fausses(m.modele, m.raison, noms, t)
     return erreurs
 
 

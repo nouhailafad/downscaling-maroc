@@ -247,9 +247,34 @@ def test_un_fichier_supprime_est_vu(monkeypatch, tmp_path):
 
 
 def test_vraies_reponses_enregistrees():
-    """Au moins une réponse gardée doit passer tous les contrôles, avec le tableau de l'étape 2.3."""
+    """Au moins une réponse gardée respecte les règles et les nombres, avec le tableau de l'étape 2.3.
+
+    Une affirmation fausse (« le seul ») est tolérée ici : dans une vraie exécution, elle est renvoyée à l'agent.
+    """
     reponses = [json.loads(p.read_text(encoding="utf-8")) for p in (RACINE / "tests" / "enregistrements").glob("collecteur_*.json")]
     if not reponses:
         pytest.skip("aucune réponse enregistrée : python scripts/tester_collecteur.py")
     bilans = [controler_selection(SelectionModeles.model_validate(extraire_json(r["reponse"])), TABLEAU, 5) for r in reponses]
-    assert [] in bilans, bilans
+    graves = [[e for e in b if "n'est pas le seul" not in e and "est faux" not in e] for b in bilans]
+    assert [] in graves, bilans
+
+
+# --- affirmations vérifiables
+
+@pytest.mark.parametrize("modele, raison, juste", [
+    ("INM-CM5-0", "C'est le seul modèle de sensibilité inférieure à 2,7, avec 1.9.", False),          # NorESM2-MM aussi : vraie erreur du 25 décembre
+    ("EC-Earth3", "C'est l'unique modèle très sensible du groupe.", True),
+    ("EC-Earth3", "Le plus sensible et le meilleur score.", True),
+    ("GFDL-ESM4", "Il a le meilleur score du groupe.", False),
+    ("NorESM2-MM", "Le moins sensible.", False), ("INM-CM5-0", "Le moins sensible.", True),
+    ("MPI-ESM1-2-HR", "Le seul modèle allemand, avec un score moyen et une sensibilité faible.", True),
+    ("GFDL-ESM4", "Sensibilité moyenne, score élevé.", True),
+])
+def test_affirmations(modele, raison, juste):
+    groupe = ["EC-Earth3", "GFDL-ESM4", "MPI-ESM1-2-HR", "NorESM2-MM", "INM-CM5-0"]
+    assert (collecteur.affirmations_fausses(modele, raison, groupe, TABLEAU) == []) is juste
+
+
+def test_affirmation_fausse_renvoyee_a_l_agent(monde):
+    maj = monde.lancer(proposition(Nor="Le seul modèle très sensible."), proposition())
+    assert "n'est pas le seul modèle très sensible du groupe : EC-Earth3, IPSL-CM6A-LR" in monde.client.fournisseur.recus[1] and maj["alertes"] == []

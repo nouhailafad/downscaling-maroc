@@ -73,6 +73,22 @@ def afficher(id_execution: str, type_: str | None, complet: bool) -> None:
     vrais = [e for e in evenements if e["type"] == "llm" and not e["cache"]]
     print("\nTotal : " + ", ".join(f"{t} {compte[t]}" for t in TYPES if compte[t])
           + f" | appels réels au LLM : {len(vrais)} | tokens : {sum(e['tokens'] or 0 for e in vrais)}")
+    afficher_couts(evenements)
+
+
+def afficher_couts(evenements: list[dict]) -> None:
+    """Qui a coûté du temps, qui a coûté des appels. Le temps d'un nœud contient ses appels au LLM."""
+    lignes = []
+    for agent in dict.fromkeys(e["agent"] for e in evenements):
+        siens = [e for e in evenements if e["agent"] == agent]
+        llm = [e for e in siens if e["type"] == "llm"]
+        noeuds = [e["duree_s"] or 0 for e in siens if e["entree"] in ("nœud terminé", "échec du nœud")]
+        if llm or noeuds:
+            reels = [e for e in llm if not e["cache"]]
+            temps = sum(noeuds) if noeuds else sum(e["duree_s"] or 0 for e in llm)
+            lignes.append(f"{agent:14} {len(noeuds):8} {len(reels):7} {len(llm) - len(reels):6} {sum(e['tokens'] or 0 for e in reels):7} {temps:8.1f} s")
+    if lignes:
+        print(f"\n{'Coût par agent':14} {'passages':>8} {'appels':>7} {'cache':>6} {'tokens':>7} {'temps':>10}\n" + "\n".join(lignes))
 
 
 def main() -> int:

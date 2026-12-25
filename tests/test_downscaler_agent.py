@@ -219,7 +219,10 @@ def test_vraies_reponses_enregistrees():
     acceptees = set()
     for p in chemins:
         r = json.loads(p.read_text(encoding="utf-8"))
-        c = ChoixMethode.model_validate(extraire_json(r["reponse"]))
+        try:
+            c = ChoixMethode.model_validate(extraire_json(r["reponse"]))
+        except ValueError:
+            continue                                          # refusée par le contrat : la correction est dans un autre fichier
         if c.action == "choisir" and "sur 5 modèles" in r["utilisateur"]:
             faux = controler_choix(c, {"tasmax": TASMAX, "pr": PR}[c.variable], c.variable, [], 5)
             acceptees |= set() if [e for e in faux if "pas dans le tableau" not in e] else {c.variable}

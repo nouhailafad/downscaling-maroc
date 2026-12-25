@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 4.3, livrée, à vérifier sous Windows
-- **Dernière étape validée :** 4.2, Collecteur
+- **Étape en cours :** 4.4, livrée, à vérifier sous Windows
+- **Dernière étape validée :** 4.3, Downscaler
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** `python scripts/verifier_etape.py 4.3`
+- **Prochaine action :** `python scripts/verifier_etape.py 4.4`
 
 ## Données
 
@@ -35,8 +35,8 @@
 | 3.4 | Indicateurs | validée | 2026-12-25 | 222 réussis | vérifiée sous Windows, cartes comprises ; 1,3 Go au plus |
 | 4.1 | Graphe et Superviseur | validée | 2026-12-25 | 299 réussis | vérifiée sous Windows ; Gemini : 12 demandes sur 12 |
 | 4.2 | Collecteur | validée | 2026-12-25 | 342 réussis | vérifiée sous Windows ; Gemini : sélection acceptée du premier coup |
-| 4.3 | Downscaler | livrée | 2026-12-25 | 372 réussis | |
-| 4.4 | Boucles et reprise | à faire |  |  | |
+| 4.3 | Downscaler | validée | 2026-12-25 | 372 réussis | vérifiée sous Windows ; Gemini : QDM pour les deux variables |
+| 4.4 | Boucles et reprise | livrée | 2026-12-25 | 398 réussis | |
 | 5.1 | Faits et contrôle | à faire |  |  | |
 | 5.2 | Rédacteur et Vérificateur | à faire |  |  | |
 | 5.3 | PDF et approbation, **socle** | à faire |  |  | |
@@ -55,6 +55,13 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 4.4, situations difficiles
+- Sept scénarios sur les vraies données : tous se terminent, avec les bonnes alertes, sans rien recalculer.
+- Collecteur : une affirmation fausse du modèle de langage (« le seul modèle peu sensible ») est maintenant détectée et renvoyée.
+- Downscaler : noms de colonnes plus clairs. Le modèle de langage prenait une compétence de 0,67 pour un biais.
+- Un test de l'étape 4.3 échouait après l'enregistrement des réponses de Gemini, car l'une d'elles était refusée par le contrat. Corrigé.
+- `lire_trace.py` affiche le coût par agent.
 
 ### Étape 4.3, Downscaler
 - Une méthode par variable, choisie sur les scores de cinq modèles. Le code refuse une méthode sous une barrière, un score faux, ou une méthode nettement dominée.

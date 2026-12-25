@@ -1,5 +1,6 @@
 <donnees>
-Variable : {variable} ({unite})
+Variable : {variable}
+Unité de l'écart de signal : {unite}
 Seuils : {seuils}
 Scores moyens sur {n_modeles} modèles et 4 découpages :
 {tableau_scores}

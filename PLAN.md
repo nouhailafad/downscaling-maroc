@@ -595,7 +595,7 @@ python scripts/lancer.py "demande" [--sans-llm] [--reprendre ID] [--modeles IPSL
 ## Étape 4.4 : boucles, budget et reprise, ensemble
 
 - **But.** Le système entier dans les situations difficiles, avant la rédaction.
-- **Fichiers.** `tests/test_scenarios.py`, `scripts/scenarios.py`, corrections.
+- **Fichiers.** `evaluation/scenarios.py`, `scripts/scenarios.py`, `tests/test_scenarios.py`, corrections.
 - **Sept scénarios.** Tout va bien ; un modèle cassé ; deux modèles cassés ; méthode refusée ; LLM muet ; budget de 3 appels ; arrêt puis reprise.
 - **Contrôles.** L'exécution se termine toujours ; les alertes sont justes ; les compteurs sont dans l'état ; rien n'est recalculé ; jamais plus de 25 appels.
 - **Vérification avec Gemini.** Une demande réelle, puis lecture de sa trace.
