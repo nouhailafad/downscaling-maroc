@@ -15,28 +15,29 @@ Une ligne par étape.
 | 2.1 | oui, sous Windows | `python scripts/preparer_donnees.py` | 148 fichiers contrôlés, 132 tests | limites identiques pour le passé et le futur |
 | 2.2 | oui, sous Windows | `python scripts/cartes_controle.py` | 5 images, 4 repères justes, 149 tests | zones rectangulaires |
 | 2.3 | oui, sous Windows | `python scripts/noter_modeles.py` | 7 modèles utilisables, 156 tests | score relatif au groupe |
-| 3.1 | oui, sous Linux | `python scripts/corriger.py` | IPSL corrigé, pluie au plus 142,5 mm, 184 tests | 1 à 3 % des jours de pluie plafonnés |
+| 3.1 | oui, sous Windows | `python scripts/corriger.py` | IPSL corrigé, pluie au plus 142,5 mm, 184 tests | 1 à 3 % des jours de pluie plafonnés |
+| 3.2 | oui, sous Linux | `python scripts/valider.py` | scores d'IPSL, 207 tests | un seul modèle pour l'instant |
 
 ## 2. Qualité du downscaling (étapes 3.2 et 6.1)
 
-Compétence : 1 = parfait, 0 = pas mieux que l'interpolation.
+Compétence : 1 = parfait, 0 = pas mieux que l'interpolation. Modèle : IPSL-CM6A-LR seul, 436 points, quatre découpages, 25 décembre. Les cinq modèles seront ajoutés à l'étape 6.1. Commande : `python scripts/valider.py`.
 
 | Variable | Méthode | Biais | Distribution | Extrêmes | Global | Écart de signal | Barrières |
 |---|---|---|---|---|---|---|---|
 | `tasmax` | interpolation | 0 | 0 | 0 | 0 | 0 | référence |
-| `tasmax` | EQM | | | | | | |
-| `tasmax` | QDM | | | | | | |
+| `tasmax` | EQM | 0,82 | 0,85 | 0,84 | 0,84 | 0,64 °C | **refusé** : signal déformé |
+| `tasmax` | QDM | 0,83 | 0,85 | 0,83 | 0,84 | 0,00 °C | OK |
 | `tasmax` | BCSD | | | | | | |
 | `pr` | interpolation | 0 | 0 | 0 | 0 | 0 | référence |
-| `pr` | EQM | | | | | | |
-| `pr` | QDM | | | | | | |
+| `pr` | EQM | 0,52 | 0,59 | 0,49 | 0,54 | 3,0 points | OK |
+| `pr` | QDM | 0,57 | 0,64 | 0,47 | 0,56 | 3,3 points | OK |
 | `pr` | BCSD | | | | | | |
 
 Seuils gelés le : …  Raison : …
 
 ### Essais exploratoires, 24 décembre
 
-Ce ne sont pas des résultats : 352 points, un seul modèle (IPSL-CM6A-LR), sans barrière. Les vrais résultats viennent à l'étape 3.2.
+Ce ne sont pas des résultats : 352 points, un seul modèle (IPSL-CM6A-LR), sans barrière. Les vrais résultats sont dans le tableau ci-dessus.
 
 - `tasmax` : compétence proche de 0,88 pour EQM et pour QDM.
 - `pr` : résultat **instable**. La compétence va d'environ 0,4 à 0,6 selon les points choisis, et le changement est parfois fortement déformé quand le Sahara est inclus.

@@ -36,6 +36,7 @@
 | D30 | Notes de 0 à 1 calculées sans les modèles refusés | L'erreur de MIROC6 rapprochait artificiellement les autres et changeait le premier du classement | Le score dépend du groupe comparé ; les mesures brutes sont toujours montrées |
 | D31 | Pluie : le rapport entre le modèle et son quantile est limité à 2, puis la valeur à 2 fois le maximum local d'ERA5 | Choisi sans regarder le futur : apprentissage 1981-1990, contrôle 1991-2000, 7 modèles. Erreur moyenne sur la pluie maximale annuelle (EQM) : 15,6 mm sans plafond, 7,6 avec 5, 6,5 avec 3, **5,8 avec 2**, 6,2 avec 1,5 | Un quantile de pluie ne peut pas plus que doubler dans le futur |
 | D32 | Moteur `numpy` pour les calculs, `xsdba` comme témoin dans les tests | Environ 6 fois plus rapide, même résultat à 0,01 °C près | Nos corrections ne sont pas mélangées entre deux mois voisins |
+| D33 | Signal déformé : on garde le **pire** des quatre futurs, pas la moyenne | Une méthode ne doit tromper dans aucun scénario | Plus sévère pour EQM |
 
 ## À décider
 

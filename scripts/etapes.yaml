@@ -114,3 +114,16 @@
       attendu: "CORRECTION TERMINÉE"
       limite_s: 2400
       montrer: 20
+
+"3.2":
+  titre: Validation, barrières et scores
+  controles:
+    - nom: Tests automatiques
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      montrer: 2
+    - nom: Tableaux des scores d'IPSL-CM6A-LR, 2 à 4 minutes la première fois
+      commande: [python, scripts/valider.py]
+      attendu: "VALIDATION TERMINÉE"
+      limite_s: 2400
+      montrer: 32

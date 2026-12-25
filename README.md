@@ -30,6 +30,7 @@ python scripts/preparer_donnees.py         # contrôle et prépare toutes les do
 python scripts/cartes_controle.py          # cinq cartes de contrôle
 python scripts/noter_modeles.py            # note les 8 modèles face à ERA5
 python scripts/corriger.py                 # corrige un modèle avec EQM et QDM
+python scripts/valider.py                  # scores et barrières de chaque méthode
 python scripts/essai_rapide.py             # une correction complète sur un modèle
 python scripts/tester_llm.py               # trois vraies demandes à Gemini
 python scripts/lire_trace.py               # ce que les agents ont fait
