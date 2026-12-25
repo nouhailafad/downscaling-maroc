@@ -85,12 +85,12 @@ Dans les deux cas, **aucun message d'erreur**. Seul un test avec un résultat co
 |---|---|:-:|:-:|---|
 | `tasmax` | QDM | 0,84 | 0,00 °C | choisi |
 | `tasmax` | BCSD | 0,77 | 0,03 °C | accepté |
-| `tasmax` | EQM | 0,84 | 0,64 °C | refusé |
-| `pr` | EQM | 0,54 | 3,0 points | choisi |
-| `pr` | QDM | 0,56 | 3,3 points | accepté |
+| `tasmax` | EQM | 0,84 | 0,75 °C | refusé |
+| `pr` | QDM | 0,58 | 4,8 points | choisi |
+| `pr` | EQM | 0,51 | 7,5 points | accepté |
 | `pr` | BCSD | 0,55 | **19,0 points** | refusé |
 
-**Pourquoi BCSD est moins bonne sur les extrêmes ?** Elle corrige la moyenne du mois, pas chaque jour. Son erreur sur le jour le plus chaud est de 2,4 °C, contre 0,8 pour QDM.
+**Pourquoi BCSD est moins bonne sur les extrêmes ?** Elle corrige la moyenne du mois, pas chaque jour. Son erreur sur le jour le plus chaud est de 2,4 °C, contre 0,7 pour QDM.
 
 **Pourquoi est-elle refusée pour la pluie ?** Le modèle prévoit −65 %, BCSD donne −46 %. Deux causes : le classement commun du passé et du futur resserre le changement, et des mois presque secs, comme septembre, donnent des rapports trop grands.
 

@@ -63,7 +63,7 @@ def test_accord_avec_xsdba_temperature(chaud, methode):
     ref, passe, futur = chaud
     ecarts = {}
     for facteurs in ("nearest", "linear"):
-        r = {"interpolation_facteurs": facteurs}
+        r = {"interpolation_facteurs": facteurs, "quantiles_hauts": []}       # xsdba n'a que des niveaux réguliers
         ecarts[facteurs] = _corriger(methode, ref, passe, futur, "tasmax", r)[1] - methodes.corriger(methode, ref, passe, futur, "tasmax", r)[1]
     assert float(abs(ecarts["nearest"]).mean()) < 0.01
     lineaire = ecarts["linear"]
@@ -74,7 +74,7 @@ def test_accord_avec_xsdba_temperature(chaud, methode):
 @pytest.mark.parametrize("methode", ["EQM", "QDM"])
 def test_accord_avec_xsdba_pluie(pluies, methode):
     ref, passe, futur = pluies
-    nous = _corriger(methode, ref, passe, futur, "pr", {"pluie_rapport_max": 1e9, "pluie_multiple_max": 1e9})   # sans plafond, comme xsdba
+    nous = _corriger(methode, ref, passe, futur, "pr", {"pluie_rapport_max": 1e9, "pluie_multiple_max": 1e9, "quantiles_hauts": []})   # comme xsdba
     eux = methodes.corriger(methode, ref, passe, futur, "pr")
     for a, b in zip(nous, eux, strict=True):
         assert float(a.mean()) == pytest.approx(float(b.mean()), rel=0.03)
@@ -113,7 +113,17 @@ def test_petites_pluies_mises_a_zero(pluies):
 
 def test_quantiles_identiques_a_numpy():
     v = np.random.default_rng(0).normal(size=(3, 101)).astype("float32")
-    np.testing.assert_allclose(moteur._quantiles(v, 50), np.quantile(v, moteur._niveaux(50), axis=1).T, atol=1e-6)
+    niveaux = moteur._niveaux(moteur.reglages_moteur())
+    assert (np.diff(niveaux) > 0).all() and niveaux[0] == 0.01 and niveaux[-1] == 0.9995
+    np.testing.assert_allclose(moteur._quantiles(v, niveaux), np.quantile(v, niveaux, axis=1).T, atol=1e-6)
+
+
+def test_la_pluie_du_desert_n_est_pas_perdue(fabrique):
+    """Un jour de pluie sur 100 : tout se joue au-dessus du quantile 99 %."""
+    ref, passe = fabrique.pluie(1981, 2014, prob=0.01, echelle=8.0), fabrique.pluie(1981, 2014, prob=0.01, echelle=4.0, graine=1)
+    total, sans = (float(apprendre("QDM", ref, passe, "pr", r).appliquer(passe, 1).mean() / ref.mean()) for r in ({}, {"quantiles_hauts": []}))
+    assert total == pytest.approx(1, abs=0.12)
+    assert sans < total - 0.1                                                 # le défaut existait bien
 
 
 def test_fenetre_glissante_couvre_chaque_jour_une_fois(fabrique):

@@ -78,6 +78,7 @@ methodes: [interpolation, EQM, QDM, BCSD]
 downscaling:
   regroupement: time.month
   n_quantiles: 50
+  quantiles_hauts: [0.99, 0.995, 0.998, 0.9995]     # plus de détail pour les 1 % de jours les plus forts, voir D36
   interpolation_facteurs: linear
   pluie_bruit_mm: 0.05         # bruit ajouté sous ce seuil avant le calage
   pluie_zero_mm: 0.1           # après correction, tout ce qui est dessous devient 0

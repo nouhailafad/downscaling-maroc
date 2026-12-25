@@ -15,9 +15,10 @@ Une ligne par étape.
 | 2.1 | oui, sous Windows | `python scripts/preparer_donnees.py` | 148 fichiers contrôlés, 132 tests | limites identiques pour le passé et le futur |
 | 2.2 | oui, sous Windows | `python scripts/cartes_controle.py` | 5 images, 4 repères justes, 149 tests | zones rectangulaires |
 | 2.3 | oui, sous Windows | `python scripts/noter_modeles.py` | 7 modèles utilisables, 156 tests | score relatif au groupe |
-| 3.1 | oui, sous Windows | `python scripts/corriger.py` | IPSL corrigé, pluie au plus 142,5 mm, 184 tests | 1 à 3 % des jours de pluie plafonnés |
+| 3.1 | oui, sous Windows | `python scripts/corriger.py` | IPSL corrigé, pluie au plus 144 mm avec QDM, 184 tests | 1,8 % des jours de pluie plafonnés |
 | 3.2 | oui, sous Linux | `python scripts/valider.py` | scores d'IPSL, 207 tests | un seul modèle pour l'instant |
 | 3.3 | oui, sous Linux | `python scripts/valider.py` | BCSD comparée à EQM et QDM, 213 tests | la pluie de BCSD est refusée |
+| 3.4 | oui, sous Linux | `python scripts/calculer_changements.py` | 8 indicateurs, passé corrigé proche d'ERA5, 222 tests | un seul modèle : pas encore d'incertitude |
 
 ## 2. Qualité du downscaling (étapes 3.2 et 6.1)
 
@@ -26,12 +27,12 @@ Compétence : 1 = parfait, 0 = pas mieux que l'interpolation. Modèle : IPSL-CM6
 | Variable | Méthode | Biais | Distribution | Extrêmes | Global | Écart de signal | Barrières |
 |---|---|---|---|---|---|---|---|
 | `tasmax` | interpolation | 0 | 0 | 0 | 0 | 0 | référence |
-| `tasmax` | EQM | 0,82 | 0,85 | 0,84 | 0,84 | 0,64 °C | **refusé** : signal déformé |
-| `tasmax` | QDM | 0,83 | 0,85 | 0,83 | 0,84 | 0,00 °C | OK |
+| `tasmax` | EQM | 0,82 | 0,85 | 0,84 | 0,84 | 0,75 °C | **refusé** : signal déformé |
+| `tasmax` | QDM | 0,83 | 0,85 | 0,84 | 0,84 | 0,00 °C | OK |
 | `tasmax` | BCSD | 0,82 | 0,84 | 0,64 | 0,77 | 0,03 °C | OK |
 | `pr` | interpolation | 0 | 0 | 0 | 0 | 0 | référence |
-| `pr` | EQM | 0,52 | 0,59 | 0,49 | 0,54 | 3,0 points | OK |
-| `pr` | QDM | 0,57 | 0,64 | 0,47 | 0,56 | 3,3 points | OK |
+| `pr` | EQM | 0,48 | 0,59 | 0,45 | 0,51 | 7,5 points | OK |
+| `pr` | QDM | 0,57 | 0,64 | 0,53 | 0,58 | 4,8 points | OK |
 | `pr` | BCSD | 0,62 | 0,56 | 0,45 | 0,55 | 19,0 points | **refusé** : signal affaibli |
 
 Seuils gelés le : …  Raison : …

@@ -83,27 +83,31 @@ Pourquoi c'est rapide : `numpy` traite tous les points d'un mois ensemble, au li
 
 **Pourquoi 2 ?** On a essayé six valeurs avec 7 modèles, en apprenant sur 1981-1990 et en contrôlant sur 1991-2000 :
 
-| Limite du rapport | Erreur sur la pluie maximale annuelle (EQM) |
+| Limite du rapport | Erreur sur la pluie maximale annuelle (QDM) |
 |---|:-:|
-| aucune | 15,6 mm |
-| 5 | 7,6 mm |
-| 3 | 6,5 mm |
+| aucune | 15,5 mm |
+| 5 | 8,9 mm |
+| 3 | 7,2 mm |
 | **2** | **5,8 mm** |
-| 1,5 | 6,2 mm |
+| 1,5 | 4,9 mm |
+
+1,5 semble un peu mieux. **Attention au piège :** dans le passé, le climat change peu, donc une limite serrée a toujours l'air meilleure. Mais la physique prévoit environ +7 % de pluie extrême par degré, soit +50 % à +6 °C. Avec 1,5, on bloquerait des hausses réelles. On garde 2, qui laisse une marge.
 
 **Le futur n'a jamais servi à ce choix.** Sinon, on choisirait la réponse qui nous plaît.
 
-**Le plafond agit-il trop souvent ?** Non : entre 1 et 3 % des jours de pluie. Ce nombre est affiché à chaque calcul.
+**Le plafond agit-il trop souvent ?** Non : 1,8 % des jours de pluie avec QDM pour IPSL. Ce nombre est affiché à chaque calcul.
+
+**Un défaut trouvé à l'étape 3.4.** Avec 50 quantiles, le dernier est 99 %. Au Sahara, presque toute la pluie tombe dans le dernier 1 % des jours : un tiers de cette pluie disparaissait. On a ajouté quatre niveaux très hauts (99 ; 99,5 ; 99,8 ; 99,95 %).
 
 ## 6. Les résultats, IPSL-CM6A-LR, SSP5-8.5, 2081-2100
 
 | Méthode | Changement de `tasmax` | Changement de `pr` | Pluie maximale |
 |---|:-:|:-:|:-:|
 | Modèle brut | +5,74 °C | −65 % | 108 mm |
-| EQM | +6,38 °C | −62 % | 142,5 mm |
-| QDM | **+5,74 °C** | −62 % | 142,5 mm |
+| EQM | +6,49 °C | −57 % | 147 mm |
+| QDM | **+5,74 °C** | −60 % | 144 mm |
 
-QDM garde exactement le réchauffement. EQM ajoute 0,64 °C : cela vient de la méthode, pas du climat.
+QDM garde exactement le réchauffement. EQM ajoute 0,75 °C : cela vient de la méthode, pas du climat.
 
 ## 7. Les tests
 
@@ -140,7 +144,7 @@ Notre moteur et `xsdba` avaient un écart moyen de 0,2 °C avec EQM. Erreur ? No
 Pour la vitesse : `xsdba` est environ six fois plus lente. Elle reste notre témoin, et les tests prouvent l'accord.
 
 **Votre plafond de pluie n'est-il pas arbitraire ?**
-Il est choisi sur des données, avec les années 1981-2000 seulement, et son effet est compté.
+Il vient de données (1981-2000 seulement) et de la physique (+7 % par degré). Son effet est compté à chaque calcul.
 
 **Que supposent EQM et QDM ?**
 Que l'erreur du modèle reste la même dans le futur. C'est une vraie limite, à dire dans le rapport.

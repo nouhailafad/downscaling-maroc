@@ -20,6 +20,7 @@ from matplotlib.ticker import MaxNLocator
 from src.config import boite_attendue, charger_config
 from src.donnees.masques import terres
 
+VIDE = "#d5d8db"             # terre sans valeur, par exemple trop sèche pour un pourcentage
 ENCRE, ENCRE_2, MER = "#191919", "#666666", "#eef2f5"
 # palette, unité, échelle centrée sur zéro
 STYLES = {
@@ -27,6 +28,8 @@ STYLES = {
     "pr": ("Blues", "mm par an", False),
     "changement_tasmax": ("YlOrRd", "°C", False),
     "changement_pr": ("BrBG", "%", True),
+    "changement_jours_chauds": ("YlOrRd", "jours par an", False),
+    "changement_jours": ("BrBG_r", "jours par an", True),
     "biais_tasmax": ("RdBu_r", "°C", True),
     "biais_pr": ("BrBG", "mm par an", True),
 }
@@ -111,6 +114,7 @@ def carte(champs: dict[str, xr.DataArray], variable: str, titre: str, sortie: Pa
     image = None
     for ax, (nom, champ) in zip(axes.flat, champs.items(), strict=False):
         preparer_axe(ax, nom, villes)
+        ax.add_patch(PathPatch(trace_terre(), facecolor=VIDE, edgecolor="none", zorder=1))
         image = ax.pcolormesh(champ.lon, champ.lat, champ, cmap=couleurs, norm=norme, shading="nearest", zorder=2, rasterized=True)
         image.set_clip_path(trace_terre(), ax.transData)               # la mer reste vide, même avec de grosses cases
     for ax in axes.flat[len(champs):]:

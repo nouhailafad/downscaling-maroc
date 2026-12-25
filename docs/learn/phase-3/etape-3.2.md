@@ -76,12 +76,12 @@ La **règle par défaut** : parmi les méthodes acceptées, le meilleur score. S
 
 | Variable | Méthode | Score | Signal déformé | Décision |
 |---|---|:-:|:-:|---|
-| `tasmax` | EQM | 0,84 | **0,64 °C** | refusé |
+| `tasmax` | EQM | 0,84 | **0,75 °C** | refusé |
 | `tasmax` | QDM | 0,84 | 0,00 °C | **choisi** |
-| `pr` | EQM | 0,54 | 3,0 points | **choisi**, de très peu |
-| `pr` | QDM | 0,56 | 3,3 points | accepté |
+| `pr` | EQM | 0,51 | 7,5 points | accepté |
+| `pr` | QDM | 0,58 | 4,8 points | **choisi** |
 
-Avec les mêmes scores, EQM et QDM semblent équivalents. **La barrière voit la différence** : EQM ajoute 0,64 °C de réchauffement qui n'existe pas dans le modèle.
+Avec les mêmes scores, EQM et QDM semblent équivalents. **La barrière voit la différence** : EQM ajoute 0,75 °C de réchauffement qui n'existe pas dans le modèle.
 
 En nombres simples : les jours au-dessus de 35 °C étaient faux de 26 jours par an avant correction, et de 5 jours après.
 
@@ -116,12 +116,11 @@ Le tableau pour le rapport est dans `docs/rendu/tableaux/`.
 - On teste sur le passé. Personne ne peut tester sur 2081-2100.
 - Pour la pluie, environ la moitié de l'erreur reste.
 - La limite du rapport de pluie (étape 3.1) a été choisie sur 1981-2000. Le découpage « récent » reste entièrement neuf, mais deux blocs testent sur ces années : leur score de pluie est peut-être un peu optimiste.
-- Pour la pluie d'IPSL, EQM et QDM sont presque à égalité : le choix pourrait changer avec d'autres modèles.
 
 ## 11. Le jury peut demander
 
 **Pourquoi refuser EQM alors qu'il a le même score ?**
-Le score regarde le passé. Notre but est le futur, et EQM y ajoute 0,64 °C qui vient de la méthode, pas du climat.
+Le score regarde le passé. Notre but est le futur, et EQM y ajoute 0,75 °C qui vient de la méthode, pas du climat.
 
 **Comment prouvez-vous qu'il n'y a pas de fuite de données ?**
 Un test remplace toutes les années de test par des valeurs absurdes. Les paramètres appris restent identiques, au bit près.

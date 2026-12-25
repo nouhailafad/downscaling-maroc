@@ -536,13 +536,13 @@ executer(modele, variable, methode, reglages=None) -> Resultat
 | `VCJ` | Jours dans une série d'au moins 3 jours au-dessus du 90ᵉ centile de mai à septembre du passé corrigé du **même** modèle, au même point | jours |
 | `PRtot` | Somme de l'année | % ou mm |
 | `R1` | Jours avec `pr` ≥ 1 mm | jours |
-| `CDD` | Plus longue série de jours < 1 mm, du 1ᵉʳ septembre au 31 août | jours |
+| `CDD` | Plus longue série de jours < 1 mm dans l'année civile, voir D37 | jours |
 | `RX1` | Maximum d'un jour dans l'année | % ou mm |
 
 - **Ordre fixé.** Indicateur par point et par année → moyenne sur la période → moyenne de zone pondérée → différence. Un pourcentage est le rapport des moyennes de zone, jamais la moyenne des pourcentages.
 - **Zone sèche.** Le Sud saharien reçoit 32 mm par an dans ERA5 : sous la limite de 50 mm, son changement est donné en mm, étiquette « fragile ».
 - **Stockage.** Les indicateurs annuels seulement : quelques centaines de Mo au lieu de 26 Go.
-- **Tests.** 5 jours chauds de suite comptent 5, 2 jours comptent 0 ; `CDD` d'une année sans pluie = 365 ; une série à cheval sur le 31 décembre n'est pas coupée ; quatre indicateurs recalculés avec `xclim`.
+- **Tests.** 5 jours chauds de suite comptent 5, 2 jours comptent 0 ; `CDD` d'une année sans pluie = 365 ; une vague de chaleur à cheval sur le 31 décembre n'est pas coupée ; quatre indicateurs recalculés avec `xclim`.
 - **Vérification.** Carte du changement d'IPSL, SSP5-8.5, fin de siècle. Repère : environ +5 à +6 °C.
 - **Fiche.** Chaque indicateur avec un petit exemple.
 

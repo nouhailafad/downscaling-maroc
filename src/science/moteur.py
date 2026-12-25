@@ -16,7 +16,7 @@ import xarray as xr
 
 from src.config import charger_config
 
-VERSION_MOTEUR = 1             # à augmenter si le calcul change : le cache est alors refait
+VERSION_MOTEUR = 2             # à augmenter si le calcul change : le cache est alors refait
 METHODES_MOTEUR = ("interpolation", "EQM", "QDM")
 PLAFOND_MINIMAL_MM = 10.0      # dans les lieux très secs, le maximum local ne veut presque rien dire
 _PETIT = 1e-6
@@ -47,23 +47,30 @@ def _bruiter(v: np.ndarray, seuil: float, graine: int) -> np.ndarray:
     return np.where(v < seuil, np.maximum(bruit, seuil * 1e-3), v)
 
 
-def _niveaux(n: int) -> np.ndarray:
-    return (np.arange(n) + 0.5) / n
+def _niveaux(r: dict) -> np.ndarray:
+    """n niveaux réguliers, puis quelques niveaux très hauts.
+
+    Avec 50 niveaux, le dernier est 99 %. Au Sahara, presque toute la pluie tombe dans le dernier 1 % des jours :
+    sans niveaux plus hauts, un tiers de cette pluie disparaissait.
+    """
+    n = r["n_quantiles"]
+    reguliers, hauts = (np.arange(n) + 0.5) / n, np.asarray(sorted(r["quantiles_hauts"]), dtype=float)
+    return np.concatenate([reguliers[reguliers < hauts[0] - 1e-9], hauts]) if len(hauts) else reguliers
 
 
-def _quantiles(v: np.ndarray, n: int) -> np.ndarray:
-    """n quantiles réguliers de chaque ligne. Identique à np.quantile, en plus rapide."""
+def _quantiles(v: np.ndarray, niveaux: np.ndarray) -> np.ndarray:
+    """Quantiles de chaque ligne. Identique à np.quantile, en plus rapide."""
     v = np.sort(v, axis=1)
-    position = _niveaux(n) * (v.shape[1] - 1)
+    position = niveaux * (v.shape[1] - 1)
     bas = position.astype(int)
     part = (position - bas).astype(np.float32)
     return v[:, bas] * (1 - part) + v[:, np.minimum(bas + 1, v.shape[1] - 1)] * part
 
 
-def _lire(q: np.ndarray, rang: np.ndarray, proche: bool) -> np.ndarray:
+def _lire(q: np.ndarray, rang: np.ndarray, niveaux: np.ndarray, proche: bool) -> np.ndarray:
     """Valeur des quantiles `q` (points, n) aux rangs demandés (points, jours)."""
     n = q.shape[1]
-    z = np.clip(rang * n - 0.5, 0, n - 1)
+    z = np.interp(rang, niveaux, np.arange(n))             # position entre deux niveaux ; bloquée aux extrémités
     ligne = np.arange(len(q))[:, None]
     if proche:
         return q[ligne, np.rint(z).astype(int)]
@@ -120,7 +127,7 @@ class Correction:
         _refuser_les_vides(v, "x")
         if pluie:
             v = _bruiter(v, r["pluie_bruit_mm"], graine)
-        niveaux, proche = _niveaux(r["n_quantiles"]), r["interpolation_facteurs"] == "nearest"
+        niveaux, proche = _niveaux(r), r["interpolation_facteurs"] == "nearest"
         y = np.empty_like(v)
         rapports_plafonnes = 0
         for g, (jours, voisins) in enumerate(_groupes(x.time, r)):
@@ -133,7 +140,7 @@ class Correction:
                 rang = (rang + 0.5) / echantillon.shape[1]
             else:                                                            # EQM : rang dans le passé du modèle
                 rang = np.stack([np.interp(c, q, niveaux) for c, q in zip(a_corriger, q_mod, strict=True)])
-            era5, passe = _lire(q_ref, rang, proche), _lire(q_mod, rang, proche)
+            era5, passe = _lire(q_ref, rang, niveaux, proche), _lire(q_mod, rang, niveaux, proche)
             if not pluie:
                 y[:, jours] = era5 + (a_corriger - passe)
                 continue
@@ -173,9 +180,9 @@ def apprendre(methode: str, ref: xr.DataArray, passe: xr.DataArray, variable: st
     if variable == "pr":
         plafond = r["pluie_multiple_max"] * np.maximum(a.max(axis=1), PLAFOND_MINIMAL_MM)
         a, b = _bruiter(a, r["pluie_bruit_mm"], 0), _bruiter(b, r["pluie_bruit_mm"], 1)
-    n = r["n_quantiles"]
+    niveaux = _niveaux(r)
     voisins = [g[1] for g in _groupes(ref.time, r)]
     if min(map(len, voisins)) < 30:
         raise ValueError("Trop peu de jours par groupe pour apprendre : au moins une année complète est nécessaire.")
-    return Correction(methode, variable, r, np.stack([_quantiles(a[:, j], n) for j in voisins]),
-                      np.stack([_quantiles(b[:, j], n) for j in voisins]), plafond)
+    return Correction(methode, variable, r, np.stack([_quantiles(a[:, j], niveaux) for j in voisins]),
+                      np.stack([_quantiles(b[:, j], niveaux) for j in voisins]), plafond)

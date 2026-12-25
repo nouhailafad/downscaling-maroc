@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 3.3, livrée, à vérifier sous Windows
-- **Dernière étape validée :** 3.1, moteur rapide
+- **Étape en cours :** 3.4, livrée, à vérifier sous Windows
+- **Dernière étape validée :** 3.2, validation et barrières
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** `python scripts/verifier_etape.py 3.3`
+- **Prochaine action :** `python scripts/verifier_etape.py 3.4`
 
 ## Données
 
@@ -30,9 +30,9 @@
 | 2.2 | Terre, zones, cartes | validée | 2026-12-25 | 149 réussis | vérifiée sous Windows, images comprises |
 | 2.3 | Note des 8 modèles | validée | 2026-12-25 | 156 réussis | vérifiée sous Windows |
 | 3.1 | Moteur rapide | validée | 2026-12-25 | 184 réussis | vérifiée sous Windows : 8 à 13 s par correction, 0,6 Go |
-| 3.2 | Validation et barrières | livrée | 2026-12-25 | 207 réussis | |
+| 3.2 | Validation et barrières | validée | 2026-12-25 | 207 réussis | vérifiée sous Windows |
 | 3.3 | BCSD | livrée | 2026-12-25 | 213 réussis | |
-| 3.4 | Indicateurs | à faire |  |  | |
+| 3.4 | Indicateurs | livrée | 2026-12-25 | 222 réussis | |
 | 4.1 | Graphe et Superviseur | à faire |  |  | |
 | 4.2 | Collecteur | à faire |  |  | |
 | 4.3 | Downscaler | à faire |  |  | |
@@ -56,22 +56,27 @@
 
 Le plus récent en haut.
 
+### Étape 3.4, indicateurs et changements
+- Huit indicateurs, comparés à `xclim`. Six zones, quatre futurs, trois cartes.
+- Défaut du moteur corrigé : la pluie des jours les plus forts était perdue dans le Sud. Les scores des étapes 3.1 à 3.3 ont été refaits.
+- IPSL, SSP5-8.5, 2081-2100 : de +4,6 à +7,4 °C selon la zone ; de −56 à −71 % de pluie hors du Sud.
+
 ### Étape 3.3, BCSD
 - `scikit-downscale` tourne dans Python 3.9, sur des moyennes mensuelles, puis on retrouve les jours.
 - IPSL, `tasmax` : 0,77, accepté, derrière QDM (0,84). IPSL, `pr` : 0,55, refusé, le changement est affaibli de 19 points.
 - Deux pièges de la bibliothèque mesurés : données quotidiennes, futur prédit seul.
 
 ### Étape 3.2, validation et barrières
-- IPSL, `tasmax` : EQM et QDM ont le même score, 0,84. EQM est refusé car il déforme le réchauffement de 0,64 °C, pour une limite de 0,30.
-- IPSL, `pr` : EQM 0,54 et QDM 0,56, tous deux acceptés.
+- IPSL, `tasmax` : EQM et QDM ont le même score, 0,84. EQM est refusé car il déforme le réchauffement de 0,75 °C, pour une limite de 0,30.
+- IPSL, `pr` : QDM 0,58 et EQM 0,51, tous deux acceptés.
 - Les seuils sont ceux écrits avant les calculs. Ils n'ont pas été modifiés.
 - Un test prouve que les années de test n'influencent pas ce qui est appris.
 
 ### Étape 3.1, moteur de correction rapide
 - `src/science/moteur.py` : EQM et QDM pour tous les points à la fois, environ 3 secondes par correction (Linux, 436 points).
 - Accord avec `xsdba` : moins de 0,01 °C d'écart moyen avec les facteurs au plus proche.
-- Pluie impossible réglée : maximum futur d'IPSL de 142,5 mm au lieu de 1 625. Moins de 3 % des jours de pluie sont plafonnés.
-- `tasmax`, SSP5-8.5, fin de siècle : QDM garde +5,74 °C ; EQM le transforme en +6,38 °C.
+- Pluie impossible réglée : maximum futur d'IPSL de 144 mm au lieu de 1 625. 1,8 % des jours de pluie sont plafonnés.
+- `tasmax`, SSP5-8.5, fin de siècle : QDM garde +5,74 °C ; EQM le transforme en +6,49 °C.
 
 ### Étape 2.3, noter les modèles
 - EC-Earth3 (0,88) puis GFDL-ESM4 (0,84). MIROC6 est dernier pour `tasmax`. IPSL-CM6A-LR est sixième.

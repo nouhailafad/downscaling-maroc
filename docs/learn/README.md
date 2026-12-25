@@ -20,5 +20,6 @@ Une fiche par étape, à lire **avant** le commit : il faut pouvoir expliquer l'
 | 3.1 | `phase-3/etape-3.1.md` | `ar/phase-3/etape-3.1.md` | quantile, EQM, QDM, rapport plafonné, cache |
 | 3.2 | `phase-3/etape-3.2.md` | `ar/phase-3/etape-3.2.md` | apprentissage et test, fuite de données, compétence, barrière |
 | 3.3 | `phase-3/etape-3.3.md` | `ar/phase-3/etape-3.3.md` | BCSD, désagrégation, deux environnements |
+| 3.4 | `phase-3/etape-3.4.md` | `ar/phase-3/etape-3.4.md` | les huit indicateurs, changement, zone sèche |
 
 Le modèle d'une fiche : `_MODELE.md`.
