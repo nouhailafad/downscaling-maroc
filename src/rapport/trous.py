@@ -22,10 +22,11 @@ DEFINITIONS = {
 _ACCORD = {"moyen": "La plupart des modèles indiquent ce changement.", "fragile": "Les modèles ne s'accordent pas sur ce changement."}
 
 
-def _phrases(groupe: list[Fait]) -> list[str]:
+def _phrases(groupe: list[Fait], avec_zone: bool = True) -> list[str]:
     """Un même indicateur, une zone, une période : les scénarios sont comparés dans une phrase quand c'est possible."""
     f = groupe[0]
-    debut = f"Dans la zone {charger_config()['zones'][f.zone]['nom']}, en {f.periode}, "
+    zone = f"Dans la zone {charger_config()['zones'][f.zone]['nom']}, en" if avec_zone else "En"
+    debut = f"{zone} {f.periode}, "
     sujet = SUJETS[f.indicateur]
     clairs = all(sens(x) in ("hausse", "baisse") and x.etiquette in ("solide", "un_seul_modele") for x in groupe)
     if clairs and len({sens(x) for x in groupe}) == 1:
@@ -35,7 +36,7 @@ def _phrases(groupe: list[Fait]) -> list[str]:
         return [f"{debut}{sujet} {verbe} {suite}.", *fin]
     phrases = []
     for x in groupe:
-        lieu = f"Dans la zone {charger_config()['zones'][x.zone]['nom']}, en {x.periode}, sous {SCENARIOS[x.scenario]}, "
+        lieu = f"{debut}sous {SCENARIOS[x.scenario]}, "
         if sens(x) in ("hausse", "baisse"):
             phrases.append(f"{lieu}{sujet} {'augmente' if sens(x) == 'hausse' else 'diminue'} de {{{{{x.id}}}}}.")
         else:
@@ -45,8 +46,11 @@ def _phrases(groupe: list[Fait]) -> list[str]:
     return phrases
 
 
-def section_a_trous(nom: str, faits: list[Fait], modeles: list[str], avertissements: list[str]) -> Section:
-    """Une section complète. `faits` : ceux que `faits_de_section` a choisis."""
+def section_a_trous(nom: str, faits: list[Fait], modeles: list[str], avertissements: list[str], une_seule_zone: bool = False) -> Section:
+    """Une section complète. `faits` : ceux que `faits_de_section` a choisis.
+
+    `une_seule_zone` : tout le rapport porte sur une zone, il suffit de la nommer au début.
+    """
     paragraphes: list[str] = []
     if nom == "methode":
         paragraphes = [f"Ce rapport utilise {'un modèle climatique mondial' if len(modeles) == 1 else 'plusieurs modèles climatiques mondiaux'} : {', '.join(modeles)}.",
@@ -58,9 +62,10 @@ def section_a_trous(nom: str, faits: list[Fait], modeles: list[str], avertisseme
         groupes: dict[tuple, list[Fait]] = {}
         for f in faits:
             groupes.setdefault((f.zone, f.indicateur, f.periode), []).append(f)
-        definis = set()
+        definis, une_zone, deja = set(), len({f.zone for f in faits}) == 1 and une_seule_zone, False
         for (_, code, _), groupe in groupes.items():
-            texte = _phrases(groupe)
+            texte = _phrases(groupe, not (une_zone and deja))
+            deja = True
             if code in DEFINITIONS and code not in definis and nom != "resume":
                 texte.append(DEFINITIONS[code])
                 definis.add(code)

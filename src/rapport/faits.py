@@ -197,11 +197,20 @@ def decrire_faits(faits: Iterable[Fait]) -> str:
 
 # ---------------------------------------------------------------- choisir
 
-def faits_de_section(faits: list[Fait], section: str, maximum: int = MAX_PAR_SECTION) -> list[Fait]:
+def indicateurs_demandes(demande: str) -> tuple[str, ...]:
+    """Les indicateurs qui répondent aux mots de l'utilisateur, le plus direct d'abord."""
+    from src.agents.demandes import simplifier           # ici, pour éviter un import en boucle
+    texte = simplifier(demande)
+    mots = ((r"canicul|vagues? de chaleur", ("VCJ", "TX35")), (r"jours? (?:tres )?chauds?|35 ?°", ("TX35",)), (r"secheresse|secs?\b|seche", ("CDD", "PRtot")),
+            (r"inondation|averse|orage|pluies? (?:tres )?(?:forte|extreme|intense)|fortes? pluie", ("RX1",)), (r"jours? de pluie|pluvieux", ("R1",)))
+    return tuple(dict.fromkeys(i for motif, codes in mots if re.search(rf"\b(?:{motif})", texte) for i in codes))
+
+
+def faits_de_section(faits: list[Fait], section: str, maximum: int = MAX_PAR_SECTION, premiers: tuple[str, ...] = ()) -> list[Fait]:
     """Les faits les plus utiles à une section : « temperature », « pluie », « incertitude » ou « resume ».
 
     Les deux scénarios d'un même fait restent ensemble : le lecteur peut les comparer. Ensuite, on équilibre
-    les zones, les indicateurs et les périodes. L'annexe garde tous les faits.
+    les zones, les indicateurs et les périodes. `premiers` : ce que l'utilisateur a demandé passe devant. L'annexe garde tous les faits.
     """
     variables = {"temperature": ("tasmax",), "pluie": ("pr",)}.get(section, ("tasmax", "pr"))
     if section not in ("temperature", "pluie", "incertitude", "resume"):
@@ -215,7 +224,7 @@ def faits_de_section(faits: list[Fait], section: str, maximum: int = MAX_PAR_SEC
 
     def rang(cle: tuple) -> tuple:
         variable, zone, code, periode = cle
-        importance = ORDRE[variable].index(code)
+        importance = premiers.index(code) - 10 if code in premiers else ORDRE[variable].index(code)
         fragile = min(fragilite[f.etiquette] for f in groupes[cle]) if section == "incertitude" else 0
         return (vus["v", variable], vus["z", zone], fragile, vus["i", code] + importance, vus["p", periode], -int(periode[:4]))
     while groupes:
@@ -229,7 +238,7 @@ def faits_de_section(faits: list[Fait], section: str, maximum: int = MAX_PAR_SEC
         taille += len(groupe)
         variable, zone, code, periode = cle
         vus.update([("v", variable), ("z", zone), ("i", code), ("p", periode)])
-    return sorted(choisis, key=lambda f: f.id)
+    return sorted(choisis, key=lambda f: (premiers.index(f.indicateur) if f.indicateur in premiers else len(premiers), f.id))
 
 
 # ---------------------------------------------------------------- le nœud du graphe

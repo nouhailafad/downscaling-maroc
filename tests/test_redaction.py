@@ -234,5 +234,5 @@ def test_erreurs_restantes_montrees_a_l_humain(tmp_path):
 def test_annexe_avec_signes():
     c = contenu({**etat([*FAITS, fait(10, "TX35", "oriental", PRES, "ssp245", 0.2, 0.1, 0.4, "jours", "5/5", "solide")]), "brouillon": {}, "verification": None})
     valeurs = {ligne[0]: ligne[5] for ligne in c.annexe}
-    assert valeurs["F001"].startswith("+5,2") and valeurs["F004"].startswith("−38") and valeurs["F005"].startswith("−6") and valeurs["F010"].startswith("≈ 0")
+    assert valeurs["F001"].startswith("+5,2") and valeurs["F004"] == "−38\u00a0% (entre −62 et −20\u00a0%)" and valeurs["F005"].startswith("−6") and valeurs["F010"].startswith("0")
     assert LOIN in {ligne[3] for ligne in c.annexe}

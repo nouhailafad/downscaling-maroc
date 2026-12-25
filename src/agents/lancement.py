@@ -15,20 +15,21 @@ from pathlib import Path
 from langgraph.errors import GraphRecursionError
 from langgraph.types import Command
 
-from src.agents import collecteur, downscaler, redacteur, verificateur
+from src.agents import collecteur, downscaler, publication, redacteur, registre, verificateur
 from src.agents.etat import STATUTS_FINAUX, Etat
 from src.agents.graphe import MEMOIRE, construire_graphe, ouvrir_memoire, reponses_possibles
 from src.agents.regles import AGENTS_PAR_DEFAUT, SECOURS
 from src.agents.superviseur import Services
 from src.config import charger_config
 from src.journal import Journal, chemin_trace
-from src.llm.client import Budget, ClientLLM
+from src.llm.client import DOSSIER_CACHE, Budget, ClientLLM
 from src.llm.fournisseur import FournisseurIndisponible, fournisseur_reel
 from src.rapport.faits import noeud_faits
 
 # Les vrais agents remplacent peu à peu les règles par défaut
 AGENTS = {**AGENTS_PAR_DEFAUT, "collecteur": collecteur.collecter, "downscaler": downscaler.corriger, "faits": noeud_faits,
-          "redacteur": redacteur.rediger, "verificateur": verificateur.verifier}
+          "redacteur": redacteur.rediger, "verificateur": verificateur.verifier, "mise_en_page": publication.mise_en_page,
+          "publication": publication.publier}
 
 Suivi = Callable[[str, dict], None]                   # reçoit (nom du nœud, mise à jour)
 
@@ -61,13 +62,13 @@ def derniere(chemin_memoire: Path = MEMOIRE) -> str:
     raise ReponseImpossible("Aucune exécution enregistrée.")
 
 
-def preparer_services(id_execution: str, sans_llm: bool, appels: int = 0, dossier: Path | None = None) -> tuple[Services, list[str]]:
+def preparer_services(id_execution: str, sans_llm: bool, appels: int = 0, dossier: Path | None = None, neuf: bool = False) -> tuple[Services, list[str]]:
     """Journal, budget déjà consommé, connexion au LLM. Sans clé, on continue avec les règles par défaut."""
     journal, budget = Journal(id_execution, dossier), Budget(charger_config()["limites"]["appels_llm"], appels)
     client, alertes = None, []
     if not sans_llm:
         try:
-            client = ClientLLM(fournisseur_reel(), budget, journal=journal)
+            client = ClientLLM(fournisseur_reel(), budget, None if neuf else DOSSIER_CACHE, journal)
         except FournisseurIndisponible as e:
             alertes = [f"Modèle de langage indisponible, règles par défaut partout : {e}"]
             journal.ecrire("superviseur", "alerte", "", alertes[0])
@@ -97,7 +98,10 @@ def _avancer(services: Services, memoire, id_execution: str, entree, suivre: Sui
     except GraphRecursionError as e:
         services.journal.ecrire("superviseur", "alerte", "limite du graphe", str(e))
         raise
-    return _situation(graphe, id_execution)
+    s = _situation(graphe, id_execution)
+    if s.finie and not registre.noter(s.etat, services.journal.chemin.parent.parent / "registre.csv"):
+        services.journal.ecrire("superviseur", "alerte", "registre", "Le registre n'a pas pu être écrit. Est-il ouvert dans Excel ?")
+    return s
 
 
 def lire(id_execution: str, chemin_memoire: Path = MEMOIRE) -> Situation:
@@ -107,7 +111,7 @@ def lire(id_execution: str, chemin_memoire: Path = MEMOIRE) -> Situation:
         return _situation(construire_graphe(Services(None, {}), memoire), id_execution)
 
 
-def demarrer(demande: str, *, id_execution: str | None = None, sans_llm: bool = False, modeles: list[str] | None = None,
+def demarrer(demande: str, *, id_execution: str | None = None, sans_llm: bool = False, modeles: list[str] | None = None, neuf: bool = False,
              suivre: Suivi = lambda *_: None, services: Services | None = None, chemin_memoire: Path = MEMOIRE) -> Situation:
     id_execution = id_execution or nouvel_identifiant()
     chemin_trace(id_execution)                                          # refuse un identifiant bizarre
@@ -119,14 +123,14 @@ def demarrer(demande: str, *, id_execution: str | None = None, sans_llm: bool = 
             raise ReponseImpossible(f"L'exécution « {id_execution} » existe déjà. Reprends-la, ou choisis un autre nom.")
         alertes: list[str] = []
         if services is None:
-            services, alertes = preparer_services(id_execution, sans_llm)
+            services, alertes = preparer_services(id_execution, sans_llm, neuf=neuf)
         services.journal.ecrire("humain", "decision", "demande", demande)
         depart = {"id_execution": id_execution, "demande": demande, "statut": "en_cours", "appels_llm": 0, "alertes": alertes,
-                  "options": {"sans_llm": sans_llm, "modeles": list(dict.fromkeys(modeles or []))}}
+                  "options": {"sans_llm": sans_llm, "neuf": neuf, "modeles": list(dict.fromkeys(modeles or []))}}
         return _avancer(services, memoire, id_execution, depart, suivre)
 
 
-def reprendre(id_execution: str, decision: str | None = None, commentaire: str = "", *, suivre: Suivi = lambda *_: None,
+def reprendre(id_execution: str, decision: str | None = None, commentaire: str = "", par: str = "", *, suivre: Suivi = lambda *_: None,
               services: Services | None = None, chemin_memoire: Path = MEMOIRE) -> Situation:
     """Sans décision : continue une exécution arrêtée. Avec : répond à la pause."""
     s = lire(id_execution, chemin_memoire)
@@ -139,8 +143,8 @@ def reprendre(id_execution: str, decision: str | None = None, commentaire: str =
     if decision is not None and decision not in s.reponses:
         raise ReponseImpossible(f"Réponse impossible : « {decision} ». Possibles : {', '.join(s.reponses)}.")
     if services is None:
-        services, _ = preparer_services(id_execution, s.etat["options"]["sans_llm"], s.etat.get("appels_llm", 0))
+        services, _ = preparer_services(id_execution, s.etat["options"]["sans_llm"], s.etat.get("appels_llm", 0), neuf=s.etat["options"].get("neuf", False))
     services.journal.ecrire("humain", "decision", "reprise", decision or "après un arrêt")
-    entree = None if decision is None else Command(resume={"decision": decision, "commentaire": commentaire})
+    entree = None if decision is None else Command(resume={"decision": decision, "commentaire": commentaire, "par": par.strip()[:80]})
     with ouvrir_memoire(chemin_memoire) as memoire:
         return _avancer(services, memoire, id_execution, entree, suivre)

@@ -330,3 +330,50 @@
       commande: [python, scripts/montrer_rapport.py]
       attendu: "RAPPORT COMPLET"
       montrer: 3
+
+"5.3":
+  titre: Le PDF, l'approbation et le registre. Fin du socle
+  controles:
+    - nom: Tests automatiques
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      montrer: 2
+    - nom: Rapport 1 sur 3, sans le cache des réponses
+      commande: [python, scripts/lancer.py, "Comment va évoluer la chaleur à Marrakech en fin de siècle ?", --neuf]
+      attendu: "sections : .*agent(?s:.*)Brouillon à lire(?s:.*)EN PAUSE"
+      limite_s: 3600
+      montrer: 18
+    - nom: Approbation 1 sur 3
+      commande: [python, scripts/lancer.py, --reprendre, derniere, --decision, approuver, --par, "Essai automatique"]
+      attendu: "PDF validé"
+      montrer: 4
+    - nom: Rapport 2 sur 3, avec le cache
+      commande: [python, scripts/lancer.py, "Comment va évoluer la chaleur à Marrakech en fin de siècle ?"]
+      attendu: "sections : .*agent(?s:.*)Brouillon à lire(?s:.*)EN PAUSE"
+      limite_s: 3600
+      montrer: 6
+    - nom: Approbation 2 sur 3
+      commande: [python, scripts/lancer.py, --reprendre, derniere, --decision, approuver, --par, "Essai automatique"]
+      attendu: "PDF validé"
+      montrer: 4
+    - nom: Rapport 3 sur 3, avec le cache
+      commande: [python, scripts/lancer.py, "Comment va évoluer la chaleur à Marrakech en fin de siècle ?"]
+      attendu: "sections : .*agent(?s:.*)Brouillon à lire(?s:.*)EN PAUSE"
+      limite_s: 3600
+      montrer: 6
+    - nom: Approbation 3 sur 3
+      commande: [python, scripts/lancer.py, --reprendre, derniere, --decision, approuver, --par, "Essai automatique"]
+      attendu: "PDF validé"
+      montrer: 4
+    - nom: Les trois PDF relus et comparés aux calculs
+      commande: [python, scripts/controler_pdf.py, "3"]
+      attendu: "PDF CONFORMES : 3 sur 3"
+      montrer: 5
+    - nom: Le texte du dernier rapport
+      commande: [python, scripts/montrer_rapport.py]
+      attendu: "RAPPORT COMPLET"
+      montrer: 2
+    - nom: Une année sans données, 2030
+      commande: [python, scripts/lancer.py, "Quelle chaleur à Agadir en 2030 ?"]
+      attendu: "hors_perimetre(?s:.*)2041-2060 et 2081-2100"
+      montrer: 5

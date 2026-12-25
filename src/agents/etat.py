@@ -40,6 +40,8 @@ class Etat(TypedDict, total=False):
     brouillon: dict | None                           # section → contrat Section
     verification: dict | None                        # contrat GrilleVerification
     a_corriger: list[dict] | None                    # erreurs que le Rédacteur doit traiter à son prochain passage
+    pdf: dict | None                                 # brouillon, cartes, et empreinte du contenu montré à l'humain
+    valide_par: str
     decision_humaine: str | None                     # approuver, corriger, refuser
     commentaire_humain: str
     essais: Annotated[dict, completer]               # boucle → nombre de nouveaux essais

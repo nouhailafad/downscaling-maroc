@@ -129,3 +129,18 @@ def test_limites_obligatoires():
     texte = "\n".join(LIMITES)
     assert limites_absentes(texte, False) == [] and limites_absentes(texte, True) == [UN_SEUL_MODELE]
     assert limites_absentes(texte.replace("probabilité", "certitude"), False) == [LIMITES[4]]
+
+
+@pytest.mark.parametrize("texte", ["Les scénarios sont des hypothèses, sans dire lequel arrivera.", "On ne sait pas lequel se réalisera.",
+                                   "Les scénarios sont des hypothèses : on ne sait pas lequel se produira."])
+def test_un_futur_presente_comme_inconnu_est_permis(texte):
+    """Vraie erreur du 25 décembre : le gardien refusait la première phrase, et l'agent écrivait une phrase vide de sens à la place."""
+    assert regles(texte) == set()
+
+
+def test_une_seule_zone_nommee_une_fois_par_section():
+    seule = [f for f in FAITS if f.zone == "marrakech_haut_atlas"]
+    suite = "Sous SSP5-8.5, en 2081-2100, la température augmente de {{F001}}."
+    assert regles("Voici la zone Marrakech-Haut Atlas.", suite, faits=seule) == set()
+    assert regles(suite, faits=seule) == {"contexte"}                                       # jamais nommée
+    assert regles("Voici la zone Marrakech-Haut Atlas.", suite) == {"contexte"}             # plusieurs zones dans le rapport

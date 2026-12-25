@@ -1,4 +1,5 @@
 """Superviseur : comprendre une demande, choisir l'étape suivante, réagir à un imprévu."""
+import datetime
 import json
 
 import pytest
@@ -33,7 +34,7 @@ def selection(*noms):
 def etat(**champs):
     """Un état complet, prêt à être approuvé. Chaque test en enlève un morceau."""
     base = {"demande": "x", "statut": "en_cours", "plan": PLAN, "selection": selection("IPSL-CM6A-LR"), "bilan": {}, "faits": [],
-            "choix_methodes": {v: methode_de_repli(v) for v in PLAN["variables"]}, "brouillon": {"a": {}}, "verification": {"erreurs": []}}
+            "choix_methodes": {v: methode_de_repli(v) for v in PLAN["variables"]}, "brouillon": {"a": {}}, "verification": {"erreurs": []}, "pdf": {}}
     return {**base, **champs}
 
 
@@ -68,7 +69,7 @@ def test_zones_citees(texte, zones):
 
 @pytest.mark.parametrize("texte, periodes", [
     ("vers 2050", ["2041-2060"]), ("en 2100", ["2081-2100"]), ("2050 et 2090", ["2041-2060", "2081-2100"]),
-    ("fin de siècle", ["2081-2100"]), ("en 2070", ["2041-2060", "2081-2100"]),
+    ("fin de siècle", ["2081-2100"]), ("", ["2041-2060", "2081-2100"]), ("en 2030 et en 2050", ["2041-2060"]), ("d'ici 2100", ["2081-2100"]),
 ])
 def test_periodes_par_regles(texte, periodes):
     assert demandes.plan_par_regles(f"La chaleur à Agadir {texte}").periodes == periodes
@@ -77,6 +78,25 @@ def test_periodes_par_regles(texte, periodes):
 def test_regles_une_ville_dedans_et_une_dehors():
     p = demandes.plan_par_regles("Pluie à Agadir et à Rabat en 2050")
     assert p.zones == ["souss_massa"] and "Rabat" in p.hypotheses[0]
+
+
+@pytest.mark.parametrize("texte, annees", [
+    ("La chaleur à Agadir en 2030", "2030"), ("La pluie à Oujda en 2070", "2070"), ("Le climat du Maroc en 2015", "2015"), ("La pluie au Maroc en 2150", "2150"),
+    ("La chaleur à Agadir dans 10 ans", str(datetime.date.today().year + 10)), ("La chaleur à Agadir dans les prochaines années", "prochaines annees"),
+    ("كيف ستكون الحرارة في أكادير سنة 2030", "2030"),
+])
+def test_annee_sans_donnees_refusee_sans_appel(texte, annees):
+    """Entre 2015 et 2040, puis entre 2061 et 2080, il n'y a pas de données : le système le dit et propose les bonnes périodes."""
+    c = client()
+    p, _ = planifier(texte, c)
+    assert p.hors_perimetre and annees in p.raison_hors_perimetre and "2041-2060 et 2081-2100" in p.raison_hors_perimetre and c.budget.utilises == 0
+
+
+def test_annee_sans_donnees_a_cote_d_une_annee_valable():
+    """Le modèle de langage avait pris une autre période : le code la corrige, et le dit."""
+    p, corrections = planifier("Chaleur et pluie à Agadir en 2030 et en 2050", client(PLAN))
+    assert p.periodes == ["2041-2060"] and "2030" in p.hypotheses[-1] and "2030" in corrections[0]
+    assert not demandes.annees_non_couvertes("La chaleur vers 2050 et en fin de siècle, au-dessus de 35 °C, sous SSP5-8.5")[0]
 
 
 def test_ville_oubliee_par_le_llm_ajoutee_par_le_code():
@@ -138,7 +158,7 @@ def test_les_12_demandes_sont_bien_ecrites():
 
 @pytest.mark.parametrize("champs, destination", [
     ({"selection": None}, "collecteur"), ({"choix_methodes": None}, "downscaler"), ({"bilan": None}, "evaluateur"),
-    ({"faits": None}, "faits"), ({"brouillon": None}, "redacteur"), ({"verification": None}, "verificateur"), ({}, "approbation"),
+    ({"faits": None}, "faits"), ({"brouillon": None}, "redacteur"), ({"verification": None}, "verificateur"), ({"pdf": None}, "mise_en_page"), ({}, "approbation"),
     ({"decision_humaine": "approuver"}, "publication"), ({"decision_humaine": "refuser"}, FIN), ({"decision_humaine": "corriger"}, "redacteur"),
     ({"statut": "publie"}, FIN), ({"plan": Plan.model_validate({**PLAN, "hors_perimetre": True, "raison_hors_perimetre": "r"}).model_dump()}, FIN),
 ])

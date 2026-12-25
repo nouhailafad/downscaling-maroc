@@ -33,7 +33,7 @@ def faux_agents(**remplaces):
     retenus = [{"modele": m, "score_cite": 0.5, "raison": "r"} for m in CINQ]
     normaux = {"collecteur": {"selection": {"retenus": retenus, "remplacants": [], "ecartes": [], "reserve": ""}},
                "downscaler": {"choix_methodes": choix}, "evaluateur": {"bilan": {}}, "faits": {"faits": []},
-               "redacteur": {"brouillon": {"a": {}}}, "verificateur": {"verification": {"erreurs": []}}, "publication": {"statut": "publie"}}
+               "redacteur": {"brouillon": {"a": {}}}, "verificateur": {"verification": {"erreurs": []}}, "mise_en_page": {"pdf": {}}, "publication": {"statut": "publie"}}
     return {n: agent(n, r) for n, r in normaux.items()}, appels
 
 
@@ -64,7 +64,7 @@ def leve(erreur):
     return f
 
 
-NORMAL = ["collecteur", "downscaler", "evaluateur", "faits", "redacteur", "verificateur"]
+NORMAL = ["collecteur", "downscaler", "evaluateur", "faits", "redacteur", "verificateur", "mise_en_page"]
 
 
 def test_circuit_normal_jusqu_a_la_pause_puis_approbation(monde):
@@ -83,7 +83,7 @@ def test_refuser_ne_publie_pas(monde):
 def test_corriger_une_fois_puis_trancher(monde):
     monde.demarrer()
     s = monde.reprendre("corriger")
-    assert monde.appels == ["redacteur", "verificateur"] and s.reponses == ["approuver", "refuser"]
+    assert monde.appels == ["redacteur", "verificateur", "mise_en_page"] and s.reponses == ["approuver", "refuser"]
     with pytest.raises(ReponseImpossible, match="Possibles : approuver, refuser"):
         monde.reprendre("corriger")
 
@@ -206,7 +206,7 @@ def test_programme_tue_puis_reprise_dans_un_autre_programme(tmp_path):
     r = subprocess.run([sys.executable, "-X", "utf8", "-c", tue], cwd=RACINE, capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 9, r.stderr
     r = subprocess.run([sys.executable, "-X", "utf8", "-c", suite], cwd=RACINE, capture_output=True, text=True, encoding="utf-8")
-    assert r.stdout.split() == ["downscaler,evaluateur,faits,redacteur,verificateur", "True"], r.stderr
+    assert r.stdout.split() == ["downscaler,evaluateur,faits,redacteur,verificateur,mise_en_page", "True"], r.stderr
 
 
 def test_reprise_garde_le_budget_deja_consomme(tmp_path):

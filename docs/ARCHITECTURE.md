@@ -31,6 +31,7 @@ Petit : des chemins et des résumés, jamais des tableaux de données.
 | `modeles_casses` | liste, on ajoute sans effacer | Collecteur, Downscaler |
 | `reglages_essayes` | variable → réglages, le dernier est à calculer | Downscaler |
 | `a_corriger` | erreurs que le Rédacteur doit traiter | Superviseur |
+| `pdf`, `valide_par` | brouillon, cartes, empreinte ; nom du relecteur | Mise en page ; humain |
 | `erreur` | étape, type, message | Code, quand un nœud échoue |
 | `statut`, `message`, `options` | textes | Code |
 | `appels_llm` | entier | Client LLM |
@@ -90,6 +91,7 @@ si pas de faits                            → FAITS (code)
 si pas de brouillon                        → REDACTEUR
 si brouillon non vérifié                   → VERIFICATEUR
 si erreurs et essais.redaction < 2         → REDACTEUR
+si pas de brouillon PDF                    → MISE EN PAGE (code)
 sinon                                      → APPROBATION (pause humaine)
     approuver → PUBLICATION   corriger → REDACTEUR, une fois   refuser → FIN
 ```

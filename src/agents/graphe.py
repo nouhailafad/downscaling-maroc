@@ -25,7 +25,7 @@ from src.config import RACINE, charger_config
 from src.journal import masquer, valeurs_secretes
 
 MEMOIRE = RACINE / "executions" / "memoire.sqlite"
-AGENTS = ("collecteur", "downscaler", "evaluateur", "faits", "redacteur", "verificateur")
+AGENTS = ("collecteur", "downscaler", "evaluateur", "faits", "redacteur", "verificateur", "mise_en_page")
 REPONSES = ("approuver", "corriger", "refuser")
 
 
@@ -77,7 +77,8 @@ def reponses_possibles(etat: Etat) -> list[str]:
 def _approbation(etat: Etat) -> dict:
     """Pause. À la reprise, ce nœud est rejoué DEPUIS SON DÉBUT : il ne doit donc rien écrire, même pas dans le journal."""
     reponse = interrupt({"question": "Que fais-tu de ce rapport ?", "reponses": reponses_possibles(etat)})
-    return {"decision_humaine": reponse["decision"], "commentaire_humain": reponse.get("commentaire", ""), "statut": "en_cours"}
+    return {"decision_humaine": reponse["decision"], "commentaire_humain": reponse.get("commentaire", ""),
+            "valide_par": reponse.get("par", ""), "statut": "en_cours"}
 
 
 def construire_graphe(services: Services, memoire: BaseCheckpointSaver | None) -> CompiledStateGraph:

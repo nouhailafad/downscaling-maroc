@@ -45,6 +45,8 @@ _NEGATION = re.compile(rf"\bn(?:e |')(?:\w+ )?(?:{_HAUSSE}|{_BAISSE})\s+(?:pas|p
 CERTITUDE = re.compile(r"\b(?:certainement|assurément|inévitabl\w*|inéluctabl\w*|sans (?:aucun )?doute|à coup sûr|il est (?:certain|sûr)|c'est (?:certain|sûr)|garanti\w*|va\b|vont\b)", re.I)
 PROBABILITE = re.compile(r"(?<!pas une )(?<!pas des )(?<!pas de )\bprobab\w*|\bchances? (?:sur|de|que)\b|\bintervalle de confiance\b", re.I)
 FUTUR = re.compile(r"\b(?:sera|seront|fera|feront|aura|auront|ira|iront|deviendra|deviendront|\w+(?:era|eront|ira|iront|îtra|îtront|dra|dront|tra|tront))\b", re.I)
+# « sans dire lequel arrivera », « on ne sait pas lequel se réalisera » : le futur y est présenté comme inconnu
+INCONNU = re.compile(r"\b(?:sans (?:dire|indiquer|préciser|savoir)|ne (?:dit|disent|sait|savent|sais|savons) pas|personne ne sait|impossible de (?:dire|savoir))\b", re.I)
 _PAS_UN_FUTUR = {"environ", "opéra", "caméra", "extra", "ultra", "contra", "tira"}
 PRUDENCE = re.compile(r"\b(?:simulations?|modèles?|projections?)\b.{0,60}?\b(?:indiqu|montr|suggèr|projett|simul|donn|prévoi|s'accord|annonc)\w*|"
                       r"\b(?:indiqu|montr|suggèr|projet)\w*\b.{0,40}?\b(?:simulations?|modèles?|projections?)\b|\bselon (?:les|ces|la plupart|la majorité|le)\b|\bpourrai\w+", re.I)
@@ -190,7 +192,7 @@ def _controler_phrase(phrase: str) -> list[tuple[str, str]]:
         sortie.append(("calcul_en_mots", f"« {m[0].strip()} » est un nombre ou un calcul écrit en mots. Écris « davantage », « moins », ou utilise une étiquette."))
     if m := CERTITUDE.search(phrase):
         sortie.append(("certitude", f"« {m[0].strip()} » présente le futur comme certain. Écris « les simulations indiquent »."))
-    elif (futurs := [m[0] for m in FUTUR.finditer(phrase) if m[0].lower() not in _PAS_UN_FUTUR]) and not PRUDENCE.search(phrase):
+    elif (futurs := [m[0] for m in FUTUR.finditer(phrase) if m[0].lower() not in _PAS_UN_FUTUR]) and not PRUDENCE.search(phrase) and not INCONNU.search(phrase):
         sortie.append(("certitude", f"« {futurs[0]} » présente le futur comme certain. Écris « les simulations indiquent »."))
     if m := EXAGERATION.search(phrase):
         sortie.append(("exageration", f"« {m[0]} » est trop fort : aucune méthode n'est parfaite."))
@@ -204,10 +206,13 @@ def controler_texte(sections: Mapping[str, Section], faits: Iterable[Fait], n_mo
     connus, erreurs = {f.id: f for f in faits}, []
     motifs, c = _motifs(), charger_config()
     libelles = {"zone": lambda z: c["zones"][z]["nom"], "scenario": SCENARIOS.get, "periode": str}
+    zones_du_rapport = {f.zone for f in connus.values()}
     seul = any(f.etiquette == "un_seul_modele" for f in connus.values())
     for nom, section in sections.items():
+        zone_nommee: list[str] = []                                    # un rapport sur une seule zone : la nommer une fois par section suffit
         for paragraphe in section.paragraphes:
             anciennes: dict[str, list[str]] = {d: [] for d in motifs}
+            anciennes["zone"] = list(zone_nommee)
             vus_indicateurs = ""
             suite = phrases(paragraphe)
             for i, phrase in enumerate(suite):
@@ -239,6 +244,8 @@ def controler_texte(sections: Mapping[str, Section], faits: Iterable[Fait], n_mo
                 for dimension, liste in motifs.items():
                     if nouvelles := [v for _, v in _mentions(phrase, liste)]:
                         anciennes[dimension] = nouvelles
+                        if dimension == "zone" and zones_du_rapport == set(nouvelles):
+                            zone_nommee = nouvelles
     return erreurs
 
 

@@ -129,7 +129,7 @@ def _lancer(nom: str, dossier: Path, services: Services | None = None, modeles: 
     return Resultat(nom, s, lire_trace(nom, dossier))
 
 
-def controles_communs(r: Resultat) -> None:
+def controles_communs(r: Resultat, dossier: Path) -> None:
     """Vrai dans TOUTES les situations."""
     e, limites = r.situation.etat, charger_config()["limites"]
     r.exiger(r.situation.finie or r.situation.attend_humain, "l'exécution n'est ni finie ni en pause")
@@ -142,6 +142,7 @@ def controles_communs(r: Resultat) -> None:
         r.exiger(set(e["choix_methodes"]) == set(e["plan"]["variables"]), "une variable n'a pas de méthode")
         r.exiger(len(set(r.retenus)) == len(r.retenus), "un modèle est retenu deux fois")
         r.exiger(set(e["brouillon"]) >= {"resume", "methode"}, "le rapport est incomplet")
+        r.exiger((dossier / r.nom / e["pdf"]["brouillon"]).stat().st_size > 10_000, "le brouillon PDF manque")
         p = e["plan"]
         attendus = len(p["indicateurs"]) * len(p["zones"]) * len(p["periodes"]) * len(p["scenarios"])
         r.exiger(len(e["faits"]) == attendus, f"{len(e['faits'])} faits au lieu de {attendus}")
@@ -241,7 +242,7 @@ def jouer(numero: str, dossier: Path) -> Resultat:
         return t
     with mock.patch.object(downscaler, "tableau_scores", compter):
         r = SCENARIOS[numero][1](dossier)
-    controles_communs(r)
+    controles_communs(r, dossier)
     if numero != "6":                                    # le faux LLM du scénario 6 relit lui-même les tableaux
         r.exiger(len(demandes) == len(set(demandes)), "un même tableau de scores a été demandé deux fois")
     return r

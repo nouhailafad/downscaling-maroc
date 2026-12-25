@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from src.agents.contrats import DecisionImprevu, Plan, zones_permises
-from src.agents.demandes import LONGUEUR_MAX, controler_plan, plan_par_regles, refus
+from src.agents.demandes import LONGUEUR_MAX, annees_non_couvertes, controler_plan, plan_par_regles, refus, refus_annees
 from src.agents.etat import MODELES_MINIMUM, STATUTS_FINAUX, Etat, appliquer, fusionner
 from src.agents.regles import methode_de_repli
 from src.config import charger_config
@@ -59,6 +59,9 @@ def planifier(demande: str, client: ClientLLM | None) -> tuple[Plan, list[str]]:
         return refus("La demande est vide. Exemple : « Comment vont évoluer les canicules à Agadir vers 2050 ? »"), []
     if len(demande) > LONGUEUR_MAX:
         return refus(f"La demande est trop longue : {len(demande)} caractères, {LONGUEUR_MAX} au plus."), []
+    dehors, valable = annees_non_couvertes(demande)
+    if dehors and not valable:                       # sûr et gratuit : pas besoin du modèle de langage
+        return refus_annees(dehors), []
     if client is None:
         return plan_par_regles(demande), []
     try:
@@ -77,7 +80,7 @@ class Decision:
 
 
 # Ce qui dépend des modèles retenus : à refaire si la liste change
-_A_REFAIRE = {"choix_methodes": None, "reglages_essayes": {}, "bilan": None, "faits": None, "brouillon": None, "verification": None, "a_corriger": None}
+_A_REFAIRE = {"choix_methodes": None, "reglages_essayes": {}, "bilan": None, "faits": None, "brouillon": None, "verification": None, "a_corriger": None, "pdf": None}
 
 
 def _fin(statut: str, message: str, **maj) -> Decision:
@@ -146,8 +149,10 @@ def router(etat: Etat) -> Decision:
         if compteur := encore("humain", "corrections_humaines"):
             demande = [{"section": "*", "critere": "humain", "phrase": "", "origine": "humain",
                         "correction": (etat.get("commentaire_humain") or "").replace("<", "‹").replace(">", "›") or "Rends le texte plus clair."}]
-            return Decision("redacteur", "correction demandée par l'humain", {**compteur, "decision_humaine": None, "verification": None, "a_corriger": demande})
+            return Decision("redacteur", "correction demandée par l'humain", {**compteur, "decision_humaine": None, "verification": None, "a_corriger": demande, "pdf": None})
         alertes = ["Correction refusée : le nombre de retours est atteint. Il faut approuver ou refuser."]
+    if etat.get("pdf") is None:
+        return Decision("mise_en_page", "texte prêt", {"alertes": alertes})
     return Decision("approbation", "à valider par un humain", {"statut": "attente", "decision_humaine": None, "alertes": alertes})
 
 

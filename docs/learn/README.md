@@ -27,5 +27,6 @@ Une fiche par étape, à lire **avant** le commit : il faut pouvoir expliquer l'
 | 4.4 | `phase-4/etape-4.4.md` | `ar/phase-4/etape-4.4.md` | trace, terminaison, coût d'une exécution |
 | 5.1 | `phase-5/etape-5.1.md` | `ar/phase-5/etape-5.1.md` | fait, étiquette, arrondi, expression régulière |
 | 5.2 | `phase-5/etape-5.2.md` | `ar/phase-5/etape-5.2.md` | séparation des rôles, relecture, texte à trous |
+| 5.3 | `phase-5/etape-5.3.md` | `ar/phase-5/etape-5.3.md` | humain dans la boucle, brouillon, validation, empreinte |
 
 Le modèle d'une fiche : `_MODELE.md`.

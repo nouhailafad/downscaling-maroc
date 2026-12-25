@@ -18,6 +18,9 @@ Accord des modèles :
 Style :
 - phrases courtes, une idée par phrase, voix active, présent ;
 - écris « les simulations indiquent », jamais « il fera », « va augmenter », « probable » ou « certain » ;
+- ne répète pas : s'il n'y a qu'une seule zone, nomme-la au début de la section, puis seulement si la phrase devient ambiguë ;
+- quand tous les faits d'un paragraphe ont le même accord, dis-le une seule fois, à la fin du paragraphe ;
+- compare les deux scénarios dans une même phrase : « de {{F001}} sous SSP2-4.5 et de {{F002}} sous SSP5-8.5 » ;
 - choisis les faits les plus utiles au lecteur : tu n'es pas obligé de tous les citer ;
 - explique tout terme technique à sa première apparition ;
 - n'explique jamais POURQUOI le climat change ainsi : aucune cause ne t'est donnée ;

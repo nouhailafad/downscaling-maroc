@@ -8,7 +8,7 @@ from test_collecteur import TABLEAU
 from test_downscaler_agent import AUCUNE, PR, TASMAX
 
 from evaluation import scenarios
-from src.agents import collecteur, downscaler
+from src.agents import collecteur, downscaler, publication
 from src.agents.contrats import variable_de
 from src.config import RACINE, charger_config
 from src.rapport import faits
@@ -29,6 +29,7 @@ def installer(poser):
         return {(i, z, q, s): {(m, choix[variable_de(i)]["methode"]): (1.0 + n, UNITES[i]) for n, m in enumerate(modeles)}
                 for i in plan.indicateurs for z in plan.zones for q in plan.periodes for s in plan.scenarios}
     poser(faits, "valeurs_des_modeles", valeurs)
+    poser(publication, "dessiner", lambda etat, dossier: [])
     poser(collecteur, "lire_candidats", candidats)
     poser(downscaler, "tableau_scores", tableau)
     poser(downscaler, "valider", lambda *a, **k: {})
@@ -74,7 +75,7 @@ def test_un_scenario_rate_est_vu(petites_donnees, tmp_path):
     r = scenarios.jouer("1", tmp_path)
     r.situation.etat["essais"] = {"modele": 3}
     r.situation.etat["appels_llm"] = 26
-    scenarios.controles_communs(r)
+    scenarios.controles_communs(r, tmp_path)
     assert len(r.problemes) == 2
 
 

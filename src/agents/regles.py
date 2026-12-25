@@ -6,8 +6,6 @@ Les faits, la rédaction et la vérification ont leur règle par défaut dans le
 """
 from __future__ import annotations
 
-import datetime
-import json
 from typing import TYPE_CHECKING
 
 from src.agents.contrats import BilanIncertitude, ChoixMethode, SelectionModeles
@@ -77,18 +75,7 @@ def evaluer(etat: Etat, services: Services) -> dict:
             "alertes": [] if seul else [texte]}
 
 
-# ---------------------------------------------------------------- publication
-
-def publier(etat: Etat, services: Services) -> dict:
-    """Après l'accord de l'humain seulement. Écrit la décision ; le PDF arrive à l'étape 5.3."""
-    chemin = services.journal.chemin.parent / "approbation.json"
-    contenu = {"id_execution": etat["id_execution"], "decision": etat["decision_humaine"], "commentaire": etat.get("commentaire_humain", ""),
-               "date": datetime.datetime.now().astimezone().isoformat(timespec="seconds"), "alertes": etat.get("alertes", [])}
-    chemin.write_text(json.dumps(contenu, ensure_ascii=False, indent=1), encoding="utf-8")
-    return {"statut": "publie", "message": "Approuvé par l'humain.", "chemins": {"approbation": chemin.name}}
-
-
-AGENTS_PAR_DEFAUT = {"collecteur": collecter, "downscaler": corriger, "evaluateur": evaluer, "publication": publier}
+AGENTS_PAR_DEFAUT = {"collecteur": collecter, "downscaler": corriger, "evaluateur": evaluer}
 
 
 def secours_downscaler(etat: Etat, services: Services) -> dict:

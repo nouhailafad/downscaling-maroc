@@ -48,6 +48,8 @@ def _resume(nom: str, maj: dict) -> str:
     if nom == "verificateur" and (v := maj.get("verification")):
         relu = f"relu par un second agent, critères {v['note']}" if v["relu"] else "contrôlé par le code seulement"
         return f"{len(v['erreurs'])} erreur(s), {relu}"
+    if nom == "mise_en_page" and maj.get("pdf"):
+        return f"{maj['pdf']['brouillon']}, {len(maj['pdf']['cartes'])} carte(s)"
     if nom == "superviseur" and maj.get("essais"):
         return f"nouvel essai {maj['essais']}"
     return maj.get("message", "") or "terminé"
@@ -74,10 +76,12 @@ def afficher(s: lancement.Situation) -> None:
         print(f"Alerte : {a}")
     print(f"Trace : python scripts/lire_trace.py {identifiant}")
     if s.attend_humain:
-        print("Lire le rapport : python scripts/montrer_rapport.py")
+        print(f"Brouillon à lire : executions/{identifiant}/{e['chemins']['brouillon']}")
         print(f"\nEN PAUSE. Réponses possibles : {', '.join(s.reponses)}")
-        print(f"python scripts/lancer.py --reprendre {identifiant} --decision approuver")
+        print(f"python scripts/lancer.py --reprendre {identifiant} --decision approuver --par \"Ton nom\"")
     elif s.finie:
+        if pdf := e.get("chemins", {}).get("rapport"):
+            print(f"PDF validé : executions/{identifiant}/{pdf}")
         print("\nEXÉCUTION TERMINÉE")
     else:
         print(f"\nINTERROMPUE. python scripts/lancer.py --reprendre {identifiant}")
@@ -93,23 +97,25 @@ def main() -> int:
     p.add_argument("--modeles", nargs="+", metavar="MODELE")
     p.add_argument("--reprendre", metavar="ID")
     p.add_argument("--decision", choices=REPONSES)
-    p.add_argument("--commentaire", default="")
+    p.add_argument("--commentaire", default="", help="ce qu'il faut corriger")
+    p.add_argument("--par", default="", help="nom de la personne qui valide, écrit dans le PDF")
+    p.add_argument("--neuf", action="store_true", help="n'utilise pas les réponses déjà gardées")
     a = p.parse_args()
     if (a.demande is None) == (a.reprendre is None):
         p.error("donne une demande entre guillemets, ou --reprendre ID.")
     if a.decision and not a.reprendre:
         p.error("--decision va avec --reprendre ID.")
-    if a.reprendre and (a.sans_llm or a.modeles):
+    if a.reprendre and (a.sans_llm or a.modeles or a.neuf):
         p.error("--sans-llm et --modeles sont fixés au départ. Une reprise garde les mêmes options.")
     try:
         if a.reprendre:
             identifiant = lancement.derniere() if a.reprendre == "derniere" else a.reprendre
             print(f"Reprise de l'exécution {identifiant}\n")
-            s = lancement.reprendre(identifiant, a.decision, a.commentaire, suivre=_suiveur())
+            s = lancement.reprendre(identifiant, a.decision, a.commentaire, a.par, suivre=_suiveur())
         else:
             identifiant = lancement.nouvel_identifiant()
             print(f"Exécution {identifiant}\nDemande : {a.demande}\n")
-            s = lancement.demarrer(a.demande, id_execution=identifiant, sans_llm=a.sans_llm, modeles=a.modeles, suivre=_suiveur())
+            s = lancement.demarrer(a.demande, id_execution=identifiant, sans_llm=a.sans_llm, modeles=a.modeles, neuf=a.neuf, suivre=_suiveur())
     except ValueError as e:
         print(f"[ERREUR] {e}")
         return 1

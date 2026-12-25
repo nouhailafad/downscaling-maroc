@@ -95,11 +95,12 @@ def _bornes(champs: list[xr.DataArray], variable: str, limites: tuple[float, flo
 
 
 def carte(champs: dict[str, xr.DataArray], variable: str, titre: str, sortie: Path, limites: tuple[float, float] | None = None,
-          villes: bool = True, note: str = "") -> Path:
+          villes: bool = True, note: str = "", zones: tuple[str, ...] = ()) -> Path:
     """Une carte par champ, côte à côte, avec la même échelle.
 
     champs   : titre de la carte → DataArray (lat, lon). La grille peut être différente pour chacun.
     variable : clé de STYLES, qui fixe les couleurs et l'unité
+    zones    : zones à entourer, par exemple celles de la demande
     """
     if variable not in STYLES:
         raise ValueError(f"Style inconnu : « {variable} ». Styles : {', '.join(STYLES)}.")
@@ -116,6 +117,9 @@ def carte(champs: dict[str, xr.DataArray], variable: str, titre: str, sortie: Pa
         preparer_axe(ax, nom, villes)
         ax.add_patch(PathPatch(trace_terre(), facecolor=VIDE, edgecolor="none", zorder=1))
         image = ax.pcolormesh(champ.lon, champ.lat, champ, cmap=couleurs, norm=norme, shading="nearest", zorder=2, rasterized=True)
+        for z in zones:
+            la, lb, oa, ob = charger_config()["zones"][z]["boite"]
+            ax.add_patch(Rectangle((oa, la), ob - oa, lb - la, fill=False, edgecolor=ENCRE, lw=1.3, zorder=5))
         image.set_clip_path(trace_terre(), ax.transData)               # la mer reste vide, même avec de grosses cases
     for ax in axes.flat[len(champs):]:
         ax.set_visible(False)

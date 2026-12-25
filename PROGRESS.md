@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 5.2, livrée, à vérifier sous Windows
-- **Dernière étape validée :** 5.1, faits et contrôle
+- **Étape en cours :** 5.3, livrée, à vérifier sous Windows
+- **Dernière étape validée :** 5.2, Rédacteur et Vérificateur
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** `python scripts/verifier_etape.py 5.2`
+- **Prochaine action :** `python scripts/verifier_etape.py 5.3`
 
 ## Données
 
@@ -38,8 +38,8 @@
 | 4.3 | Downscaler | validée | 2026-12-25 | 372 réussis | vérifiée sous Windows ; Gemini : QDM pour les deux variables |
 | 4.4 | Boucles et reprise | validée | 2026-12-25 | 398 réussis | vérifiée sous Windows : sept situations sur sept |
 | 5.1 | Faits et contrôle | validée | 2026-12-25 | 492 réussis | vérifiée sous Windows : 32 faits identiques |
-| 5.2 | Rédacteur et Vérificateur | livrée | 2026-12-25 | 518 réussis | |
-| 5.3 | PDF et approbation, **socle** | à faire |  |  | |
+| 5.2 | Rédacteur et Vérificateur | validée | 2026-12-25 | 518 réussis | vérifiée sous Windows ; Gemini : deux rapports complets, sabotage vu 6 fois sur 6 |
+| 5.3 | PDF et approbation, **socle** | livrée | 2026-12-25 | 549 réussis | |
 | 6.1 | Choix, gel, calcul complet | à faire |  |  | |
 | 6.2 | Incertitude et Évaluateur | à faire |  |  | |
 | 6.3 | Rapport complet, **cible** | à faire |  |  | |
@@ -56,12 +56,18 @@
 
 Le plus récent en haut.
 
+### Étape 5.3, PDF, approbation, registre
+- Une question donne un PDF : résumé, cartes, tableaux, texte, limites, alertes, annexe des faits. Le bandeau dit « brouillon » ou « validé ».
+- Deux verrous avant la publication : l'accord d'un humain, et un contenu identique à celui qu'il a lu.
+- Le registre garde une ligne par exécution terminée, même refusée.
+- Une année sans données (2015-2040, 2061-2080, avant ou après) est refusée poliment, avec les périodes possibles.
+- Texte : le résumé garde une seule période et commence par ce que l'utilisateur demande ; la zone n'est plus répétée partout ; la phrase vide de sens causée par le gardien ne peut plus se produire de cette façon.
+
 ### Étape 5.2, Rédacteur et Vérificateur
 - Cinq sections, écrites par le modèle de langage sans voir aucune valeur, contrôlées par le gardien, relues par un second agent.
 - Un texte à trous, écrit par le code, remplace une section qui garde une erreur de nombre. Il passe toujours le gardien : vérifié sur 60 rapports au hasard.
 - Une remarque du Vérificateur qui cite une phrase inexistante est ignorée.
 - `montrer_rapport.py` affiche le rapport complet, avec la note de chaque méthode, les limites et l'annexe.
-- Soutenance : environ 30 minutes, avec la démonstration et les questions. Aucun modèle imposé pour le rapport écrit.
 
 ### Étape 5.1, faits et contrôle
 - 192 faits pour tout le Maroc : 163 solides, 9 moyens, 20 fragiles. Premiers résultats avec cinq modèles.

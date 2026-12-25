@@ -9,13 +9,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from src.agents.contrats import Fait, Section
+from src.agents.contrats import Fait, Section, variable_de
 from src.agents.etat import Etat
 from src.config import charger_config
 from src.llm.client import ERREURS_LLM
 from src.llm.prompts import remplir, systeme
 from src.rapport.controle import Erreur, controler_texte
-from src.rapport.faits import ETIQUETTE, decrire_faits, faits_de_section
+from src.rapport.faits import ETIQUETTE, decrire_faits, faits_de_section, indicateurs_demandes
 from src.rapport.trous import TITRES, section_a_trous
 
 if TYPE_CHECKING:
@@ -24,15 +24,16 @@ if TYPE_CHECKING:
 # nom → (mots, objectif, points obligatoires). Le résumé est écrit en dernier, avec les faits vraiment utilisés.
 SECTIONS = {
     "temperature": (200, "Dire comment la chaleur et les canicules changent.",
-                    "Si tu parles de vague de chaleur, écris exactement : « Une vague de chaleur dure au moins trois jours. » Comparer les deux scénarios et les deux périodes si les faits le permettent."),
+                    "Seulement si tu cites un fait sur les vagues de chaleur, écris juste avant : « Une vague de chaleur dure au moins trois jours. » Comparer les deux scénarios et les deux périodes si les faits le permettent."),
     "pluie": (200, "Dire comment la pluie et les périodes sèches changent.",
               "Dire clairement ce que les modèles ne savent pas. Expliquer que la pluie est plus difficile à simuler que la température."),
     "incertitude": (150, "Aider le lecteur à savoir ce qui est solide et ce qui est fragile.",
-                    "Dire que l'accord des modèles n'est pas une preuve. Dire que les deux scénarios sont des hypothèses, sans dire lequel arrivera."),
+                    "Dire que l'accord des modèles n'est pas une preuve. Écrire : « Les scénarios sont des hypothèses : on ne sait pas lequel se réalisera. »"),
     "methode": (150, "Expliquer simplement comment les résultats sont obtenus.",
                 "Expliquer : modèle mondial, ERA5, correction statistique. Aucun résultat chiffré ici, aucune étiquette."),
     "resume": (120, "Répondre directement à la demande de l'utilisateur, en quelques phrases.",
-               "Commencer par la réponse. Terminer par la principale incertitude."),
+               "Commencer par l'indicateur du premier fait de la liste : c'est ce que l'utilisateur demande. "
+               "Si un fait n'est pas partagé par tous les modèles, le dire. Sinon, terminer par : « L'accord des modèles n'est pas une preuve. »"),
 }
 ORDRE_DU_RAPPORT = ("resume", "temperature", "pluie", "incertitude", "methode")
 ESSAIS_IMMEDIATS = 2                                     # une version, puis une correction
@@ -55,13 +56,18 @@ def _modeles(etat: Etat) -> list[str]:
 
 def faits_pour(nom: str, etat: Etat, brouillon: dict) -> list[Fait]:
     """Assez de faits pour couvrir les zones, pas trop pour rester lisible."""
-    tous, zones = _faits(etat), len(etat["plan"]["zones"])
+    tous, zones, premiers = _faits(etat), len(etat["plan"]["zones"]), indicateurs_demandes(etat["demande"])
     if nom == "methode":
         return []
     if nom == "resume":
         cites = {i for s in brouillon.values() for i in s["faits_utilises"]}
-        return faits_de_section([f for f in tous if f.id in cites] or tous, "resume", 6 if zones < 4 else 8)
-    return faits_de_section(tous, nom, 6 if nom == "incertitude" else 8 if zones < 5 else 12)
+        loin = max(f.periode for f in tous)              # une seule période : la chaleur et la pluie restent comparables
+        possibles = [f for f in tous if f.periode == loin]
+        dits = [f for f in possibles if f.id in cites]
+        if {variable_de(f.indicateur) for f in dits} == {variable_de(f.indicateur) for f in tous}:
+            possibles = dits
+        return faits_de_section(possibles, "resume", 6 if zones < 4 else 8, premiers)
+    return faits_de_section(tous, nom, 6 if nom == "incertitude" else 8 if zones < 5 else 12, () if nom == "incertitude" else premiers)
 
 
 def controler_section(nom: str, section: Section, faits: list[Fait], autorises: list[Fait], n_modeles: int) -> list[Erreur]:
@@ -115,7 +121,7 @@ def _message(nom: str, etat: Etat, autorises: list[Fait], ancienne: dict | None,
     mots, objectif, points = SECTIONS[nom]
     return remplir("redacteur_utilisateur", nom_section=TITRES[nom], objectif=objectif, n_mots=mots, contexte=_contexte(nom, etat),
                    faits_section=decrire_faits(autorises) or "aucun : n'écris aucune étiquette", points_obligatoires=points,
-                   extrait_bilan=" ".join(_avertissements(etat)) or "aucun", retour_verificateur=_retour(ancienne, erreurs))
+                   extrait_bilan=(" ".join(_avertissements(etat)) if nom == "incertitude" else "") or "aucun", retour_verificateur=_retour(ancienne, erreurs))
 
 
 def _nettoyer(s: Section, nom: str) -> Section:
@@ -127,7 +133,7 @@ def _nettoyer(s: Section, nom: str) -> Section:
 def ecrire_section(nom: str, etat: Etat, services: Services, brouillon: dict, retours: list[dict]) -> tuple[Section, list[Erreur], str]:
     """(section, erreurs de code restantes, auteur). Auteur : « agent » ou « code »."""
     autorises, faits, n = faits_pour(nom, etat, brouillon), _faits(etat), len(_modeles(etat))
-    a_trous = section_a_trous(nom, autorises, _modeles(etat), _avertissements(etat))
+    a_trous = section_a_trous(nom, autorises, _modeles(etat), _avertissements(etat), len(etat["plan"]["zones"]) == 1)
     if services.client is None:
         return a_trous, [], "code"
     ancienne, erreurs_dites = brouillon.get(nom), retours
@@ -161,12 +167,12 @@ def rediger(etat: Etat, services: Services) -> dict:
             if ancienne is not None and not controler_section(nom, Section.model_validate(ancienne), faits, autorises, n):
                 alertes.append(f"Section « {TITRES[nom]} » non corrigée, le modèle de langage ne répond pas ({type(e).__name__}).")
                 continue
-            section, erreurs, auteur = section_a_trous(nom, autorises, _modeles(etat), _avertissements(etat)), [], "code"
+            section, erreurs, auteur = section_a_trous(nom, autorises, _modeles(etat), _avertissements(etat), len(etat["plan"]["zones"]) == 1), [], "code"
             alertes.append(f"Section « {TITRES[nom]} » écrite par le code, sans modèle de langage ({type(e).__name__}).")
         if erreurs and ancienne is not None and not controler_section(nom, Section.model_validate(ancienne), faits, autorises, n):
             continue                                     # l'ancienne version n'avait que des défauts de style : elle reste
         if erreurs and dernier_passage:
-            section, auteur = section_a_trous(nom, autorises, _modeles(etat), _avertissements(etat)), "code"
+            section, auteur = section_a_trous(nom, autorises, _modeles(etat), _avertissements(etat), len(etat["plan"]["zones"]) == 1), "code"
             alertes.append(f"Section « {TITRES[nom]} » écrite par le code : le texte du modèle de langage gardait {len(erreurs)} erreur(s).")
         brouillon[nom] = {**section.model_dump(), "auteur": auteur}
     return {"brouillon": brouillon, "a_corriger": None, "alertes": alertes}

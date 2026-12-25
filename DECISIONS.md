@@ -56,7 +56,9 @@
 | D50 | Un verbe de sens est obligatoire devant un fait clair, et interdit devant un fait dont le signe est incertain | « La pluie est de 38 % » ne veut rien dire ; « diminue de » serait faux si l'intervalle contient zéro | Des phrases un peu répétitives |
 | D51 | À la fin des essais, une section qui garde une erreur de nombre est remplacée par un texte écrit par le code | Un nombre faux ne doit pas arriver à l'humain, même signalé | Un style répétitif dans ce cas ; une alerte le dit |
 | D52 | Le gardien passe avant le Vérificateur ; s'il trouve une erreur, le modèle de langage n'est pas appelé | Une erreur de nombre est certaine et gratuite à trouver | Les défauts de style attendent le passage suivant |
-| D53 | Rapport écrit : environ 20 pages. Soutenance : 30 minutes, dont 10 à 12 de diapositives, 8 de démonstration, le reste en questions | Aucun modèle ni longueur imposés | À ajuster si le professeur précise |
+| D53 | Une année sans données (2030, 2070...) est refusée par le code, avec les périodes possibles. Si une année valable est aussi demandée, seule celle-ci est étudiée, et c'est écrit | Remplacer 2030 par 2041-2060 en silence tromperait le lecteur ; ajouter 2021-2040 demande 32 fichiers de plus | Un utilisateur intéressé par les années proches n'a pas de réponse |
+| D54 | Le brouillon PDF est fait avant la pause, le PDF validé après. Leur contenu a la même empreinte | L'humain valide exactement ce qui est publié | Deux fichiers par exécution |
+| D55 | Les cartes du PDF montrent les six zones seulement, avec la médiane des modèles | Les calculs des faits suffisent : aucune attente de plus | Le reste du pays est gris |
 
 ## À décider
 

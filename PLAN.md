@@ -257,7 +257,7 @@ On n'abandonne **jamais** : le contrôle des chiffres, l'approbation humaine, le
 |---|---|---|---|
 | Q1 | À quelle heure faut-il rendre samedi, et sous quelle forme ? | Vendredi matin | Tout est prêt samedi à 18 h |
 | Q2 | Quel contour pour « Maroc entier », et qu'attend l'université pour les limites du Sud ? | 2.2 | « Maroc entier » désactivé, les 6 zones suffisent |
-| Q3 | Durée de la soutenance, modèle de rapport imposé ? | 8.3 | **Répondu :** 30 minutes avec démonstration et questions ; aucun modèle imposé (D53) |
+| Q3 | Durée de la soutenance, modèle de rapport imposé ? | 8.3 | À voir avec l'étudiante à la fin du projet |
 | Q4 | Limite Gemini par jour, page « Rate limits » d'AI Studio ? | 1.3 | 25 appels au plus par exécution |
 
 # D. L'architecture visée
@@ -647,7 +647,7 @@ python scripts/lancer.py "demande" [--sans-llm] [--reprendre ID] [--modeles IPSL
 ## Étape 5.3 : PDF, approbation, registre. Fin du socle
 
 - **But.** Une question en français donne un PDF, publié seulement après l'accord d'un humain.
-- **Fichiers.** `src/rapport/pdf.py`, `src/agents/registre.py`, `graphe.py`, `tests/test_pdf.py`, `tests/test_registre.py`.
+- **Fichiers.** `src/rapport/pdf.py`, `cartes_du_rapport.py`, `src/agents/publication.py`, `registre.py`, `graphe.py`, `scripts/controler_pdf.py`, `tests/test_pdf.py`, `tests/test_registre.py`.
 - **Le PDF.** `reportlab`, police avec accents, cartes à 200 points par pouce, tableaux par zone, limites, alertes, annexe des faits, mention Copernicus, identifiant d'exécution.
 - **Bandeau.** « BROUILLON, NON VALIDÉ », puis « Validé le … par … ».
 - **Trois réponses.** Approuver ; demander une correction, un seul passage de plus ; refuser, l'exécution est archivée.

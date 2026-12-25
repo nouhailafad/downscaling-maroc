@@ -5,6 +5,7 @@ et contrôler les villes du plan écrit par le LLM.
 """
 from __future__ import annotations
 
+import datetime
 import re
 import unicodedata
 
@@ -22,6 +23,7 @@ _COURT_TERME = r"demain|aujourd'?hui|ce soir|ce week-?end|(?:cette|la) semaine|(
 _CONSEIL = r"dois-je|doit-on|faut-il|est-ce que je (?:dois|peux)|conseille"
 _SCENARIOS = {"ssp245": r"ssp ?2-?4\.?5|emissions? (?:moyennes?|moderees?)",
               "ssp585": r"ssp ?5-?8\.?5|emissions? (?:tres )?(?:fortes?|elevees?)|pire scenario|pessimiste"}
+_BIENTOT = r"(?:les |des |ces )?prochaines? annees|(?:la )?prochaine decennie|(?:la )?decennie prochaine|bientot"
 _PERIODES = {0: r"milieu (?:du|de) siecle", 1: r"fin (?:du|de) siecle"}
 
 
@@ -69,6 +71,36 @@ def refus_ville(villes: list[str]) -> Plan:
     return refus(f"{' et '.join(villes)} : hors des six zones étudiées. Zones possibles : {noms}.")
 
 
+def annees_citees(demande: str) -> list[int]:
+    """Années écrites dans la demande, et « dans 10 ans » calculé depuis aujourd'hui."""
+    texte = simplifier(demande)
+    annees = [int(a) for a in re.findall(r"(?<![\d.,-])((?:19|20|21)\d\d)(?![\d]|[.,]\d)(?! ?(?:mm|°|%|jours))", texte)]
+    return [*annees, *(datetime.date.today().year + int(n) for n in re.findall(r"\bdans (\d{1,3}) ans\b", texte))]
+
+
+def annees_non_couvertes(demande: str) -> tuple[list[str], bool]:
+    """(années hors des périodes étudiées, une période valable est aussi demandée ?)."""
+    texte, bornes = simplifier(demande), charger_config()["periodes"]["futurs"].values()
+    annees = annees_citees(demande)
+    dehors = [str(x) for x in dict.fromkeys(annees) if not any(a <= x <= b for a, b in bornes)]
+    if not annees and (m := re.search(rf"\b(?:{_BIENTOT})\b", texte)):
+        dehors = [f"« {m[0]} »"]
+    valable = any(a <= x <= b for x in annees for a, b in bornes) or any(_contient(m, texte) for m in _PERIODES.values())
+    return dehors, valable
+
+
+def refus_annees(dehors: list[str]) -> Plan:
+    """Aucun résultat n'est inventé pour une année sans données : on propose les périodes possibles."""
+    futurs = list(charger_config()["periodes"]["futurs"])
+    verbe = "n'est pas couvert" if len(dehors) == 1 else "ne sont pas couverts"
+    return refus(f"{' et '.join(dehors)} {verbe} : ce système n'a pas de données pour cet horizon. Périodes possibles : {' et '.join(futurs)}. "
+                 f"Tu peux demander, par exemple, « vers 2050 » ou « en fin de siècle ».")
+
+
+def note_annees(dehors: list[str]) -> str:
+    return f"{', '.join(dehors)} : sans données, non étudié. Le rapport porte seulement sur les périodes couvertes."
+
+
 def _periodes(texte: str) -> list[str]:
     noms, bornes = list(charger_config()["periodes"]["futurs"]), list(charger_config()["periodes"]["futurs"].values())
     annees = [int(a) for a in re.findall(r"(?<!\d)(2[01]\d\d)(?!\d)", texte)]
@@ -84,6 +116,9 @@ def plan_par_regles(demande: str) -> Plan:
         return refus("Prévision à court terme : ce système étudie le climat de 2041 à 2100, pas la météo.")
     if _contient(_CONSEIL, texte):
         return refus("Le système décrit l'évolution du climat. Il ne prend pas de décision à ta place.")
+    sans_donnees, valable = annees_non_couvertes(demande)
+    if sans_donnees and not valable:
+        return refus_annees(sans_donnees)
     if (dehors := villes_hors_zones(demande)) and not zones:
         return refus_ville(dehors)
     if lieu := ("" if zones else _lieu_inconnu(demande)):
@@ -93,6 +128,8 @@ def plan_par_regles(demande: str) -> Plan:
         return refus("La demande ne parle ni de chaleur, ni de pluie, ni d'une région du Maroc.")
 
     hypotheses = [f"{', '.join(dehors)} : hors des six zones, non étudiée."] if dehors else []
+    if sans_donnees:
+        hypotheses.append(note_annees(sans_donnees))
 
     def ou_tout(trouvees: list[str], toutes: list[str], quoi: str) -> list[str]:
         if not trouvees:
@@ -115,8 +152,13 @@ def controler_plan(plan: Plan, demande: str) -> tuple[Plan, list[str]]:
     citees, dehors = zones_citees(demande), villes_hors_zones(demande)
     if dehors and not citees:
         return refus_ville(dehors), [f"Plan refusé par le code : {', '.join(dehors)} n'est dans aucune zone."]
+    sans_donnees, _ = annees_non_couvertes(demande)
+    voulues, corrections = _periodes(simplifier(demande)), []
+    if sans_donnees and voulues and (set(plan.periodes) != set(voulues) or note_annees(sans_donnees) not in plan.hypotheses):
+        corrections = [note_annees(sans_donnees)]        # le modèle de langage ne doit pas remplacer 2030 par une autre période en silence
+        plan = Plan.model_validate({**plan.model_dump(), "periodes": voulues, "hypotheses": [*plan.hypotheses, *corrections]})
     oubliees = [z for z in citees if z not in plan.zones]
     if not oubliees or _contient("sauf|hors|excepte|sans", simplifier(demande)):
-        return plan, []
+        return plan, corrections
     corrige = Plan.model_validate({**plan.model_dump(), "zones": [*plan.zones, *oubliees]})
-    return corrige, [f"Zone ajoutée par le code, car elle est citée dans la demande : {', '.join(oubliees)}."]
+    return corrige, [*corrections, f"Zone ajoutée par le code, car elle est citée dans la demande : {', '.join(oubliees)}."]
