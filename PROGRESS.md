@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 2.2, livrée, à vérifier sous Windows
-- **Dernière étape validée :** 2.1, contrôler et préparer
+- **Étape en cours :** 2.3, livrée, à vérifier sous Windows
+- **Dernière étape validée :** 2.2, terre, zones et cartes
 - **Problèmes ouverts :** la correction de la pluie est instable dans les zones très sèches et crée des valeurs impossibles, plus de 1 600 mm/jour (à traiter à l'étape 3.1)
-- **Prochaine action :** `python scripts/verifier_etape.py 2.2`
+- **Prochaine action :** `python scripts/verifier_etape.py 2.3`
 
 ## Données
 
@@ -27,8 +27,8 @@
 | 1.2 | Journal et contrats | validée | 2026-12-24 | 81 réussis | vérifiée sous Windows |
 | 1.3 | Client LLM | validée | 2026-12-24 | 106 réussis | vérifiée sous Windows avec le vrai Gemini |
 | 2.1 | Contrôler et préparer | validée | 2026-12-25 | 132 réussis | vérifiée sous Windows |
-| 2.2 | Terre, zones, cartes | livrée | 2026-12-25 | 149 réussis | |
-| 2.3 | Note des 8 modèles | à faire |  |  | |
+| 2.2 | Terre, zones, cartes | validée | 2026-12-25 | 149 réussis | vérifiée sous Windows, images comprises |
+| 2.3 | Note des 8 modèles | livrée | 2026-12-25 | 156 réussis | |
 | 3.1 | Moteur rapide | à faire |  |  | |
 | 3.2 | Validation et barrières | à faire |  |  | |
 | 3.3 | BCSD | à faire |  |  | |
@@ -55,6 +55,12 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 2.3, noter les modèles
+- EC-Earth3 (0,88) puis GFDL-ESM4 (0,84). MIROC6 est dernier pour `tasmax`. IPSL-CM6A-LR est sixième.
+- 7 modèles utilisables sur 8 : 5 retenus et 2 remplaçants possibles, sans marge.
+- Les modèles refusés ne fixent pas l'échelle des notes.
+- EC-Earth3 est premier, mais son réchauffement passé est presque deux fois celui d'ERA5 : 0,66 contre 0,35 °C par décennie.
 
 ### Étape 2.2, terre, zones et cartes
 - Cinq images dans `docs/rendu/figures/`. Les quatre repères de géographie sont justes.

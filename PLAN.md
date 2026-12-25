@@ -460,7 +460,7 @@ FauxFournisseur(reponses), RejouerFournisseur(dossier)
 
 - **Un piège visible dans nos mesures.** Avec un classement de 0 à 1, l'énorme erreur de MIROC6 écrase les écarts entre les sept autres. Les mesures brutes sont donc toujours montrées à côté du score.
 - **Tests.** Un faux modèle égal à ERA5 est premier ; un critère identique pour tous ne provoque pas de division par zéro.
-- **Attendu.** EC-Earth3 et MPI en tête, MIROC6 en queue pour `tasmax`. À confirmer avec le masque définitif.
+- **Obtenu.** EC-Earth3 et GFDL-ESM4 en tête, MIROC6 en queue pour `tasmax`.
 - **Honnêteté.** Une bonne note sur le passé ne garantit pas un bon futur. Le rapport le dira.
 - **Fiche.** Corrélation, tendance, réalisme contre diversité.
 

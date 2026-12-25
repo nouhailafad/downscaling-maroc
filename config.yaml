@@ -65,6 +65,14 @@ modele_socle: IPSL-CM6A-LR
 nombre_modeles_retenus: 5
 nombre_remplacants: 2
 
+# Notation des modèles sur le passé (étape 2.3). La somme vaut 1.
+notation:
+  cycle_tasmax: 0.25
+  cycle_pr: 0.25
+  carte_tasmax: 0.20
+  carte_pr: 0.20
+  tendance_tasmax: 0.10
+
 methodes: [interpolation, EQM, QDM, BCSD]
 
 downscaling:

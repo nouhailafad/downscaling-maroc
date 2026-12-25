@@ -88,3 +88,16 @@
       montrer: 24
   a_regarder:
     - "ouvrir les 5 images de docs/rendu/figures"
+
+"2.3":
+  titre: Noter les huit modèles
+  controles:
+    - nom: Tests automatiques
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      montrer: 2
+    - nom: Notation des modèles sur les vraies données
+      commande: [python, scripts/noter_modeles.py]
+      attendu: "NOTATION TERMINÉE"
+      limite_s: 900
+      montrer: 36
