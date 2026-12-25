@@ -24,9 +24,10 @@ from src.config import charger_config
 from src.journal import Journal, chemin_trace
 from src.llm.client import Budget, ClientLLM
 from src.llm.fournisseur import FournisseurIndisponible, fournisseur_reel
+from src.rapport.faits import noeud_faits
 
 # Les vrais agents remplacent peu à peu les règles par défaut
-AGENTS = {**AGENTS_PAR_DEFAUT, "collecteur": collecteur.collecter, "downscaler": downscaler.corriger}
+AGENTS = {**AGENTS_PAR_DEFAUT, "collecteur": collecteur.collecter, "downscaler": downscaler.corriger, "faits": noeud_faits}
 
 Suivi = Callable[[str, dict], None]                   # reçoit (nom du nœud, mise à jour)
 

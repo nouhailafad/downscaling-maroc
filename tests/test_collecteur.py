@@ -255,7 +255,7 @@ def test_vraies_reponses_enregistrees():
     if not reponses:
         pytest.skip("aucune réponse enregistrée : python scripts/tester_collecteur.py")
     bilans = [controler_selection(SelectionModeles.model_validate(extraire_json(r["reponse"])), TABLEAU, 5) for r in reponses]
-    graves = [[e for e in b if "n'est pas le seul" not in e and "est faux" not in e] for b in bilans]
+    graves = [[e for e in b if "n'est pas le seul" not in e and "est faux" not in e and "même institut" not in e] for b in bilans]
     assert [] in graves, bilans
 
 
@@ -269,6 +269,7 @@ def test_vraies_reponses_enregistrees():
     ("NorESM2-MM", "Le moins sensible.", False), ("INM-CM5-0", "Le moins sensible.", True),
     ("MPI-ESM1-2-HR", "Le seul modèle allemand, avec un score moyen et une sensibilité faible.", True),
     ("GFDL-ESM4", "Sensibilité moyenne, score élevé.", True),
+    ("IPSL-CM6A-LR", "Écarté des retenus en raison de la règle d'un modèle par institut ou du score.", False),      # vraie erreur du 25 décembre
 ])
 def test_affirmations(modele, raison, juste):
     groupe = ["EC-Earth3", "GFDL-ESM4", "MPI-ESM1-2-HR", "NorESM2-MM", "INM-CM5-0"]

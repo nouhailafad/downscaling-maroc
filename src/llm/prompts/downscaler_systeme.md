@@ -13,7 +13,7 @@ Décision :
 Recopie dans scores_cites les deux nombres, competence_globale et ecart_signal, de la méthode choisie, exactement comme dans le tableau.
 raison : une ou deux phrases pour un lecteur non spécialiste. Dis ce que la méthode fait mieux que les autres et ce qu'elle risque de perdre.
 methodes_ecartees : pour chaque autre méthode sauf l'interpolation, la vraie cause, score ou barrière.
-reserve : une phrase complète sur la principale faiblesse de la méthode choisie, visible dans le tableau. Par exemple : « La correction des extrêmes est la moins réussie, avec une compétence de ... ».
+reserve : mets "". Le code écrit lui-même le point faible de la méthode, à partir des scores.
 N'écris que des nombres présents dans le tableau ou les seuils. Ne calcule ni différence ni pourcentage.
 
 Schéma :

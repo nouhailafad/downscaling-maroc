@@ -227,3 +227,9 @@ def test_vraies_reponses_enregistrees():
             faux = controler_choix(c, {"tasmax": TASMAX, "pr": PR}[c.variable], c.variable, [], 5)
             acceptees |= set() if [e for e in faux if "pas dans le tableau" not in e] else {c.variable}
     assert acceptees == {"tasmax", "pr"}
+
+
+def test_le_point_faible_est_trouve_par_le_code(monde):
+    """Vraie erreur du 25 décembre : les extrêmes (0,71) étaient présentés comme le point faible, alors que c'est le biais (0,67)."""
+    maj = monde.lancer({**decision(), "reserve": "La correction des extrêmes est la moins réussie, avec une compétence de 0,71."})
+    assert maj["choix_methodes"]["tasmax"]["reserve"] == "Point le moins bien corrigé par QDM : le biais moyen, compétence 0,67."

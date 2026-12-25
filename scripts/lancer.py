@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import sys
 import time
+from collections import Counter
 
 import _commun  # noqa: F401
 
@@ -37,6 +38,11 @@ def _resume(nom: str, maj: dict) -> str:
         return " | ".join(f"{v} : {x['methode']} (score {x['scores_cites']['global']:.2f}). {x['raison']}" for v, x in c.items())
     if nom == "downscaler" and any((maj.get("reglages_essayes") or {}).values()):
         return "aucune méthode acceptée, réglage à essayer : " + ", ".join(f"{v} {r[-1]}" for v, r in maj["reglages_essayes"].items())
+    if nom == "faits" and maj.get("modeles_casses"):
+        return f"modèle cassé : {', '.join(maj['modeles_casses'])}"
+    if nom == "faits" and maj.get("faits"):
+        compte = Counter(f["etiquette"] for f in maj["faits"])
+        return f"{len(maj['faits'])} faits : " + ", ".join(f"{n} {e.replace('_', ' ')}" for e, n in compte.items())
     if nom == "superviseur" and maj.get("essais"):
         return f"nouvel essai {maj['essais']}"
     return maj.get("message", "") or "terminé"

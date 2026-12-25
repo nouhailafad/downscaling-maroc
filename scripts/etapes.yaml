@@ -261,3 +261,34 @@
       commande: [python, scripts/lire_trace.py]
       attendu: "Coût par agent"
       montrer: 12
+
+"5.1":
+  titre: Les faits et le contrôle par code
+  controles:
+    - nom: Tests automatiques
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      montrer: 2
+    - nom: Une exécution complète, faits compris, 3 à 5 minutes la première fois
+      commande: [python, scripts/lancer.py, "Comment vont évoluer la chaleur et la pluie dans le Souss ?"]
+      attendu: "32 faits(?s:.*)EN PAUSE"
+      limite_s: 3600
+      montrer: 20
+    - nom: Les faits, et le gardien sur six phrases
+      commande: [python, scripts/montrer_faits.py]
+      attendu: "FAITS VÉRIFIÉS"
+      montrer: 24
+    - nom: Les sept situations difficiles, avec les faits
+      commande: [python, scripts/scenarios.py]
+      attendu: "SCÉNARIOS RÉUSSIS"
+      limite_s: 3600
+      montrer: 2
+    - nom: Downscaler, point faible écrit par le code
+      commande: [python, scripts/tester_downscaler.py]
+      attendu: "DOWNSCALER VÉRIFIÉ"
+      limite_s: 3600
+      montrer: 3
+    - nom: Collecteur
+      commande: [python, scripts/tester_collecteur.py, --reponses]
+      attendu: "COLLECTEUR VÉRIFIÉ"
+      montrer: 3

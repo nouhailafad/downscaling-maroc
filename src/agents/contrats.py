@@ -63,7 +63,8 @@ def _verifier_liste(nom: str, valeurs: list[str], permises: list[str]) -> list[s
 def chiffres_libres(texte: str) -> list[str]:
     """Nombres écrits par le modèle de langage alors qu'ils devraient être des étiquettes {{F012}}.
 
-    Sont permis : étiquettes, années des périodes, noms de scénarios, d'indicateurs, de modèles, ERA5, CMIP6.
+    Sont permis : étiquettes, années des périodes, noms de scénarios, d'indicateurs, de modèles, ERA5, CMIP6,
+    et le seuil de 35 °C quand il est nommé comme un seuil : « au-dessus de 35 °C ».
     """
     c = charger_config()
     annees = {str(a) for p in (c["periodes"]["passe"], *c["periodes"]["futurs"].values()) for a in p}
@@ -72,6 +73,7 @@ def chiffres_libres(texte: str) -> list[str]:
     texte = re.sub(r"\bssp\s?(?:[1-5]-?\d(?:\.\d|\d))(?!\d)", " ", texte, flags=re.I)
     for nom in sorted(noms, key=len, reverse=True):
         texte = re.sub(rf"(?<!\w){re.escape(nom)}(?!\w)", " ", texte)
+    texte = re.sub(r"\b(au-dessus de|plus de|dépass\w+|supérieures? à|le seuil de|atteign\w+)([\s\u00a0])35[\s\u00a0]?°C", r"\1", texte, flags=re.I)
     return [n for n in re.findall(r"\d+(?:[.,]\d+)?", texte) if n not in annees]
 
 

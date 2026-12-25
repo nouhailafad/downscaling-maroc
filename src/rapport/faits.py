@@ -1,0 +1,253 @@
+"""Les faits : la seule source de nombres du rapport.
+
+Un fait est un changement calculé : un indicateur, une zone, une période, un scénario. Le modèle de langage
+écrit son étiquette, {{F007}}, et le code la remplace par la valeur, l'unité et l'intervalle.
+"""
+from __future__ import annotations
+
+import re
+import warnings
+from collections import Counter
+from collections.abc import Iterable
+from typing import TYPE_CHECKING, Literal
+
+import numpy as np
+
+from src.agents.contrats import Fait, Plan, variable_de
+from src.agents.etat import Etat
+from src.config import charger_config
+from src.donnees.masques import masque_zone
+from src.science.execution import points_de_calcul
+from src.science.indices import NOMS, calculer_indices, changement, cle_futur
+
+if TYPE_CHECKING:
+    from src.agents.superviseur import Services
+
+Cle = tuple[str, str, str, str]                          # indicateur, zone, période, scénario
+Valeurs = dict[Cle, dict[tuple[str, str], tuple[float, str]]]    # clé → (modèle, méthode) → (changement, unité)
+Sens = Literal["hausse", "baisse", "incertain", "stable"]
+ETIQUETTE = re.compile(r"\{\{(F\d{3})\}\}")
+ACCORD_FORT = 0.8                                        # 4 modèles sur 5
+MAX_PAR_SECTION = 12
+ESPACE = "\u00a0"                                        # insécable : un nombre ne quitte pas son unité
+ORDRE = {"tasmax": ("TXmoy", "TX35", "VCJ", "TXx"), "pr": ("PRtot", "CDD", "R1", "RX1")}       # le plus parlant d'abord
+SCENARIOS = {"ssp245": "SSP2-4.5", "ssp585": "SSP5-8.5"}
+FORMULES = {"solide": "Les modèles s'accordent sur ce changement", "moyen": "La plupart des modèles indiquent ce changement",
+            "fragile": "Les modèles ne s'accordent pas sur ce changement", "un_seul_modele": "Un seul modèle : son accord avec d'autres n'est pas connu"}
+
+
+class ModeleEnPanne(RuntimeError):
+    """Le calcul a échoué pour un modèle précis."""
+
+    def __init__(self, modele: str, cause: Exception) -> None:
+        super().__init__(f"{modele} : {type(cause).__name__}")
+        self.modele = modele
+
+
+# ---------------------------------------------------------------- calculer
+
+def _reglages(choix: dict) -> dict | None:
+    if not choix["reglage"]:
+        return None
+    from src.agents.downscaler import lire_reglage       # ici, pour éviter un import en boucle
+    return lire_reglage(choix["reglage"])
+
+
+def valeurs_des_modeles(plan: Plan, modeles: list[str], choix: dict[str, dict]) -> Valeurs:
+    """Le changement de chaque modèle, avec la méthode choisie pour sa variable.
+
+    On calcule sur les points des six zones seulement : six fois plus rapide que toute la carte.
+    """
+    calcul = points_de_calcul("zones")
+    masques = {z: masque_zone(z) for z in plan.zones}
+    valeurs: Valeurs = {}
+    for variable in plan.variables:
+        methode = choix[variable]["methode"]
+        for m in modeles:
+            try:
+                series = calculer_indices(m, variable, methode, _reglages(choix[variable]), etendue="zones")
+            except MemoryError:
+                raise
+            except Exception as e:
+                raise ModeleEnPanne(m, e) from e
+            for code in (i for i in plan.indicateurs if variable_de(i) == variable):
+                for zone, masque in masques.items():
+                    for periode in plan.periodes:
+                        for s in plan.scenarios:
+                            x = changement(series["passe"], series[cle_futur(s, periode)], code, zone, masque, calcul)
+                            valeurs.setdefault((code, zone, periode, s), {})[(m, methode)] = (x.valeur, x.unite)
+    return valeurs
+
+
+def juger(principales: list[float], basse: float, haute: float) -> tuple[str, str]:
+    """(accord, étiquette). L'accord compte les modèles qui vont dans le même sens que la médiane."""
+    signe = np.sign(np.median(principales))
+    memes = max(1, sum(np.sign(v) == signe for v in principales))
+    if memes / len(principales) < ACCORD_FORT:
+        etiquette = "fragile"
+    else:
+        etiquette = "solide" if basse > 0 or haute < 0 else "moyen"
+    return f"{memes}/{len(principales)}", etiquette
+
+
+def _ordre(cle: Cle) -> tuple:
+    c = charger_config()
+    code, zone, periode, s = cle
+    v = variable_de(code)
+    return (c["variables"].index(v), list(c["zones"]).index(zone), ORDRE[v].index(code), list(c["periodes"]["futurs"]).index(periode), c["scenarios"].index(s))
+
+
+def fabriquer_faits(plan: Plan, selection: dict, choix: dict[str, dict], valeurs: Valeurs | None = None) -> list[Fait]:
+    """Un fait par indicateur, zone, période et scénario du plan.
+
+    Valeur : médiane des modèles, avec la méthode choisie. Intervalle : 10e et 90e centiles de toutes les valeurs reçues.
+    """
+    modeles = [m["modele"] for m in selection["retenus"]]
+    valeurs = valeurs if valeurs is not None else valeurs_des_modeles(plan, modeles, choix)
+    faits = []
+    for n, cle in enumerate(sorted(valeurs, key=_ordre), 1):
+        code, zone, periode, s = cle
+        methode = choix[variable_de(code)]["methode"]
+        toutes = [v for v, _ in valeurs[cle].values()]
+        principales = [v for (_, k), (v, _) in valeurs[cle].items() if k == methode]
+        if not np.isfinite(toutes).all():
+            raise ValueError(f"Valeur vide pour {cle}.")
+        commun = {"id": f"F{n:03d}", "indicateur": code, "zone": zone, "periode": periode, "scenario": s, "valeur": float(np.median(principales)),
+                  "unite": next(iter(valeurs[cle].values()))[1]}
+        unites = {u for _, u in valeurs[cle].values()}
+        if len(unites) > 1:                              # les modèles corrigés ont presque le même passé : ne doit pas arriver
+            raise ValueError(f"Unités différentes selon les modèles pour {cle} : {sorted(unites)}.")
+        if len(modeles) == 1:
+            faits.append(Fait(**commun, borne_basse=None, borne_haute=None, accord=None, etiquette="un_seul_modele", formule_autorisee=FORMULES["un_seul_modele"]))
+            continue
+        basse, haute = (float(x) for x in np.quantile(toutes, [0.1, 0.9]))
+        accord, etiquette = juger(principales, basse, haute)
+        faits.append(Fait(**commun, borne_basse=basse, borne_haute=haute, accord=accord, etiquette=etiquette, formule_autorisee=FORMULES[etiquette]))
+    return faits
+
+
+# ---------------------------------------------------------------- afficher
+
+def _arrondi(x: float, unite: str) -> float:
+    return round(x, 1 if unite == "°C" else 0) + 0.0      # + 0.0 : jamais « −0 »
+
+
+def _nombre(x: float, unite: str, signe: bool = False) -> str:
+    """0,1 °C ; un jour ; 1 % ; 1 mm. Virgule française et vrai signe moins."""
+    x = _arrondi(x, unite)
+    return f"{x:{'+' if signe and x else ''}.{1 if unite == '°C' else 0}f}".replace(".", ",").replace("-", "−")
+
+
+def _unite(x: float, unite: str) -> str:
+    return "jour" if unite == "jours" and abs(_arrondi(x, unite)) < 2 else unite
+
+
+def sens(f: Fait) -> Sens:
+    """Ce que le texte a le droit de dire : augmente, diminue, ou ni l'un ni l'autre."""
+    v = _arrondi(f.valeur, f.unite)
+    if f.borne_basse is not None and _arrondi(f.borne_basse, f.unite) < 0 < _arrondi(f.borne_haute, f.unite):
+        return "incertain"
+    return "stable" if v == 0 else "hausse" if v > 0 else "baisse"
+
+
+def afficher(f: Fait) -> str:
+    """Le texte qui remplace l'étiquette.
+
+    « 13 jours (entre 8 et 20 jours) » après « augmente de » ou « diminue de » : le signe est dans le verbe.
+    « un changement de −6 % (entre −19 et +8 %) » si le signe est incertain, après « montre » ou « indique ».
+    """
+    s, u = sens(f), f.unite
+    if s in ("hausse", "baisse"):
+        principal = f"{_nombre(abs(f.valeur), u)}{ESPACE}{_unite(f.valeur, u)}"
+        if f.borne_basse is None:
+            return principal
+        a, b = (f.borne_basse, f.borne_haute) if s == "hausse" else (-f.borne_haute, -f.borne_basse)
+        return f"{principal} (entre {_nombre(a, u)} et {_nombre(b, u)}{ESPACE}{_unite(b, u)})"
+    if s == "stable":
+        texte = "un changement presque nul"
+    else:
+        texte = f"un changement de {_nombre(f.valeur, u, True)}{ESPACE}{_unite(f.valeur, u)}"
+    if f.borne_basse is None:
+        return texte
+    return f"{texte} (entre {_nombre(f.borne_basse, u, True)} et {_nombre(f.borne_haute, u, True)}{ESPACE}{_unite(f.borne_haute, u)})"
+
+
+def remplacer_etiquettes(texte: str, faits: Iterable[Fait]) -> str:
+    connus = {f.id: f for f in faits}
+
+    def valeur(m: re.Match) -> str:
+        if m[1] not in connus:
+            raise ValueError(f"Étiquette inconnue : {m[0]}.")
+        return afficher(connus[m[1]])
+    return ETIQUETTE.sub(valeur, texte)
+
+
+def mode_emploi(f: Fait) -> str:
+    """Comment placer l'étiquette dans une phrase."""
+    e = f"{{{{{f.id}}}}}"
+    return {"hausse": f"« augmente de {e} »", "baisse": f"« diminue de {e} »"}.get(sens(f), f"« les simulations montrent {e} »")
+
+
+def decrire_faits(faits: Iterable[Fait]) -> str:
+    """Le tableau donné au Rédacteur. Sans les valeurs : il ne peut donc pas les recopier."""
+    c = charger_config()
+    return "\n".join(f"{f.id} | {NOMS[f.indicateur]} | {c['zones'][f.zone]['nom']} | {f.periode} | {SCENARIOS[f.scenario]} | {sens(f)} | "
+                     f"écrire {mode_emploi(f)} | {f.formule_autorisee}" for f in faits)
+
+
+# ---------------------------------------------------------------- choisir
+
+def faits_de_section(faits: list[Fait], section: str, maximum: int = MAX_PAR_SECTION) -> list[Fait]:
+    """Les faits les plus utiles à une section : « temperature », « pluie », « incertitude » ou « resume ».
+
+    Les deux scénarios d'un même fait restent ensemble : le lecteur peut les comparer. Ensuite, on équilibre
+    les zones, les indicateurs et les périodes. L'annexe garde tous les faits.
+    """
+    variables = {"temperature": ("tasmax",), "pluie": ("pr",)}.get(section, ("tasmax", "pr"))
+    if section not in ("temperature", "pluie", "incertitude", "resume"):
+        raise ValueError(f"Section inconnue : « {section} ».")
+    groupes: dict[tuple, list[Fait]] = {}
+    for f in faits:
+        if variable_de(f.indicateur) in variables:
+            groupes.setdefault((variable_de(f.indicateur), f.zone, f.indicateur, f.periode), []).append(f)
+    vus, choisis, taille = Counter(), [], 0
+    fragilite = {"fragile": 0, "moyen": 1, "solide": 2, "un_seul_modele": 2}
+
+    def rang(cle: tuple) -> tuple:
+        variable, zone, code, periode = cle
+        importance = ORDRE[variable].index(code)
+        fragile = min(fragilite[f.etiquette] for f in groupes[cle]) if section == "incertitude" else 0
+        return (vus["v", variable], vus["z", zone], fragile, vus["i", code] + importance, vus["p", periode], -int(periode[:4]))
+    while groupes:
+        cle = min(groupes, key=rang)
+        groupe = groupes.pop(cle)
+        if taille + len(groupe) > maximum:
+            if taille:
+                break
+            groupe = groupe[:maximum]
+        choisis += groupe
+        taille += len(groupe)
+        variable, zone, code, periode = cle
+        vus.update([("v", variable), ("z", zone), ("i", code), ("p", periode)])
+    return sorted(choisis, key=lambda f: f.id)
+
+
+# ---------------------------------------------------------------- le nœud du graphe
+
+def noeud_faits(etat: Etat, services: Services) -> dict:
+    """Calcule les faits. Un modèle illisible est signalé au Superviseur, qui demandera un remplaçant."""
+    plan = Plan.model_validate(etat["plan"])
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        try:
+            faits = fabriquer_faits(plan, etat["selection"], etat["choix_methodes"])
+        except ModeleEnPanne as e:
+            return {"modeles_casses": [e.modele], "alertes": [f"Faits impossibles à calculer pour {e}."]}
+    alertes = []
+    if seches := sorted({f.zone for f in faits if f.unite == "mm"}):
+        noms = ", ".join(charger_config()["zones"][z]["nom"] for z in seches)
+        alertes.append(f"Zone très sèche ({noms}) : la pluie est donnée en mm, un pourcentage n'aurait pas de sens.")
+    for f in faits:
+        if f.borne_basse is not None and not f.borne_basse <= f.valeur <= f.borne_haute:
+            alertes.append(f"{f.id} : la valeur sort de son intervalle, la méthode choisie s'écarte des autres.")
+    return {"faits": [f.model_dump() for f in faits], "alertes": alertes}

@@ -51,6 +51,9 @@
 | D45 | Le code refuse une méthode « dominée » : une autre est meilleure de plus de 0,03 et ne déforme pas plus le futur | Sans cette règle, un choix absurde mais accepté par les barrières passerait | L'agent n'est libre que devant un vrai compromis. Avec nos cinq modèles, QDM domine les deux fois |
 | D46 | Les barrières restent sur la moyenne des modèles ; une alerte nomme chaque modèle qui échoue seul | Une seule méthode par variable garde des résultats comparables | Un modèle peut être moins bien corrigé que les autres |
 | D47 | Les tournures « le seul », « le plus sensible », « le meilleur score » sont vérifiées par le code dans les raisons du Collecteur | Le 25 décembre, une raison fausse a été acceptée : elle ne citait que de vrais nombres | Seules ces tournures sont contrôlées ; une autre erreur de sens peut passer |
+| D48 | Les faits sont calculés sur les points des six zones, les cartes sur toute la terre | Six fois plus rapide. Écart mesuré avec IPSL : 0 pour la température, 0,5 point au plus pour la pluie | Une valeur de pluie peut différer d'une unité entre un fait et le tableau de l'étape 3.4. Le rapport n'utilise que les faits |
+| D49 | Le Rédacteur ne reçoit pas les valeurs, seulement le sens et le mode d'emploi de chaque fait | Il ne peut pas recopier un nombre qu'il n'a pas vu | Il ne peut pas comparer deux tailles ; le tableau du rapport le permet |
+| D50 | Un verbe de sens est obligatoire devant un fait clair, et interdit devant un fait dont le signe est incertain | « La pluie est de 38 % » ne veut rien dire ; « diminue de » serait faux si l'intervalle contient zéro | Des phrases un peu répétitives |
 
 ## À décider
 

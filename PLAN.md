@@ -609,8 +609,8 @@ python scripts/lancer.py "demande" [--sans-llm] [--reprendre ID] [--modeles IPSL
 ## Étape 5.1 : les faits et le contrôle par code
 
 - **But.** Une seule source de nombres, et un gardien qui attrape toute affirmation chiffrée fausse.
-- **Fichiers.** `src/rapport/faits.py`, `controle.py`, `tests/test_faits.py`, `tests/test_controle.py`.
-- **Contrat.** `fabriquer_faits(plan, selection, choix) -> list[Fait]` ; `faits_de_section(faits, section, maximum=12)` ; `controler_texte(sections, faits, plan) -> list[Erreur]` ; `remplacer_etiquettes(texte, faits) -> str`.
+- **Fichiers.** `src/rapport/faits.py`, `controle.py`, `limites.py`, `scripts/montrer_faits.py`, `tests/test_faits.py`, `tests/test_controle.py`.
+- **Contrat.** `fabriquer_faits(plan, selection, choix) -> list[Fait]` ; `faits_de_section(faits, section, maximum=12)` ; `controler_texte(sections, faits) -> list[Erreur]` ; `remplacer_etiquettes(texte, faits) -> str`.
 - **Pourquoi 12 faits par section.** 6 zones × 8 indicateurs × 2 périodes × 2 scénarios = 192 faits. Le code choisit les plus utiles à la demande ; l'annexe garde tout.
 - **Affichage.** Virgule française, unité, intervalle. « diminue de 6 % », sans signe. Si l'intervalle change de signe : « un changement de −6 % (entre −19 et +8 %) ». Température à 0,1 °C, jours à l'unité, pluie à 1 % ou 1 mm.
 

@@ -9,7 +9,10 @@ from test_downscaler_agent import AUCUNE, PR, TASMAX
 
 from evaluation import scenarios
 from src.agents import collecteur, downscaler
+from src.agents.contrats import variable_de
 from src.config import RACINE, charger_config
+from src.rapport import faits
+from src.science.indices import UNITES
 
 
 def installer(poser):
@@ -22,6 +25,10 @@ def installer(poser):
     def tableau(variable, modeles, *a, **k):
         exigence = charger_config()["validation"]["seuils"][variable]["competence_min"]
         return {"tasmax": TASMAX, "pr": PR}[variable] if exigence < 0.5 else AUCUNE
+    def valeurs(plan, modeles, choix):
+        return {(i, z, q, s): {(m, choix[variable_de(i)]["methode"]): (1.0 + n, UNITES[i]) for n, m in enumerate(modeles)}
+                for i in plan.indicateurs for z in plan.zones for q in plan.periodes for s in plan.scenarios}
+    poser(faits, "valeurs_des_modeles", valeurs)
     poser(collecteur, "lire_candidats", candidats)
     poser(downscaler, "tableau_scores", tableau)
     poser(downscaler, "valider", lambda *a, **k: {})

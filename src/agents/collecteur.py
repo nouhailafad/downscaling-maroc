@@ -118,6 +118,9 @@ def affirmations_fausses(modele: str, raison: str, groupe: list[str], t: pd.Data
                                          (r"\b(?:le meilleur|meilleur) score\b", "score_global", "idxmax", "le meilleur score")):
         if re.search(motif, texte) and (vrai := getattr(g[colonne], extreme)()) != modele:
             fautes.append(f"{modele} : « {nom} » est faux, c'est {vrai}.")
+    institut = t.set_index("modele").institut
+    if re.search(r"\bmeme institut\b|\bpar institut\b|\bdeja representee?\b", texte) and (institut == institut[modele]).sum() == 1:
+        fautes.append(f"{modele} : aucun autre candidat ne vient du même institut, ce n'est pas la raison.")
     return fautes
 
 
@@ -143,7 +146,7 @@ def controler_selection(s: SelectionModeles, t: pd.DataFrame, nombre: int) -> li
     for m in (*s.retenus, *s.remplacants, *s.ecartes):
         if faux := nombres_inventes(m.raison, t):
             erreurs.append(f"{m.modele} : la raison cite {', '.join(faux)}, absent du tableau.")
-    for m in s.retenus:
+    for m in (*s.retenus, *s.remplacants, *s.ecartes):
         erreurs += affirmations_fausses(m.modele, m.raison, noms, t)
     return erreurs
 

@@ -55,7 +55,7 @@ def main() -> int:
         print(f"CHOIX : {choix.methode}. {choix.raison}")
         for m in choix.methodes_ecartees:
             print(f"  écartée, {m.methode} : {m.raison}")
-        print(f"  réserve : {choix.reserve or 'aucune'}")
+        print(f"  réserve : {downscaler.point_faible(t, choix.methode)}")
         print(f"  règle par défaut : {defaut.methode} → {'même choix' if defaut.methode == choix.methode else 'choix différent'}")
 
     print("\nCAS SIMULÉ : barrières durcies, aucune méthode acceptée pour pr")

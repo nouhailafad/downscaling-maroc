@@ -159,6 +159,14 @@ def decider(services: Services, t: pd.DataFrame, variable: str, n_modeles: int, 
     return None, choix.reglage if choix else restants[0], alertes
 
 
+def point_faible(t: pd.DataFrame, methode: str) -> str:
+    """La compétence la plus basse, trouvée par le code : un modèle de langage s'y est trompé avec de vrais nombres."""
+    ligne = t.set_index("methode").loc[methode]
+    noms = {"biais": "le biais moyen", "distribution": "la distribution des valeurs", "extremes": "les extrêmes"}
+    pire = min(noms, key=lambda c: ligne[c])
+    return f"Point le moins bien corrigé par {methode} : {noms[pire]}, compétence {f'{ligne[pire]:.2f}'.replace('.', ',')}."
+
+
 def _alertes_par_modele(t: pd.DataFrame, methode: str, variable: str) -> list[str]:
     """La barrière porte sur la moyenne. On dit si la méthode échoue pour un modèle pris seul."""
     faibles = [f"{d['modele']} ({' ; '.join(b)})" for d in t.attrs.get("detail", [])
@@ -192,7 +200,7 @@ def corriger(etat: Etat, services: Services) -> dict:
         alertes += nouvelles
         if decision is not None:
             retenu = deja[-1] if deja and decision.methode != "BCSD" else None       # BCSD n'utilise pas ces réglages
-            decision = decision.model_copy(update={"reglage": retenu})
+            decision = decision.model_copy(update={"reglage": retenu, "reserve": decision.reserve if decision.methode == REFERENCE else point_faible(t, decision.methode)})
             choix[variable] = decision.model_dump(by_alias=True)
             services.journal.ecrire("downscaler", "decision", f"{variable} : {decision.methode}", decision.raison)
             alertes += _alertes_par_modele(t, decision.methode, variable)

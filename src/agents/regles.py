@@ -2,8 +2,8 @@
 
 Deux usages : remplacer un agent quand le LLM ne répond pas, et servir de comparaison (expérience E1).
 
-Trois fonctions sont PROVISOIRES : faits (étape 5.1), rédaction et vérification (étape 5.2). Elles n'inventent
-aucun résultat : elles rendent une réponse vide, avec une alerte.
+Deux fonctions sont PROVISOIRES : rédaction et vérification (étape 5.2). Elles n'inventent aucun résultat :
+elles rendent une réponse vide, avec une alerte.
 """
 from __future__ import annotations
 
@@ -80,10 +80,6 @@ def evaluer(etat: Etat, services: Services) -> dict:
 
 # ---------------------------------------------------------------- provisoire
 
-def faits_provisoires(etat: Etat, services: Services) -> dict:
-    return {"faits": [], "alertes": ["PROVISOIRE : aucun fait calculé, prévu à l'étape 5.1."]}
-
-
 def rediger_provisoire(etat: Etat, services: Services) -> dict:
     section = Section(titre_section="Texte provisoire", faits_utilises=[],
                       paragraphes=["Le circuit des agents fonctionne. Le texte du rapport sera écrit plus tard."])
@@ -104,8 +100,7 @@ def publier(etat: Etat, services: Services) -> dict:
     return {"statut": "publie", "message": "Approuvé par l'humain.", "chemins": {"approbation": chemin.name}}
 
 
-AGENTS_PAR_DEFAUT = {"collecteur": collecter, "downscaler": corriger, "evaluateur": evaluer, "faits": faits_provisoires,
-                     "redacteur": rediger_provisoire, "verificateur": verifier_provisoire, "publication": publier}
+AGENTS_PAR_DEFAUT = {"collecteur": collecter, "downscaler": corriger, "evaluateur": evaluer, "redacteur": rediger_provisoire, "verificateur": verifier_provisoire, "publication": publier}
 
 
 def secours_downscaler(etat: Etat, services: Services) -> dict:

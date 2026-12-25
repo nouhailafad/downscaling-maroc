@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 4.4, livrée, à vérifier sous Windows
-- **Dernière étape validée :** 4.3, Downscaler
+- **Étape en cours :** 5.1, livrée, à vérifier sous Windows
+- **Dernière étape validée :** 4.4, situations difficiles
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** `python scripts/verifier_etape.py 4.4`
+- **Prochaine action :** `python scripts/verifier_etape.py 5.1`
 
 ## Données
 
@@ -36,8 +36,8 @@
 | 4.1 | Graphe et Superviseur | validée | 2026-12-25 | 299 réussis | vérifiée sous Windows ; Gemini : 12 demandes sur 12 |
 | 4.2 | Collecteur | validée | 2026-12-25 | 342 réussis | vérifiée sous Windows ; Gemini : sélection acceptée du premier coup |
 | 4.3 | Downscaler | validée | 2026-12-25 | 372 réussis | vérifiée sous Windows ; Gemini : QDM pour les deux variables |
-| 4.4 | Boucles et reprise | livrée | 2026-12-25 | 398 réussis | |
-| 5.1 | Faits et contrôle | à faire |  |  | |
+| 4.4 | Boucles et reprise | validée | 2026-12-25 | 398 réussis | vérifiée sous Windows : sept situations sur sept |
+| 5.1 | Faits et contrôle | livrée | 2026-12-25 | 492 réussis | |
 | 5.2 | Rédacteur et Vérificateur | à faire |  |  | |
 | 5.3 | PDF et approbation, **socle** | à faire |  |  | |
 | 6.1 | Choix, gel, calcul complet | à faire |  |  | |
@@ -55,6 +55,13 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 5.1, faits et contrôle
+- 192 faits pour tout le Maroc : 163 solides, 9 moyens, 20 fragiles. Premiers résultats avec cinq modèles.
+- SSP5-8.5, 2081-2100 : température maximale moyenne de +4,4 à +5,6 °C selon la zone ; pluie de −37 à −42 % hors du Sud, −9 mm dans le Sud.
+- La plus forte pluie en un jour est le point le plus incertain : les modèles ne s'accordent pas dans quatre zones sur six.
+- Le gardien refuse chiffres libres, calculs en mots, mauvais sens, mauvais contexte, faux accord et certitudes.
+- Le code écrit lui-même le point faible de la méthode choisie : le modèle de langage s'y était trompé.
 
 ### Étape 4.4, situations difficiles
 - Sept scénarios sur les vraies données : tous se terminent, avec les bonnes alertes, sans rien recalculer.
