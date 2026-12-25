@@ -50,6 +50,54 @@ villes:
   Ouarzazate: [30.92, -6.90]
   Laâyoune: [27.15, -13.20]
 
+# Villes reconnues dans une demande. Chacune est dans le rectangle de sa zone : un test le vérifie
+villes_par_zone:
+  rif_nord:
+    Tanger: [35.77, -5.80]
+    Tétouan: [35.57, -5.37]
+    Chefchaouen: [35.17, -5.27]
+    Larache: [35.19, -6.16]
+    Al Hoceïma: [35.25, -3.93]
+  casablanca_settat:
+    Casablanca: [33.57, -7.59]
+    Mohammedia: [33.69, -7.39]
+    Settat: [33.00, -7.62]
+    El Jadida: [33.25, -8.51]
+    Berrechid: [33.27, -7.59]
+    Khouribga: [32.88, -6.91]
+  marrakech_haut_atlas:
+    Marrakech: [31.63, -7.99]
+    Ouarzazate: [30.92, -6.90]
+    Chichaoua: [31.54, -8.76]
+    Demnate: [31.73, -7.00]
+  souss_massa:
+    Agadir: [30.42, -9.60]
+    Taroudant: [30.47, -8.88]
+    Tiznit: [29.70, -9.73]
+  oriental:
+    Oujda: [34.68, -1.91]
+    Berkane: [34.92, -2.32]
+    Taourirt: [34.41, -2.89]
+    Jerada: [34.31, -2.16]
+  sud_saharien:
+    Laâyoune: [27.15, -13.20]
+    Dakhla: [23.68, -15.96]
+    Boujdour: [26.13, -14.48]
+# Villes marocaines hors des six rectangles : la demande est refusée poliment
+villes_hors_zones:
+  Rabat: [34.02, -6.84]
+  Salé: [34.04, -6.80]
+  Kénitra: [34.26, -6.58]
+  Fès: [34.03, -5.00]
+  Meknès: [33.89, -5.55]
+  Safi: [32.30, -9.24]
+  Essaouira: [31.51, -9.77]
+  Béni Mellal: [32.34, -6.35]
+  Errachidia: [31.93, -4.42]
+  Guelmim: [28.99, -10.06]
+  Nador: [35.17, -2.93]
+  Smara: [26.74, -11.67]
+
 # sensibilite : réchauffement mondial approximatif pour un doublement du CO2 (littérature)
 modeles_candidats:
   IPSL-CM6A-LR:  {institut: IPSL,                sensibilite: 4.6}
@@ -115,7 +163,9 @@ limites:
   essais_modele: 2
   essais_methode: 2
   essais_redaction: 2
-  recursion_graphe: 25
+  essais_imprevu: 2            # erreurs non prévues, sur toute l'exécution
+  corrections_humaines: 1      # retours demandés par l'humain avant de trancher
+  recursion_graphe: 80         # pas du graphe. Le pire cas possible en demande moins : un test le vérifie
   memoire_go: 3.0
 
 llm:

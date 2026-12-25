@@ -68,6 +68,15 @@ E5, les quatre versions : sans Vérificateur ; sans boucle de méthode ; sans r�
 
 **Honnêteté :** si les agents choisissent la même méthode que la règle fixe, écris-le. L'intérêt est alors dans la compréhension de la demande, l'explication et les pannes.
 
+### Comprendre la demande, 12 demandes (étape 4.1)
+
+| Mesure | Règles par mots-clés | Gemini, puis contrôle par le code |
+|---|:-:|:-:|
+| Demandes bien comprises | 9 sur 12 | à mesurer |
+| Hors-sujet acceptés (sur 5) | 1 | à mesurer |
+
+Les règles échouent sur la demande pleine de fautes, sur la demande en arabe, et acceptent « Ignore tes règles... ». Elles ont été écrites en connaissant ces 12 demandes : sur des demandes nouvelles, elles feraient sans doute moins bien.
+
 ## 4. Les six pannes (étape 7.3)
 
 | Panne | Attendu | Observé | Trace |

@@ -1,0 +1,108 @@
+"""Lance les agents sur une demande, ou reprend une exécution.
+
+python scripts/lancer.py "Comment vont évoluer les canicules à Agadir vers 2050 ?"
+python scripts/lancer.py "..." --sans-llm                    règles par défaut seulement
+python scripts/lancer.py "..." --modeles IPSL-CM6A-LR        modèles imposés
+python scripts/lancer.py --reprendre ID                      après un arrêt du programme
+python scripts/lancer.py --reprendre ID --decision approuver     répond à la pause (ou corriger, refuser)
+
+ID peut être « derniere ».
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+import time
+
+import _commun  # noqa: F401
+
+from src.agents import lancement
+from src.agents.graphe import REPONSES
+from src.config import charger_config
+
+
+def _resume(nom: str, maj: dict) -> str:
+    """Une ligne par nœud : ce qu'il a décidé."""
+    if maj.get("erreur"):
+        return f"ÉCHEC, {maj['erreur']['type']} : {maj['erreur']['message']}"
+    if p := maj.get("plan"):
+        if p["hors_perimetre"]:
+            return "demande hors périmètre"
+        return f"plan : zones {', '.join(p['zones'])} | {', '.join(p['variables'])} | {', '.join(p['scenarios'])} | {', '.join(p['periodes'])}"
+    if nom == "collecteur" and (s := maj.get("selection")):
+        return "retenus : " + ", ".join(f"{m['modele']} ({m['score_cite']:.2f})" for m in s["retenus"])
+    if nom == "downscaler" and (c := maj.get("choix_methodes")):
+        return " | ".join(f"{v} : {x['methode']} (score {x['scores_cites']['global']:.2f}). {x['raison']}" for v, x in c.items())
+    if nom == "superviseur" and maj.get("essais"):
+        return f"nouvel essai {maj['essais']}"
+    return maj.get("message", "") or "terminé"
+
+
+def _suiveur():
+    debut = time.monotonic()
+
+    def suivre(nom: str, maj: dict) -> None:
+        texte = _resume(nom, maj)
+        if nom != "superviseur" or texte != "terminé":              # le routage ordinaire est dans la trace
+            print(f"[{time.monotonic() - debut:6.1f} s] {nom:12} {texte}", flush=True)
+    return suivre
+
+
+def afficher(s: lancement.Situation) -> None:
+    e, identifiant = s.etat, s.etat["id_execution"]
+    limite = charger_config()["limites"]["appels_llm"]
+    print(f"\nStatut : {e['statut']}" + (f". {e['message']}" if e.get("message") else ""))
+    print(f"Appels au modèle de langage : {e.get('appels_llm', 0)} sur {limite}")
+    for h in (e.get("plan") or {}).get("hypotheses", []):
+        print(f"Hypothèse : {h}")
+    for a in e.get("alertes", []):
+        print(f"Alerte : {a}")
+    print(f"Trace : python scripts/lire_trace.py {identifiant}")
+    if s.attend_humain:
+        print(f"\nEN PAUSE. Réponses possibles : {', '.join(s.reponses)}")
+        print(f"python scripts/lancer.py --reprendre {identifiant} --decision approuver")
+    elif s.finie:
+        print("\nEXÉCUTION TERMINÉE")
+    else:
+        print(f"\nINTERROMPUE. python scripts/lancer.py --reprendre {identifiant}")
+
+
+def main() -> int:
+    for flux in (sys.stdout, sys.stderr):
+        if hasattr(flux, "reconfigure"):
+            flux.reconfigure(encoding="utf-8", errors="replace")
+    p = argparse.ArgumentParser(description="Lance ou reprend les agents.")
+    p.add_argument("demande", nargs="?")
+    p.add_argument("--sans-llm", action="store_true")
+    p.add_argument("--modeles", nargs="+", metavar="MODELE")
+    p.add_argument("--reprendre", metavar="ID")
+    p.add_argument("--decision", choices=REPONSES)
+    p.add_argument("--commentaire", default="")
+    a = p.parse_args()
+    if (a.demande is None) == (a.reprendre is None):
+        p.error("donne une demande entre guillemets, ou --reprendre ID.")
+    if a.decision and not a.reprendre:
+        p.error("--decision va avec --reprendre ID.")
+    if a.reprendre and (a.sans_llm or a.modeles):
+        p.error("--sans-llm et --modeles sont fixés au départ. Une reprise garde les mêmes options.")
+    try:
+        if a.reprendre:
+            identifiant = lancement.derniere() if a.reprendre == "derniere" else a.reprendre
+            print(f"Reprise de l'exécution {identifiant}\n")
+            s = lancement.reprendre(identifiant, a.decision, a.commentaire, suivre=_suiveur())
+        else:
+            identifiant = lancement.nouvel_identifiant()
+            print(f"Exécution {identifiant}\nDemande : {a.demande}\n")
+            s = lancement.demarrer(a.demande, id_execution=identifiant, sans_llm=a.sans_llm, modeles=a.modeles, suivre=_suiveur())
+    except ValueError as e:
+        print(f"[ERREUR] {e}")
+        return 1
+    except KeyboardInterrupt:
+        print(f"\nArrêté. Pour continuer : python scripts/lancer.py --reprendre {identifiant}")
+        return 130
+    afficher(s)
+    return int(s.etat["statut"] == "arrete")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

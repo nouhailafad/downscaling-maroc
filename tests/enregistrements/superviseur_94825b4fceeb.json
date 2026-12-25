@@ -1,0 +1,7 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "tokens": 1207,
+ "utilisateur": "<donnees>\nDemande : koman va evolué la tanpérature a ouajda ver 2100\nDonnées disponibles localement : 8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2041-2060', '2081-2100']\n</donnees>\nProduis le plan.",
+ "reponse": "{\"hors_perimetre\": false, \"raison_hors_perimetre\": \"\", \"zones\": [\"oriental\"], \"variables\": [\"tasmax\"], \"scenarios\": [\"ssp245\", \"ssp585\"], \"periodes\": [\"2081-2100\"], \"indicateurs\": [\"TXmoy\", \"TXx\", \"TX35\", \"VCJ\"], \"etapes\": [\"collecter\", \"corriger\", \"evaluer\", \"rediger\", \"verifier\"], \"hypotheses\": [\"Aucun scénario précisé : les deux sont étudiés.\"], \"justification\": \"Oujda correspond à la zone oriental. La demande porte sur la température et l'horizon 2100 correspond à la période 2081-2100.\"}"
+}

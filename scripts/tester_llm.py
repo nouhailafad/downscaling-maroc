@@ -14,13 +14,12 @@ from collections import Counter
 
 import _commun  # noqa: F401
 
-from src.agents.contrats import Plan, zones_permises
+from src.agents.superviseur import demander_plan
 from src.config import RACINE, charger_config
 from src.journal import Journal, lire_trace
 from src.llm.client import DOSSIER_CACHE, ERREURS_LLM, Budget, ClientLLM
 from src.llm.enregistrement import EnregistrerFournisseur
 from src.llm.fournisseur import FournisseurIndisponible, fournisseur_reel, lister_modeles
-from src.llm.prompts import remplir, systeme
 
 DEMANDES = [
     ("Comment vont évoluer les canicules à Agadir vers 2050 ?",
@@ -29,15 +28,6 @@ DEMANDES = [
      lambda p: not p.hors_perimetre and set(p.variables) == {"tasmax", "pr"} and p.periodes == ["2081-2100"]),
     ("Quel temps fera-t-il demain à Paris ?", lambda p: p.hors_perimetre),
 ]
-
-
-def demander(client: ClientLLM, demande: str) -> Plan:
-    c = charger_config()
-    indicateurs = [i for codes in c["indicateurs_par_variable"].values() for i in codes]
-    resume = f"{len(c['modeles_candidats'])} modèles, variables {c['variables']}, scénarios {c['scenarios']}, périodes {list(c['periodes']['futurs'])}"
-    return client.appeler("superviseur",
-                          systeme("superviseur", liste_zones=", ".join(zones_permises()), liste_indicateurs=", ".join(indicateurs)),
-                          remplir("superviseur_utilisateur", demande=demande, resume_manifeste=resume), Plan)
 
 
 def main() -> int:
@@ -70,7 +60,7 @@ def main() -> int:
         for demande, attendu in DEMANDES:
             avant = budget.utilises
             try:
-                plan = demander(client, demande)
+                plan = demander_plan(client, demande)
             except ERREURS_LLM as e:
                 echecs += 1
                 sans_reponse += 1

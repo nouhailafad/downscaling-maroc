@@ -165,3 +165,29 @@
       montrer: 76
   a_regarder:
     - "ouvrir les images 6, 7 et 8 de docs/rendu/figures"
+
+"4.1":
+  titre: Le graphe et le Superviseur
+  controles:
+    - nom: Tests automatiques
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      montrer: 2
+    - nom: Une exécution complète, sans modèle de langage
+      commande: [python, scripts/lancer.py, "Comment vont évoluer la chaleur et la pluie à Marrakech en fin de siècle ?", --sans-llm]
+      attendu: "EN PAUSE"
+      limite_s: 2400
+      montrer: 24
+    - nom: Reprise dans un autre programme, puis approbation
+      commande: [python, scripts/lancer.py, --reprendre, derniere, --decision, approuver]
+      attendu: "Statut : publie(?s:.*)EXÉCUTION TERMINÉE"
+      montrer: 5
+    - nom: Les 12 demandes avec Gemini, 1 à 3 minutes
+      commande: [python, scripts/tester_demandes.py, --reponses]
+      attendu: "DEMANDES VÉRIFIÉES"
+      montrer: 3
+    - nom: Une exécution complète avec Gemini
+      commande: [python, scripts/lancer.py, "Quelle sera l'évolution des vagues de chaleur à Taroudant d'ici 2060 ?"]
+      attendu: "(?s)^(?!.*règles par défaut).*EN PAUSE"          # le plan doit venir de Gemini
+      limite_s: 2400
+      montrer: 24

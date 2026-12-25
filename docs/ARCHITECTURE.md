@@ -27,7 +27,10 @@ Petit : des chemins et des résumés, jamais des tableaux de données.
 | `faits` | liste de `Fait` | Code |
 | `brouillon` | section → texte avec étiquettes | Rédacteur |
 | `verification` | `GrilleVerification` | Vérificateur |
-| `essais` | boucle → nombre | Code |
+| `essais` | boucle → nombre : `modele`, `methode`, `redaction`, `imprevu`, `humain` | Code |
+| `modeles_casses` | liste, on ajoute sans effacer | Collecteur, Downscaler |
+| `erreur` | étape, type, message | Code, quand un nœud échoue |
+| `statut`, `message`, `options` | textes | Code |
 | `appels_llm` | entier | Client LLM |
 | `alertes` | liste, on ajoute sans effacer | Tous |
 | `decision_humaine` | `approuver`, `corriger`, `refuser` | Humain |
@@ -65,18 +68,19 @@ Les champs exacts sont dans la ligne « Schéma » de chaque prompt de `src/llm/
 | Formule d'accord présente pour un fait incertain | |
 | Toutes les limites de `PROJECT_SPEC.md` présentes | |
 
-## 5. Routage du Superviseur
+## 5. Routage du Superviseur (`src/agents/superviseur.py`)
 
 ```text
-si appels_llm >= limite                    → FIN, alerte « budget »
-si pas de plan                             → plan par LLM, sinon plan standard
+si un nœud a échoué                        → IMPRÉVU : réessayer, secours avec alerte, ou FIN
+si pas de plan                             → plan par LLM, contrôlé ; sinon plan par mots-clés, avec alerte
 si plan hors périmètre                     → FIN avec une réponse polie
 si pas de sélection                        → COLLECTEUR
 si un modèle retenu est cassé
-    et essais.modele < 2                   → COLLECTEUR (remplaçant)
+    et essais.modele < 2                   → COLLECTEUR (remplaçant), la suite est refaite
     sinon, 3 modèles valides ou plus       → continuer, alerte « ensemble réduit »
     sinon                                  → FIN avec un message clair
-si une variable est sans méthode
+si aucune méthode choisie                  → DOWNSCALER
+si une variable reste sans méthode
     et essais.methode < 2                  → DOWNSCALER
     sinon                                  → méthode de repli, alerte
 si pas de bilan                            → EVALUATEUR
@@ -85,14 +89,18 @@ si pas de brouillon                        → REDACTEUR
 si brouillon non vérifié                   → VERIFICATEUR
 si erreurs et essais.redaction < 2         → REDACTEUR
 sinon                                      → APPROBATION (pause humaine)
+    approuver → PUBLICATION   corriger → REDACTEUR, une fois   refuser → FIN
 ```
 Chaque branche se termine. Les compteurs augmentent **dans l'état**, jamais dans une variable du module.
+Le premier passage dans un agent n'est pas un « essai » : on compte seulement les nouveaux.
+Budget LLM épuisé : l'exécution continue avec les règles par défaut et une alerte (D39).
 
 ## 6. LangGraph : ce qui a été testé
 - `langgraph` 1.3.5, `langgraph-checkpoint-sqlite` 3.2.0.
 - `StateGraph`, `Command(goto=..., update=...)`, `interrupt(...)`, `Command(resume=...)`, `SqliteSaver(sqlite3.connect(chemin, check_same_thread=False))`.
 - L'identifiant d'exécution est le `thread_id`. La reprise marche depuis un autre programme.
 - **Piège :** à la reprise après `interrupt`, le nœud est rejoué **depuis son début**. Les écritures vont dans le nœud suivant.
+- `durability="sync"` : l'état est sur le disque avant que le nœud suivant démarre. Testé en tuant le programme.
 
 ## 7. Cache des calculs
 Avant un calcul, le code fabrique une empreinte : modèle, variable, scénario, période, méthode, réglages, version du code, mode de données. Même empreinte : résultat réutilisé. Les résultats synthétiques et réels ne se mélangent jamais.
@@ -105,7 +113,7 @@ src/
   donnees/   unites  grilles  chargement  qualite  manifeste  masques  preparation  notation
   science/   methodes  qdm_manuel  metriques  execution  validation  bcsd  indices  incertitude
   llm/       fournisseur  client  prompts/
-  agents/    contrats  etat  graphe  superviseur  collecteur  downscaler  evaluateur  redacteur  verificateur
+  agents/    contrats  etat  demandes  regles  graphe  lancement  superviseur  collecteur  downscaler  evaluateur  redacteur  verificateur
   rapport/   faits  controle  figures  cartes  pdf
   mcp_serveur.py
 app.py                    interface Streamlit

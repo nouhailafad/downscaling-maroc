@@ -33,6 +33,8 @@ python scripts/corriger.py                 # corrige un modèle avec EQM et QDM
 python scripts/valider.py                  # scores et barrières de chaque méthode
 python scripts/installer_bcsd.py           # environnement séparé de BCSD
 python scripts/calculer_changements.py     # indicateurs, changements futurs et cartes
+python scripts/lancer.py "ta question"      # lance les agents ; --sans-llm : règles seulement
+python scripts/tester_demandes.py          # le Superviseur comprend-il 12 demandes ?
 python scripts/essai_rapide.py             # une correction complète sur un modèle
 python scripts/tester_llm.py               # trois vraies demandes à Gemini
 python scripts/lire_trace.py               # ce que les agents ont fait

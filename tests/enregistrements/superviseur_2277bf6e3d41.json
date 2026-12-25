@@ -1,0 +1,7 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "tokens": 1227,
+ "utilisateur": "<donnees>\nDemande : كيف ستتغير الأمطار في أكادير حوالي سنة 2050؟\nDonnées disponibles localement : 8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2041-2060', '2081-2100']\n</donnees>\nProduis le plan.",
+ "reponse": "{\"hors_perimetre\": false, \"raison_hors_perimetre\": \"\", \"zones\": [\"souss_massa\"], \"variables\": [\"pr\"], \"scenarios\": [\"ssp245\", \"ssp585\"], \"periodes\": [\"2041-2060\"], \"indicateurs\": [\"PRtot\", \"R1\", \"CDD\", \"RX1\"], \"etapes\": [\"collecter\", \"corriger\", \"evaluer\", \"rediger\", \"verifier\"], \"hypotheses\": [\"Aucun scénario précisé : les deux sont étudiés.\"], \"justification\": \"La demande en arabe concerne les précipitations (Amṭār) à Agadir autour de 2050. Agadir appartient à la zone souss_massa et l'année 2050 correspond à la période 2041-2060.\"}"
+}

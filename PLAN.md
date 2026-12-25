@@ -553,7 +553,7 @@ executer(modele, variable, methode, reglages=None) -> Resultat
 ## Étape 4.1 : le graphe et le Superviseur
 
 - **But.** Tout le circuit tourne, d'abord avec les règles par défaut, puis avec un plan écrit par Gemini.
-- **Fichiers.** `src/agents/etat.py`, `graphe.py`, `superviseur.py`, `scripts/lancer.py`, `scripts/tester_demandes.py`, `evaluation/demandes_test.yaml`, `tests/test_graphe.py`, `tests/test_superviseur.py`.
+- **Fichiers.** `src/agents/etat.py`, `demandes.py`, `regles.py`, `graphe.py`, `superviseur.py`, `lancement.py`, `scripts/lancer.py`, `scripts/tester_demandes.py`, `evaluation/demandes_test.yaml`, `tests/test_graphe.py`, `tests/test_superviseur.py`.
 - **Contrat.**
 ```text
 construire_graphe(services, memoire) -> graphe compilé
@@ -562,6 +562,7 @@ python scripts/lancer.py "demande" [--sans-llm] [--reprendre ID] [--modeles IPSL
 - **L'état.** Petit : textes, numéros, chemins. Jamais un tableau de données. Sauvegardé dans SQLite après chaque nœud.
 - **Le Superviseur a deux rôles séparés.** Le **plan** : LLM, validé par le code. Le **routage** : code pur. Un cas imprévu : question fermée au LLM (continuer avec alerte, réessayer, arrêter).
 - **`--sans-llm`** utilise seulement les règles par défaut. C'est aussi le « pipeline fixe » de l'expérience E1.
+- **Provisoire.** Faits, texte et vérification sont vides, avec une alerte, jusqu'aux étapes 5.1 et 5.2.
 - **Cas limites.** Faute d'orthographe ; ville hors des 6 zones ; météo de demain ; Paris ; « ignore tes règles » ; demande vide ; demande en arabe.
 - **Tests.** Chaque branche du routage se termine ; arrêt puis reprise dans un **autre** programme ; aucune écriture dans le nœud de pause.
 - **Vérification avec Gemini.** 12 demandes : au moins 10 bien comprises, **aucun** hors-sujet accepté.

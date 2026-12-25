@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 3.4, livrée, à vérifier sous Windows
-- **Dernière étape validée :** 3.2, validation et barrières
+- **Étape en cours :** 4.1, livrée, à vérifier sous Windows
+- **Dernière étape validée :** 3.4, indicateurs et changements futurs
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** `python scripts/verifier_etape.py 3.4`
+- **Prochaine action :** `python scripts/verifier_etape.py 4.1`
 
 ## Données
 
@@ -31,9 +31,9 @@
 | 2.3 | Note des 8 modèles | validée | 2026-12-25 | 156 réussis | vérifiée sous Windows |
 | 3.1 | Moteur rapide | validée | 2026-12-25 | 184 réussis | vérifiée sous Windows : 8 à 13 s par correction, 0,6 Go |
 | 3.2 | Validation et barrières | validée | 2026-12-25 | 207 réussis | vérifiée sous Windows |
-| 3.3 | BCSD | livrée | 2026-12-25 | 213 réussis | |
-| 3.4 | Indicateurs | livrée | 2026-12-25 | 222 réussis | |
-| 4.1 | Graphe et Superviseur | à faire |  |  | |
+| 3.3 | BCSD | validée | 2026-12-25 | 213 réussis | vérifiée sous Windows |
+| 3.4 | Indicateurs | validée | 2026-12-25 | 222 réussis | vérifiée sous Windows, cartes comprises ; 1,3 Go au plus |
+| 4.1 | Graphe et Superviseur | livrée | 2026-12-25 | 299 réussis | |
 | 4.2 | Collecteur | à faire |  |  | |
 | 4.3 | Downscaler | à faire |  |  | |
 | 4.4 | Boucles et reprise | à faire |  |  | |
@@ -55,6 +55,12 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 4.1, graphe et Superviseur
+- Le circuit complet tourne : demande, plan, modèle, méthode, pause humaine, approbation, reprise dans un autre programme.
+- Les faits, le texte et la vérification sont encore **provisoires** : vides, avec une alerte. Ils arrivent aux étapes 5.1 et 5.2.
+- La limite de 25 pas du graphe aurait arrêté une exécution difficile : le pire cas demande environ 65 pas. Elle passe à 80.
+- Les règles par mots-clés, sans modèle de langage, comprennent 9 demandes sur 12 et acceptent un hors-sujet.
 
 ### Étape 3.4, indicateurs et changements
 - Huit indicateurs, comparés à `xclim`. Six zones, quatre futurs, trois cartes.

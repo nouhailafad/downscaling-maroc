@@ -1,0 +1,7 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "tokens": 1248,
+ "utilisateur": "<donnees>\nDemande : Est-ce qu'il va pleuvoir demain à Casablanca ?\nDonnées disponibles localement : 8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2041-2060', '2081-2100']\n</donnees>\nProduis le plan.",
+ "reponse": "{\n  \"hors_perimetre\": true,\n  \"raison_hors_perimetre\": \"La demande concerne la météo de demain (prévision à court terme), alors que le rapport climatique porte sur des projections à long terme (2041-2100).\",\n  \"zones\": [\n    \"casablanca_settat\"\n  ],\n  \"variables\": [\n    \"pr\"\n  ],\n  \"scenarios\": [],\n  \"periodes\": [],\n  \"indicateurs\": [],\n  \"etapes\": [\n    \"collecter\",\n    \"corriger\",\n    \"evaluer\",\n    \"rediger\",\n    \"verifier\"\n  ],\n  \"hypotheses\": [],\n  \"justification\": \"Casablanca est bien dans la zone casablanca_settat et la pluie correspond à la variable pr, mais la demande est une prévision météorologique à court terme ('demain'), ce qui est hors périmètre pour un rapport climatique.\"\n}"
+}

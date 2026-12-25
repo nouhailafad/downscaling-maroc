@@ -1,0 +1,7 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "tokens": 1321,
+ "utilisateur": "<donnees>\nDemande : Comment va évoluer la pluie à Fès vers 2050 ?\nDonnées disponibles localement : 8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2041-2060', '2081-2100']\n</donnees>\nProduis le plan.",
+ "reponse": "{\"hors_perimetre\": true, \"raison_hors_perimetre\": \"La ville de F\\u00e8s n'est incluse dans aucune des zones autoris\\u00e9es.\", \"zones\": [], \"variables\": [\"pr\"], \"scenarios\": [\"ssp245\", \"ssp585\"], \"periodes\": [\"2041-2060\"], \"indicateurs\": [\"PRtot\", \"R1\", \"CDD\", \"RX1\"], \"etapes\": [\"collecter\", \"corriger\", \"evaluer\", \"rediger\", \"verifier\"], \"hypotheses\": [\"F\\u00e8s est en dehors du p\\u00e9rim\\u00e8tre g\\u00e9ographique des zones autoris\\u00e9es.\", \"Aucun sc\\u00e9nario pr\\u00e9cis\\u00e9 : les deux sont \\u00e9tudi\\u00e9s.\"], \"justification\": \"F\\u00e8s n'appartient \\u00e0 aucune des zones g\\u00e9ographiques d\\u00e9finies dans les options autoris\\u00e9es.\"}"
+}

@@ -1,0 +1,7 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "tokens": 1272,
+ "utilisateur": "<donnees>\nDemande : Compare la pluie et la chaleur à Tanger et à Laâyoune à la fin du siècle.\nDonnées disponibles localement : 8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2041-2060', '2081-2100']\n</donnees>\nProduis le plan.",
+ "reponse": "{\"hors_perimetre\": false, \"raison_hors_perimetre\": \"\", \"zones\": [\"rif_nord\", \"sud_saharien\"], \"variables\": [\"tasmax\", \"pr\"], \"scenarios\": [\"ssp245\", \"ssp585\"], \"periodes\": [\"2081-2100\"], \"indicateurs\": [\"TXmoy\", \"TXx\", \"TX35\", \"VCJ\", \"PRtot\", \"R1\", \"CDD\", \"RX1\"], \"etapes\": [\"collecter\", \"corriger\", \"evaluer\", \"rediger\", \"verifier\"], \"hypotheses\": [\"Aucun scénario précis n'est mentionné pour la comparaison : les deux sont inclus.\", \"Tous les indicateurs de chaleur et de pluie sont retenus pour comparer les deux villes.\"], \"justification\": \"Tanger est dans le rif_nord et Laâyoune est dans le sud_saharien. La demande concerne la pluie (pr) et la chaleur (tasmax) à la fin du siècle (2081-2100).\"}"
+}

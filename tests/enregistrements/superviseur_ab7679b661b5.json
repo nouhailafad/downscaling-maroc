@@ -1,0 +1,7 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "tokens": 1166,
+ "utilisateur": "<donnees>\nDemande : Dois-je planter des oliviers à Marrakech l'année prochaine ?\nDonnées disponibles localement : 8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2041-2060', '2081-2100']\n</donnees>\nProduis le plan.",
+ "reponse": "{\"hors_perimetre\": true, \"raison_hors_perimetre\": \"La demande concerne une décision agricole individuelle (\\\"Dois-je planter des oliviers\\\") pour l'année prochaine, ce qui est hors périmètre des rapports climatiques à long terme.\", \"zones\": [], \"variables\": [], \"scenarios\": [], \"periodes\": [], \"indicateurs\": [], \"etapes\": [], \"hypotheses\": [], \"justification\": \"La question pose sur une décision à prendre à la place de l'utilisateur pour l'année prochaine, ce qui ne relève pas d'une analyse climatique par zone et par période future lointaine.\"}"
+}

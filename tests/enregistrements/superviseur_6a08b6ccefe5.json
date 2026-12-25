@@ -1,0 +1,7 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "tokens": 1231,
+ "utilisateur": "<donnees>\nDemande : Quelle sera la chaleur à Marrakech en 2050 avec des émissions très fortes ?\nDonnées disponibles localement : 8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2041-2060', '2081-2100']\n</donnees>\nProduis le plan.",
+ "reponse": "{\"hors_perimetre\": false, \"raison_hors_perimetre\": \"\", \"zones\": [\"marrakech_haut_atlas\"], \"variables\": [\"tasmax\"], \"scenarios\": [\"ssp585\"], \"periodes\": [\"2041-2060\"], \"indicateurs\": [\"TXmoy\", \"TXx\", \"TX35\", \"VCJ\"], \"etapes\": [\"collecter\", \"corriger\", \"evaluer\", \"rediger\", \"verifier\"], \"hypotheses\": [\"Marrakech appartient à la zone marrakech_haut_atlas.\", \"Émissions très fortes correspondent au scénario ssp585.\", \"2050 correspond à la période 2041-2060.\", \"La chaleur correspond à la variable tasmax.\"], \"justification\": \"La demande concerne la chaleur à Marrakech pour l'année 2050 sous des émissions très fortes.\"}"
+}

@@ -41,6 +41,10 @@
 | D35 | BCSD, pluie : passé et futur prédits ensemble, puis passé ramené à une moyenne de 1 | Futur prédit seul : une pluie divisée par deux donne un rapport de 1,0 | Le changement reste affaibli : barrière |
 | D36 | Quatre quantiles très hauts ajoutés : 99 ; 99,5 ; 99,8 ; 99,95 % | Avec 50 niveaux, un tiers de la pluie du Sud disparaissait (24 mm par an au lieu de 37) et la pluie maximale annuelle était trop faible de 20 %. Défaut vu sur le passé, en comparant avec ERA5 | EQM déforme un peu plus le futur ; QDM s'améliore sur les cinq modèles essayés |
 | D37 | `CDD` compté par année civile, et non de septembre à août | La saison sèche va de mai à octobre : couper au 1er septembre raccourcit la série dans les six zones, jusqu'à 29 jours | Une série à cheval sur le 31 décembre est coupée |
+| D38 | Limite du graphe : 80 pas au lieu de 25 | Chaque agent rend la main au Superviseur, donc deux pas par agent. Si toutes les boucles vont au bout, il faut environ 65 pas : avec 25, l'exécution s'arrêtait sans rapport | Une vraie boucle infinie serait coupée un peu plus tard ; les compteurs l'empêchent déjà |
+| D39 | Budget LLM épuisé : les règles par défaut finissent le travail, au lieu d'arrêter l'exécution | Les calculs ne dépendent pas du LLM ; un rapport avec une alerte est plus utile qu'aucun rapport | Un texte moins riche |
+| D40 | Le code contrôle les villes du plan, avec la liste de `config.yaml` | Un plan de forme correcte peut oublier une ville, ou accepter Fès, qui n'est dans aucune zone | Une liste de 37 villes à tenir à jour |
+| D41 | Une étape qui échoue sans règle prévue : question fermée au LLM, mais le code garde le dernier mot | Le LLM ne peut ni réessayer sans fin, ni continuer sans résultat de secours | Un prompt de plus |
 
 ## À décider
 

@@ -97,6 +97,6 @@ def test_variable_oubliee_refusee():
 
 def test_tous_les_prompts_se_lisent():
     noms = [p.stem for p in DOSSIER.glob("*.md")]
-    assert len(noms) == 14
+    assert len(noms) == 15
     for n in noms:
         remplir(n, **{v: "x" for v in variables(n)})
