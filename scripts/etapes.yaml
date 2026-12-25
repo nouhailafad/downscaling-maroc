@@ -292,3 +292,41 @@
       commande: [python, scripts/tester_collecteur.py, --reponses]
       attendu: "COLLECTEUR VÉRIFIÉ"
       montrer: 3
+
+"5.2":
+  titre: Le Rédacteur et le Vérificateur
+  controles:
+    - nom: Tests automatiques
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      montrer: 2
+    - nom: Un vrai rapport écrit par Gemini
+      commande: [python, scripts/lancer.py, "Comment vont évoluer la chaleur et la pluie dans le Souss ?"]
+      attendu: "sections : .*agent(?s:.*)EN PAUSE"
+      limite_s: 3600
+      montrer: 22
+    - nom: Le texte du rapport
+      commande: [python, scripts/montrer_rapport.py]
+      attendu: "RAPPORT COMPLET"
+      montrer: 3
+    - nom: Le même texte avec les étiquettes
+      commande: [python, scripts/montrer_rapport.py, --etiquettes]
+      attendu: "== resume"
+      montrer: 2
+    - nom: Ce que le gardien et le Vérificateur ont refusé
+      commande: [python, scripts/lire_trace.py, --type, boucle, --complet]
+      attendu: "Exécution"
+      montrer: 2
+    - nom: Un rapport saboté, qui s'en aperçoit
+      commande: [python, scripts/tester_redaction.py]
+      attendu: "RELECTURE VÉRIFIÉE"
+      montrer: 10
+    - nom: Un second rapport, sur la chaleur seulement
+      commande: [python, scripts/lancer.py, "Comment vont évoluer les canicules à Agadir vers 2050 ?"]
+      attendu: "sections : .*agent(?s:.*)EN PAUSE"
+      limite_s: 3600
+      montrer: 12
+    - nom: Son texte
+      commande: [python, scripts/montrer_rapport.py]
+      attendu: "RAPPORT COMPLET"
+      montrer: 3

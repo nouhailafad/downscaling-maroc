@@ -257,7 +257,7 @@ On n'abandonne **jamais** : le contrôle des chiffres, l'approbation humaine, le
 |---|---|---|---|
 | Q1 | À quelle heure faut-il rendre samedi, et sous quelle forme ? | Vendredi matin | Tout est prêt samedi à 18 h |
 | Q2 | Quel contour pour « Maroc entier », et qu'attend l'université pour les limites du Sud ? | 2.2 | « Maroc entier » désactivé, les 6 zones suffisent |
-| Q3 | Durée de la soutenance, modèle de rapport imposé ? | 8.3 | 15 minutes, 12 diapositives, plan du guide |
+| Q3 | Durée de la soutenance, modèle de rapport imposé ? | 8.3 | **Répondu :** 30 minutes avec démonstration et questions ; aucun modèle imposé (D53) |
 | Q4 | Limite Gemini par jour, page « Rate limits » d'AI Studio ? | 1.3 | 25 appels au plus par exécution |
 
 # D. L'architecture visée
@@ -633,7 +633,7 @@ python scripts/lancer.py "demande" [--sans-llm] [--reprendre ID] [--modeles IPSL
 ## Étape 5.2 : le Rédacteur et le Vérificateur
 
 - **But.** Un texte clair pour un non-spécialiste, relu puis corrigé.
-- **Fichiers.** `src/agents/redacteur.py`, `verificateur.py`, prompts ajustés, `tests/test_redaction.py`.
+- **Fichiers.** `src/agents/redacteur.py`, `verificateur.py`, `src/rapport/trous.py`, `assemblage.py`, `scripts/montrer_rapport.py`, `tester_redaction.py`, prompts ajustés, `tests/test_redaction.py`.
 - **Cinq sections.** Température et canicules (200 mots), pluie et sécheresse (200), incertitude (150), méthode et limites (200), puis le résumé (120) **en dernier**, à partir des faits réellement utilisés. Une section sans objet n'est pas écrite.
 - **Les limites obligatoires** sont dans un encadré écrit par le code. Le LLM ne peut pas les oublier.
 - **Le Vérificateur.** Sept critères notés 0 ou 1 : scénario nommé, période et zone, incertitude dite, pas de certitude, pas de cause inventée, termes expliqués, langue claire.

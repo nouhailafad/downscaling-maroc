@@ -39,6 +39,8 @@ python scripts/tester_collecteur.py        # choix des 5 modèles, puis pannes s
 python scripts/tester_downscaler.py        # choix de la méthode de correction
 python scripts/scenarios.py                # sept situations difficiles
 python scripts/montrer_faits.py            # les nombres du rapport, et le gardien
+python scripts/montrer_rapport.py          # lire le rapport, avant le PDF
+python scripts/tester_redaction.py         # un rapport saboté est-il repéré ?
 python scripts/essai_rapide.py             # une correction complète sur un modèle
 python scripts/tester_llm.py               # trois vraies demandes à Gemini
 python scripts/lire_trace.py               # ce que les agents ont fait, et leur coût

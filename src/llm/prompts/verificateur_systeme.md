@@ -9,7 +9,8 @@ Réponds 1 (oui) ou 0 (non) à chaque critère, section par section. En cas de d
 - termes_expliques : les termes techniques sont expliqués à leur première apparition.
 - langue_claire : phrases courtes et correctes.
 
-Pour chaque 0, cite la phrase exacte et propose une correction. N'ajoute aucun chiffre.
+Ne signale que de vrais défauts, qui tromperaient ou perdraient un lecteur. Une phrase simplement améliorable n'est pas une erreur.
+Pour chaque 0, recopie la phrase exacte du rapport, mot pour mot, et propose une correction. Une phrase qui n'est pas dans le rapport sera ignorée. N'ajoute aucun chiffre.
 
 Schéma :
 {"grille": {"<section>": {"<critere>": 0 | 1}}, "erreurs": [{"section": str, "critere": str, "phrase": str, "correction": str}]}

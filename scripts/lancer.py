@@ -43,6 +43,11 @@ def _resume(nom: str, maj: dict) -> str:
     if nom == "faits" and maj.get("faits"):
         compte = Counter(f["etiquette"] for f in maj["faits"])
         return f"{len(maj['faits'])} faits : " + ", ".join(f"{n} {e.replace('_', ' ')}" for e, n in compte.items())
+    if nom == "redacteur" and maj.get("brouillon"):
+        return "sections : " + ", ".join(f"{s} ({x.get('auteur', '')})" for s, x in maj["brouillon"].items())
+    if nom == "verificateur" and (v := maj.get("verification")):
+        relu = f"relu par un second agent, critères {v['note']}" if v["relu"] else "contrôlé par le code seulement"
+        return f"{len(v['erreurs'])} erreur(s), {relu}"
     if nom == "superviseur" and maj.get("essais"):
         return f"nouvel essai {maj['essais']}"
     return maj.get("message", "") or "terminé"
@@ -69,6 +74,7 @@ def afficher(s: lancement.Situation) -> None:
         print(f"Alerte : {a}")
     print(f"Trace : python scripts/lire_trace.py {identifiant}")
     if s.attend_humain:
+        print("Lire le rapport : python scripts/montrer_rapport.py")
         print(f"\nEN PAUSE. Réponses possibles : {', '.join(s.reponses)}")
         print(f"python scripts/lancer.py --reprendre {identifiant} --decision approuver")
     elif s.finie:

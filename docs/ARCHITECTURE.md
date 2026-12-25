@@ -30,6 +30,7 @@ Petit : des chemins et des résumés, jamais des tableaux de données.
 | `essais` | boucle → nombre : `modele`, `methode`, `redaction`, `imprevu`, `humain` | Code |
 | `modeles_casses` | liste, on ajoute sans effacer | Collecteur, Downscaler |
 | `reglages_essayes` | variable → réglages, le dernier est à calculer | Downscaler |
+| `a_corriger` | erreurs que le Rédacteur doit traiter | Superviseur |
 | `erreur` | étape, type, message | Code, quand un nœud échoue |
 | `statut`, `message`, `options` | textes | Code |
 | `appels_llm` | entier | Client LLM |

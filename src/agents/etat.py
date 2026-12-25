@@ -39,6 +39,7 @@ class Etat(TypedDict, total=False):
     faits: list[dict] | None                         # contrats Fait
     brouillon: dict | None                           # section → contrat Section
     verification: dict | None                        # contrat GrilleVerification
+    a_corriger: list[dict] | None                    # erreurs que le Rédacteur doit traiter à son prochain passage
     decision_humaine: str | None                     # approuver, corriger, refuser
     commentaire_humain: str
     essais: Annotated[dict, completer]               # boucle → nombre de nouveaux essais

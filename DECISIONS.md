@@ -54,6 +54,9 @@
 | D48 | Les faits sont calculés sur les points des six zones, les cartes sur toute la terre | Six fois plus rapide. Écart mesuré avec IPSL : 0 pour la température, 0,5 point au plus pour la pluie | Une valeur de pluie peut différer d'une unité entre un fait et le tableau de l'étape 3.4. Le rapport n'utilise que les faits |
 | D49 | Le Rédacteur ne reçoit pas les valeurs, seulement le sens et le mode d'emploi de chaque fait | Il ne peut pas recopier un nombre qu'il n'a pas vu | Il ne peut pas comparer deux tailles ; le tableau du rapport le permet |
 | D50 | Un verbe de sens est obligatoire devant un fait clair, et interdit devant un fait dont le signe est incertain | « La pluie est de 38 % » ne veut rien dire ; « diminue de » serait faux si l'intervalle contient zéro | Des phrases un peu répétitives |
+| D51 | À la fin des essais, une section qui garde une erreur de nombre est remplacée par un texte écrit par le code | Un nombre faux ne doit pas arriver à l'humain, même signalé | Un style répétitif dans ce cas ; une alerte le dit |
+| D52 | Le gardien passe avant le Vérificateur ; s'il trouve une erreur, le modèle de langage n'est pas appelé | Une erreur de nombre est certaine et gratuite à trouver | Les défauts de style attendent le passage suivant |
+| D53 | Rapport écrit : environ 20 pages. Soutenance : 30 minutes, dont 10 à 12 de diapositives, 8 de démonstration, le reste en questions | Aucun modèle ni longueur imposés | À ajuster si le professeur précise |
 
 ## À décider
 

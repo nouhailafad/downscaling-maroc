@@ -2,8 +2,7 @@
 
 Deux usages : remplacer un agent quand le LLM ne répond pas, et servir de comparaison (expérience E1).
 
-Deux fonctions sont PROVISOIRES : rédaction et vérification (étape 5.2). Elles n'inventent aucun résultat :
-elles rendent une réponse vide, avec une alerte.
+Les faits, la rédaction et la vérification ont leur règle par défaut dans leur propre module.
 """
 from __future__ import annotations
 
@@ -11,7 +10,7 @@ import datetime
 import json
 from typing import TYPE_CHECKING
 
-from src.agents.contrats import CRITERES, BilanIncertitude, ChoixMethode, GrilleVerification, Section, SelectionModeles
+from src.agents.contrats import BilanIncertitude, ChoixMethode, SelectionModeles
 from src.agents.etat import Etat
 from src.config import charger_config
 from src.donnees.manifeste import lire_manifeste, statut_modele
@@ -73,23 +72,12 @@ def evaluer(etat: Etat, services: Services) -> dict:
     """Bilan minimal. La vraie mesure de l'incertitude, avec plusieurs modèles, arrive à l'étape 6.2."""
     seul = len(etat["selection"]["retenus"]) == 1
     texte = ("Un seul modèle mondial : l'écart entre modèles n'est pas mesuré." if seul
-             else "L'écart entre les modèles n'est pas encore mesuré.")
+             else "Les intervalles viennent des modèles seulement : l'effet de la méthode de correction n'est pas encore compté.")
     return {"bilan": BilanIncertitude(sources=[], messages_solides=[], messages_fragiles=[], avertissements=[texte]).model_dump(),
             "alertes": [] if seul else [texte]}
 
 
-# ---------------------------------------------------------------- provisoire
-
-def rediger_provisoire(etat: Etat, services: Services) -> dict:
-    section = Section(titre_section="Texte provisoire", faits_utilises=[],
-                      paragraphes=["Le circuit des agents fonctionne. Le texte du rapport sera écrit plus tard."])
-    return {"brouillon": {"provisoire": section.model_dump()}, "alertes": ["PROVISOIRE : texte sans contenu, prévu à l'étape 5.2."]}
-
-
-def verifier_provisoire(etat: Etat, services: Services) -> dict:
-    grille = GrilleVerification(grille={s: dict.fromkeys(CRITERES, 1) for s in etat["brouillon"]}, erreurs=[])
-    return {"verification": grille.model_dump(), "alertes": ["PROVISOIRE : texte non vérifié, prévu à l'étape 5.2."]}
-
+# ---------------------------------------------------------------- publication
 
 def publier(etat: Etat, services: Services) -> dict:
     """Après l'accord de l'humain seulement. Écrit la décision ; le PDF arrive à l'étape 5.3."""
@@ -100,7 +88,7 @@ def publier(etat: Etat, services: Services) -> dict:
     return {"statut": "publie", "message": "Approuvé par l'humain.", "chemins": {"approbation": chemin.name}}
 
 
-AGENTS_PAR_DEFAUT = {"collecteur": collecter, "downscaler": corriger, "evaluateur": evaluer, "redacteur": rediger_provisoire, "verificateur": verifier_provisoire, "publication": publier}
+AGENTS_PAR_DEFAUT = {"collecteur": collecter, "downscaler": corriger, "evaluateur": evaluer, "publication": publier}
 
 
 def secours_downscaler(etat: Etat, services: Services) -> dict:

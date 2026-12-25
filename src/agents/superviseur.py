@@ -77,7 +77,7 @@ class Decision:
 
 
 # Ce qui dépend des modèles retenus : à refaire si la liste change
-_A_REFAIRE = {"choix_methodes": None, "reglages_essayes": {}, "bilan": None, "faits": None, "brouillon": None, "verification": None}
+_A_REFAIRE = {"choix_methodes": None, "reglages_essayes": {}, "bilan": None, "faits": None, "brouillon": None, "verification": None, "a_corriger": None}
 
 
 def _fin(statut: str, message: str, **maj) -> Decision:
@@ -134,7 +134,7 @@ def router(etat: Etat) -> Decision:
     alertes = []
     if (erreurs := etat["verification"]["erreurs"]) and etat.get("decision_humaine") is None:
         if compteur := encore("redaction", "essais_redaction"):
-            return Decision("redacteur", f"{len(erreurs)} erreur(s) dans le texte", {**compteur, "verification": None})
+            return Decision("redacteur", f"{len(erreurs)} erreur(s) dans le texte", {**compteur, "verification": None, "a_corriger": erreurs})
         alertes = [f"{len(erreurs)} erreur(s) restent dans le texte après {limites['essais_redaction']} corrections."]
 
     decision = etat.get("decision_humaine")
@@ -144,7 +144,9 @@ def router(etat: Etat) -> Decision:
         return _fin("refuse", "Rapport refusé par l'humain. Rien n'est publié.")
     if decision == "corriger":
         if compteur := encore("humain", "corrections_humaines"):
-            return Decision("redacteur", "correction demandée par l'humain", {**compteur, "decision_humaine": None, "verification": None})
+            demande = [{"section": "*", "critere": "humain", "phrase": "", "origine": "humain",
+                        "correction": (etat.get("commentaire_humain") or "").replace("<", "‹").replace(">", "›") or "Rends le texte plus clair."}]
+            return Decision("redacteur", "correction demandée par l'humain", {**compteur, "decision_humaine": None, "verification": None, "a_corriger": demande})
         alertes = ["Correction refusée : le nombre de retours est atteint. Il faut approuver ou refuser."]
     return Decision("approbation", "à valider par un humain", {"statut": "attente", "decision_humaine": None, "alertes": alertes})
 

@@ -43,7 +43,7 @@ _COLLE = re.compile(rf"\b(?:{_HAUSSE}|{_BAISSE})\s+(?:\w+\s+){{0,1}}(?:de|d'|à)
 _NEGATION = re.compile(rf"\bn(?:e |')(?:\w+ )?(?:{_HAUSSE}|{_BAISSE})\s+(?:pas|plus|guère)\b", re.I)
 
 CERTITUDE = re.compile(r"\b(?:certainement|assurément|inévitabl\w*|inéluctabl\w*|sans (?:aucun )?doute|à coup sûr|il est (?:certain|sûr)|c'est (?:certain|sûr)|garanti\w*|va\b|vont\b)", re.I)
-PROBABILITE = re.compile(r"\bprobab\w*|\bchances? (?:sur|de|que)\b|\bintervalle de confiance\b", re.I)
+PROBABILITE = re.compile(r"(?<!pas une )(?<!pas des )(?<!pas de )\bprobab\w*|\bchances? (?:sur|de|que)\b|\bintervalle de confiance\b", re.I)
 FUTUR = re.compile(r"\b(?:sera|seront|fera|feront|aura|auront|ira|iront|deviendra|deviendront|\w+(?:era|eront|ira|iront|îtra|îtront|dra|dront|tra|tront))\b", re.I)
 _PAS_UN_FUTUR = {"environ", "opéra", "caméra", "extra", "ultra", "contra", "tira"}
 PRUDENCE = re.compile(r"\b(?:simulations?|modèles?|projections?)\b.{0,60}?\b(?:indiqu|montr|suggèr|projett|simul|donn|prévoi|s'accord|annonc)\w*|"
@@ -52,6 +52,9 @@ PRUDENCE = re.compile(r"\b(?:simulations?|modèles?|projections?)\b.{0,60}?\b(?:
 ACCORD_DIT = re.compile(r"\bmodèles (?:\w+ )?(?:s'accordent|sont d'accord|convergent|concordent)|\btous les modèles\b|\baccord (?:fort|clair|net|solide)\b", re.I)
 DESACCORD_DIT = re.compile(r"ne s'accordent pas|ne sont pas d'accord|divergent|désaccord|incertain\w*|incertitude|fragiles?|pas (?:solide|sûr|établi)\w*|contradictoires?", re.I)
 PLUPART_DITE = re.compile(r"la plupart|la majorité|majoritairement|avec prudence|prudence", re.I)
+EXAGERATION = re.compile(r"\bfidèlement\b|\bparfait\w*|\bexcellente?s?\b|\bsans (?:aucune )?erreur\b|\bimpeccable\w*", re.I)
+MOTS_NOMBRES = {"deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7, "huit": 8}
+NOMBRE_DE_MODELES = re.compile(rf"\b({'|'.join(MOTS_NOMBRES)}) (?:\w+ )?modèles\b", re.I)
 PLUSIEURS_MODELES = re.compile(r"\b(?:les|des|plusieurs|la plupart des|tous les|la majorité des) modèles\b(?! (?:mondiaux )?(?:ont|de langage))", re.I)
 
 _INDICATEURS = {
@@ -189,12 +192,14 @@ def _controler_phrase(phrase: str) -> list[tuple[str, str]]:
         sortie.append(("certitude", f"« {m[0].strip()} » présente le futur comme certain. Écris « les simulations indiquent »."))
     elif (futurs := [m[0] for m in FUTUR.finditer(phrase) if m[0].lower() not in _PAS_UN_FUTUR]) and not PRUDENCE.search(phrase):
         sortie.append(("certitude", f"« {futurs[0]} » présente le futur comme certain. Écris « les simulations indiquent »."))
+    if m := EXAGERATION.search(phrase):
+        sortie.append(("exageration", f"« {m[0]} » est trop fort : aucune méthode n'est parfaite."))
     if m := PROBABILITE.search(phrase):
         sortie.append(("probabilite", f"« {m[0].strip()} » : ces résultats ne sont pas des probabilités."))
     return sortie
 
 
-def controler_texte(sections: Mapping[str, Section], faits: Iterable[Fait]) -> list[Erreur]:
+def controler_texte(sections: Mapping[str, Section], faits: Iterable[Fait], n_modeles: int | None = None) -> list[Erreur]:
     """Toutes les erreurs du brouillon, avec la phrase exacte. Liste vide : le texte peut être relu."""
     connus, erreurs = {f.id: f for f in faits}, []
     motifs, c = _motifs(), charger_config()
@@ -210,6 +215,8 @@ def controler_texte(sections: Mapping[str, Section], faits: Iterable[Fait]) -> l
                     erreurs.append(Erreur(nom, regle, phrase, message))
                 for regle, message in _controler_phrase(phrase):
                     noter(regle, message)
+                if n_modeles is not None and any(MOTS_NOMBRES[m[1].lower()] != n_modeles for m in NOMBRE_DE_MODELES.finditer(phrase)):
+                    noter("nombre_de_modeles", "Le nombre de modèles est faux. Écris « les modèles », sans les compter.")
                 if seul and PLUSIEURS_MODELES.search(phrase):
                     noter("accord", "Un seul modèle est utilisé : ne parle pas de plusieurs modèles.")
                 inconnues = [x for x in ETIQUETTE.findall(phrase) if x not in connus]

@@ -1,0 +1,68 @@
+"""Le rapport à trous : un texte simple, écrit par le code, toujours correct.
+
+Il remplace le modèle de langage quand celui-ci ne répond pas, ou quand une section garde des erreurs de nombres.
+"""
+from __future__ import annotations
+
+from src.agents.contrats import Fait, Section
+from src.config import charger_config
+from src.rapport.faits import SCENARIOS, sens
+
+TITRES = {"resume": "Résumé", "temperature": "Température et canicules", "pluie": "Pluie et sécheresse",
+          "incertitude": "Ce qui est sûr, ce qui l'est moins", "methode": "Méthode"}
+SUJETS = {
+    "TXmoy": "la température maximale moyenne", "TXx": "la température du jour le plus chaud de l'année", "TX35": "le nombre de jours au-dessus de 35 °C",
+    "VCJ": "le nombre de jours de vague de chaleur", "PRtot": "la pluie totale de l'année", "R1": "le nombre de jours de pluie",
+    "CDD": "la plus longue série de jours secs", "RX1": "la plus forte pluie en un jour",
+}
+DEFINITIONS = {
+    "VCJ": "Une vague de chaleur dure au moins trois jours, plus chauds que la plupart des jours d'été du passé.",
+    "CDD": "Un jour sec est un jour presque sans pluie.",
+}
+_ACCORD = {"moyen": "La plupart des modèles indiquent ce changement.", "fragile": "Les modèles ne s'accordent pas sur ce changement."}
+
+
+def _phrases(groupe: list[Fait]) -> list[str]:
+    """Un même indicateur, une zone, une période : les scénarios sont comparés dans une phrase quand c'est possible."""
+    f = groupe[0]
+    debut = f"Dans la zone {charger_config()['zones'][f.zone]['nom']}, en {f.periode}, "
+    sujet = SUJETS[f.indicateur]
+    clairs = all(sens(x) in ("hausse", "baisse") and x.etiquette in ("solide", "un_seul_modele") for x in groupe)
+    if clairs and len({sens(x) for x in groupe}) == 1:
+        verbe = "augmente" if sens(f) == "hausse" else "diminue"
+        suite = " et ".join(f"de {{{{{x.id}}}}} sous {SCENARIOS[x.scenario]}" for x in groupe)
+        fin = [] if f.etiquette == "un_seul_modele" else [f"Les modèles s'accordent sur {'ces changements' if len(groupe) > 1 else 'ce changement'}."]
+        return [f"{debut}{sujet} {verbe} {suite}.", *fin]
+    phrases = []
+    for x in groupe:
+        lieu = f"Dans la zone {charger_config()['zones'][x.zone]['nom']}, en {x.periode}, sous {SCENARIOS[x.scenario]}, "
+        if sens(x) in ("hausse", "baisse"):
+            phrases.append(f"{lieu}{sujet} {'augmente' if sens(x) == 'hausse' else 'diminue'} de {{{{{x.id}}}}}.")
+        else:
+            phrases.append(f"{lieu}les simulations montrent {{{{{x.id}}}}} pour {sujet}.")
+        if x.etiquette in _ACCORD:
+            phrases.append(_ACCORD[x.etiquette])
+    return phrases
+
+
+def section_a_trous(nom: str, faits: list[Fait], modeles: list[str], avertissements: list[str]) -> Section:
+    """Une section complète. `faits` : ceux que `faits_de_section` a choisis."""
+    paragraphes: list[str] = []
+    if nom == "methode":
+        paragraphes = [f"Ce rapport utilise {'un modèle climatique mondial' if len(modeles) == 1 else 'plusieurs modèles climatiques mondiaux'} : {', '.join(modeles)}.",
+                       "Leurs résultats sont trop grossiers pour une région. Une correction statistique les compare à ERA5 sur le passé, puis applique la même correction au futur.",
+                       "Le scénario SSP2-4.5 suppose des émissions moyennes de gaz à effet de serre, et SSP5-8.5 des émissions très fortes. Ce sont des hypothèses, pas des prévisions."]
+    else:
+        if nom == "incertitude":
+            paragraphes = [a if a.endswith(".") else f"{a}." for a in avertissements]
+        groupes: dict[tuple, list[Fait]] = {}
+        for f in faits:
+            groupes.setdefault((f.zone, f.indicateur, f.periode), []).append(f)
+        definis = set()
+        for (_, code, _), groupe in groupes.items():
+            texte = _phrases(groupe)
+            if code in DEFINITIONS and code not in definis and nom != "resume":
+                texte.append(DEFINITIONS[code])
+                definis.add(code)
+            paragraphes.append(" ".join(texte))
+    return Section(titre_section=TITRES[nom], paragraphes=paragraphes, faits_utilises=[f.id for f in faits] if nom != "methode" else [])
