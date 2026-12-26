@@ -10,35 +10,35 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
-from src.agents.contrats import Fait, Section, variable_de
+from src.agents.contrats import Fait, Section
 from src.agents.etat import Etat
 from src.config import charger_config
 from src.llm.client import ERREURS_LLM
 from src.llm.prompts import remplir, systeme
 from src.rapport.controle import Erreur, controler_texte, phrases, source_mal_attribuee
-from src.rapport.faits import ETIQUETTE, decrire_faits, faits_de_section, indicateurs_demandes
-from src.rapport.trous import TITRES, phrases_des_sources, section_a_trous
+from src.rapport.faits import ETIQUETTE, decrire_faits, faits_de_section, faits_par_theme, indicateurs_demandes
+from src.rapport.trous import TITRES, phrases_des_sources, resume_de_plusieurs_zones, section_a_trous
 
 if TYPE_CHECKING:
     from src.agents.superviseur import Services
 
-# nom → (mots, objectif, points obligatoires). Le résumé est écrit en dernier, avec les faits vraiment utilisés.
+# nom → (mots, objectif, points obligatoires). « Données et méthode » est écrite par le code : src/rapport/methode.py.
 SECTIONS = {
-    "temperature": (200, "Dire comment la chaleur et les canicules changent.",
-                    "Seulement si tu cites un fait sur les vagues de chaleur, écris juste avant : « Une vague de chaleur dure au moins trois jours. » Comparer les deux scénarios et les deux périodes si les faits le permettent."),
-    "pluie": (200, "Dire comment la pluie et les périodes sèches changent.",
-              "Dire clairement ce que les modèles ne savent pas. Expliquer que la pluie est plus difficile à simuler que la température."),
-    "incertitude": (150, "Aider le lecteur à savoir ce qui est solide et ce qui est fragile.",
-                    "Commencer par dire d'où viennent surtout les différences entre les résultats, pour chaque variable, avec les sources du contexte. "
-                    "Puis ce qui est solide. Puis ce qui est fragile, et pourquoi. Dire que l'accord des modèles n'est pas une preuve. Écrire : « Les scénarios sont des hypothèses : on ne sait pas lequel se réalisera. »"),
-    "methode": (150, "Expliquer simplement comment les résultats sont obtenus.",
-                "Expliquer : modèle mondial, ERA5, correction statistique. Aucun résultat chiffré ici, aucune étiquette."),
-    "resume": (120, "Répondre directement à la demande de l'utilisateur, en quelques phrases.",
-               "Commencer par l'indicateur du premier fait de la liste : c'est ce que l'utilisateur demande. "
-               "Si un fait n'est pas partagé par tous les modèles, le dire. Sinon, terminer par : « L'accord des modèles n'est pas une preuve. »"),
+    "temperature": (130, "Donner les changements de température et de chaleur.",
+                    "Commencer par la période la plus lointaine et comparer les zones entre elles, puis donner la période plus proche."),
+    "pluie": (130, "Donner les changements de pluie et de sécheresse.",
+              "Commencer par la période la plus lointaine et comparer les zones entre elles, puis donner la période plus proche. Dire où les modèles ne s'accordent pas."),
+    "incertitude": (110, "Dire d'où viennent les différences entre les résultats, et lesquels sont solides ou fragiles.",
+                    "Première phrase : la source principale des différences pour chaque variable, avec les sources du contexte. "
+                    "Ensuite, en peu de mots, un résultat solide. Puis les résultats fragiles, et pourquoi ils le sont."),
+    "resume": (90, "Répondre directement à la demande de l'utilisateur.",
+               "Commencer par l'indicateur du premier fait de la liste, pour toutes les zones, puis passer à la pluie s'il y en a. Si un fait n'est pas partagé par tous les modèles, le dire."),
 }
-ORDRE_DU_RAPPORT = ("resume", "temperature", "pluie", "incertitude", "methode")
-PHRASE_VIDE = re.compile(r"^(?:Les |Ces )(?:simulations|modèles|résultats) (?:indiquent|montrent) (?:ces|cette|ce|cet) (?:évolutions?|changements?|résultats?|tendances?)\.$", re.I)
+ORDRE_DU_RAPPORT = ("resume", "temperature", "pluie", "incertitude")
+ZONES_POUR_UNE_SYNTHESE = 4                              # à partir de quatre zones, le résumé est une synthèse écrite par le code
+PHRASE_VIDE = re.compile(r"^(?:(?:Les |Ces )(?:simulations|modèles|résultats) (?:indiquent|montrent) (?:ces|cette|ce|cet) (?:évolutions?|changements?|résultats?|tendances?)|"
+                         r"L'accord des modèles n'est pas une preuve|Les scénarios sont des hypothèses\b.*)\.$", re.I)          # déjà dit ailleurs par le code
+TIC = re.compile(r"^(?:En effet|Par ailleurs|De plus|En outre|Enfin|Ainsi|De même|En résumé|En conclusion|En somme|Il (?:est important|convient|faut|est à) (?:de |à )?(?:noter|souligner|rappeler) que),?\s+", re.I)
 ESSAIS_IMMEDIATS = 2                                     # une version, puis une correction
 
 
@@ -62,30 +62,20 @@ def sources_attendues(etat: Etat) -> dict[tuple[str, str], str]:
 
 
 def _faits_du_bilan(etat: Etat, tous: list[Fait]) -> list[Fait]:
-    """Les faits choisis par l'Évaluateur : au plus quatre solides, puis quatre fragiles. Message par message, pour garder les scénarios ensemble."""
+    """Les faits choisis par l'Évaluateur : au plus deux solides, déjà donnés plus haut dans le rapport, puis quatre fragiles. Message par message, pour garder les scénarios ensemble."""
     connus, bilan, choisis = {f.id: f for f in tous}, etat.get("bilan") or {}, []
-    for nom in ("messages_solides", "messages_fragiles"):
+    for nom, maximum in (("messages_solides", 2), ("messages_fragiles", 4)):
         cites = dict.fromkeys(i for m in bilan.get(nom) or [] for i in m["faits"] if i in connus)
-        choisis += [connus[i] for i in list(cites)[:4]]
+        choisis += [connus[i] for i in list(cites)[:maximum]]
     return choisis
 
 
 def faits_pour(nom: str, etat: Etat, brouillon: dict) -> list[Fait]:
-    """Assez de faits pour couvrir les zones, pas trop pour rester lisible."""
+    """Assez de faits pour comparer les zones, pas trop pour rester lisible."""
     tous, zones, premiers = _faits(etat), len(etat["plan"]["zones"]), indicateurs_demandes(etat["demande"])
-    if nom == "methode":
-        return []
-    if nom == "resume":
-        cites = {i for s in brouillon.values() for i in s["faits_utilises"]}
-        loin = max(f.periode for f in tous)              # une seule période : la chaleur et la pluie restent comparables
-        possibles = [f for f in tous if f.periode == loin]
-        dits = [f for f in possibles if f.id in cites]
-        if {variable_de(f.indicateur) for f in dits} == {variable_de(f.indicateur) for f in tous}:
-            possibles = dits
-        return faits_de_section(possibles, "resume", 6 if zones < 4 else 8, premiers)
-    if nom == "incertitude" and (choisis := _faits_du_bilan(etat, tous)):
-        return choisis
-    return faits_de_section(tous, nom, 6 if nom == "incertitude" else 8 if zones < 5 else 12, () if nom == "incertitude" else premiers)
+    if nom == "incertitude":
+        return _faits_du_bilan(etat, tous) or faits_de_section(tous, nom, 6)
+    return faits_par_theme(tous, nom, min(12, max(8, 4 * zones)), premiers)
 
 
 def controler_section(nom: str, section: Section, faits: list[Fait], autorises: list[Fait], n_modeles: int, sources: dict | None = None) -> list[Erreur]:
@@ -103,30 +93,17 @@ def controler_section(nom: str, section: Section, faits: list[Fait], autorises: 
             erreurs.append(Erreur(nom, "source", p, message))
     if n > 1.8 * mots:
         erreurs.append(Erreur(nom, "longueur", "", f"Section trop longue : {n} mots, vise {mots}."))
-    elif n < 0.25 * mots:
+    elif n < 0.2 * mots:
         erreurs.append(Erreur(nom, "longueur", "", f"Section trop courte : {n} mots, vise {mots}."))
     return erreurs
 
 
-def _niveau(note: float) -> str:
-    return "bonne" if note >= 0.7 else "moyenne" if note >= 0.4 else "faible"
-
-
 def _contexte(nom: str, etat: Etat) -> str:
     """Ce que l'agent peut savoir en plus des faits, sans aucun nombre."""
-    c, lignes = charger_config(), [f"Demande de l'utilisateur : {etat['demande'].replace('<', '‹').replace('>', '›')}"]
-    noms = {"tasmax": "température", "pr": "pluie"}
-    if nom in ("methode", "incertitude", "pluie", "temperature"):
-        for v, choix in etat["choix_methodes"].items():
-            lignes.append(f"Correction de la {noms[v]} : méthode {choix['methode']}, qualité {_niveau(choix['scores_cites']['global'])}")
+    lignes = [f"Demande de l'utilisateur : {etat['demande'].replace('<', '‹').replace('>', '›')}"]
     if nom == "incertitude":
         lignes += phrases_des_sources(etat.get("incertitude") or [])
-    lignes.append("Scénarios : SSP2-4.5 suppose des émissions moyennes de gaz à effet de serre, SSP5-8.5 des émissions très fortes")
-    if nom == "methode":
-        lignes += [f"Modèles mondiaux : {', '.join(_modeles(etat))}", "Référence du passé : ERA5, une reconstitution du climat faite avec des observations",
-                   "QDM : corrige chaque niveau de la distribution, faible ou extrême, en gardant le changement prévu par le modèle",
-                   f"Période de référence : {c['periodes']['passe'][0]}-{c['periodes']['passe'][1]}"]
-    return "\n".join(lignes)
+    return "\n".join([*lignes, "Scénarios : SSP2-4.5 suppose des émissions moyennes de gaz à effet de serre, SSP5-8.5 des émissions très fortes"])
 
 
 def _avertissements(etat: Etat) -> list[str]:
@@ -161,10 +138,16 @@ def _message(nom: str, etat: Etat, autorises: list[Fait], ancienne: dict | None,
                    extrait_bilan=(_extrait_du_bilan(etat) if nom == "incertitude" else "") or "aucun", retour_verificateur=_retour(ancienne, erreurs))
 
 
+def _sans_tic(phrase: str) -> str:
+    """« Par ailleurs, la pluie diminue. » → « La pluie diminue. »"""
+    reste = TIC.sub("", phrase)
+    return reste[:1].upper() + reste[1:]
+
+
 def _nettoyer(s: Section, nom: str) -> Section:
     """Le titre et la liste des faits viennent du code : ils ne peuvent pas être faux."""
     cites = sorted(set(ETIQUETTE.findall(" ".join(s.paragraphes))))
-    utiles = [" ".join(p for p in phrases(x) if not PHRASE_VIDE.match(p)) for x in s.paragraphes]
+    utiles = [" ".join(_sans_tic(p) for p in phrases(x) if not PHRASE_VIDE.match(p)) for x in s.paragraphes]
     return Section(titre_section=TITRES[nom], paragraphes=[x for x in utiles if x] or s.paragraphes, faits_utilises=cites)
 
 
@@ -172,6 +155,8 @@ def ecrire_section(nom: str, etat: Etat, services: Services, brouillon: dict, re
     """(section, erreurs de code restantes, auteur). Auteur : « agent » ou « code »."""
     autorises, faits, n = faits_pour(nom, etat, brouillon), _faits(etat), len(_modeles(etat))
     a_trous = section_a_trous(nom, autorises, _modeles(etat), _pour_le_code(etat), len(etat["plan"]["zones"]) == 1)
+    if nom == "resume" and len({f.zone for f in faits}) >= ZONES_POUR_UNE_SYNTHESE:
+        return resume_de_plusieurs_zones(faits, indicateurs_demandes(etat["demande"])), [], "code"
     if services.client is None:
         return a_trous, [], "code"
     ancienne, erreurs_dites = brouillon.get(nom), retours

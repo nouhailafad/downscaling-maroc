@@ -19,8 +19,8 @@ if TYPE_CHECKING:
 RAPPORT = "rapport.pdf"
 
 
-def _cartes(etat: Etat, dossier) -> list:
-    return [(dossier / x["fichier"], x["legende"]) for x in (etat.get("pdf") or {}).get("cartes", []) if (dossier / x["fichier"]).exists()]
+def _cartes(etat: Etat, dossier) -> list[dict]:
+    return [{"chemin": dossier / x["fichier"], "legende": x["legende"], "place": x.get("place", "temperature")} for x in (etat.get("pdf") or {}).get("cartes", []) if (dossier / x["fichier"]).exists()]
 
 
 def mise_en_page(etat: Etat, services: Services) -> dict:
@@ -32,7 +32,7 @@ def mise_en_page(etat: Etat, services: Services) -> dict:
     except MemoryError:
         raise
     except Exception as e:                               # un rapport sans carte vaut mieux que pas de rapport
-        alertes = [f"Cartes absentes : {type(e).__name__}."]
+        alertes = [f"Figures absentes : {type(e).__name__}."]
     corrige = (etat.get("essais") or {}).get("humain", 0)
     nom = "brouillon_corrige.pdf" if corrige else "brouillon.pdf"
     c = contenu({**etat, "alertes": [*etat.get("alertes", []), *alertes]})

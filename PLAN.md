@@ -437,7 +437,7 @@ FauxFournisseur(reponses), RejouerFournisseur(dossier)
 - **Trait de côte.** Un petit fichier livré dans le dépôt : aucun téléchargement au moment du calcul. Une case est « terre » si son centre est sur la terre.
 - **Question Q2.** « Maroc entier » demande un contour choisi et sourcé. Les fonds de carte ne tracent pas tous les limites du Sud de la même façon. Sans réponse, cette zone reste désactivée.
 - **Cinq images.** Zones ; `tasmax` de juillet et de janvier ; pluie annuelle ; IPSL et MIROC6 à côté d'ERA5 ; cycle annuel des 8 modèles.
-- **Règles graphiques.** Même échelle dans une planche, unité écrite, mer masquée, rouge progressif pour la chaleur, brun-vert centré sur zéro pour un changement de pluie.
+- **Règles graphiques.** Même échelle dans une planche, unité écrite, mer masquée, rouge progressif pour la chaleur, brun-vert centré sur zéro pour un changement de pluie. Dans le PDF : une seule couleur, voir D64.
 - **Ce qu'on doit voir.** Côte atlantique fraîche en été, Atlas plus frais que la plaine, Rif plus arrosé que le Sud.
 - **Tests.** Marrakech et Ouarzazate sur la terre ; un point au large de Casablanca en mer ; aucune zone vide.
 - **À renvoyer.** Les 5 images et la réponse à Q2.
@@ -709,7 +709,7 @@ python scripts/lancer.py "demande" [--sans-llm] [--reprendre ID] [--modeles IPSL
 ## Étape 6.3 : cartes d'accord et rapport complet. Fin de la cible
 
 - **But.** Le rapport final, avec des figures qui disent la vérité.
-- **Fichiers.** `src/rapport/cartes.py`, `figures.py`, `pdf.py`, `tests/test_rapport_complet.py`.
+- **Fichiers.** `src/rapport/cartes_du_rapport.py`, `style.py`, `methode.py`, `assemblage.py`, `trous.py`, `pdf.py`, `tests/test_rapport_complet.py`.
 - **Figures.** Température, 2 scénarios à la même échelle ; pluie avec hachures où l'accord est de 3/5 ; parts d'incertitude aux 2 périodes ; tableau par zone ; évolution par scénario.
 - **Vérification avec Gemini.** Les 3 demandes de référence : canicules à Agadir vers 2050 ; climat du Maroc en fin de siècle ; l'eau dans l'Oriental.
 - **À renvoyer.** Les 3 PDF et les 3 traces.

@@ -4,20 +4,18 @@ Il remplace le modèle de langage quand celui-ci ne répond pas, ou quand une se
 """
 from __future__ import annotations
 
-from src.agents.contrats import Fait, Section
-from src.config import charger_config
-from src.rapport.faits import SCENARIOS, sens
+import re
+from collections import Counter
 
-TITRES = {"resume": "Résumé", "temperature": "Température et canicules", "pluie": "Pluie et sécheresse",
-          "incertitude": "Ce qui est sûr, ce qui l'est moins", "methode": "Méthode"}
+from src.agents.contrats import Fait, Section, variable_de
+from src.config import charger_config
+from src.rapport.faits import SCENARIOS, faits_par_theme, sens
+
+TITRES = {"resume": "Résumé", "temperature": "Température", "pluie": "Précipitations", "incertitude": "Incertitudes"}
 SUJETS = {
     "TXmoy": "la température maximale moyenne", "TXx": "la température du jour le plus chaud de l'année", "TX35": "le nombre de jours au-dessus de 35 °C",
     "VCJ": "le nombre de jours de vague de chaleur", "PRtot": "la pluie totale de l'année", "R1": "le nombre de jours de pluie",
     "CDD": "la plus longue série de jours secs", "RX1": "la plus forte pluie en un jour",
-}
-DEFINITIONS = {
-    "VCJ": "Une vague de chaleur dure au moins trois jours, plus chauds que la plupart des jours d'été du passé.",
-    "CDD": "Un jour sec est un jour presque sans pluie.",
 }
 _VARIABLES = {"tasmax": "la température", "pr": "la pluie"}
 _ORIGINES = {"modele": "du choix du modèle mondial", "scenario": "du scénario d'émissions", "methode": "de la méthode de correction",
@@ -63,24 +61,46 @@ def section_a_trous(nom: str, faits: list[Fait], modeles: list[str], avertisseme
     `une_seule_zone` : tout le rapport porte sur une zone, il suffit de la nommer au début.
     """
     paragraphes: list[str] = []
-    if nom == "methode":
-        paragraphes = [f"Ce rapport utilise {'un modèle climatique mondial' if len(modeles) == 1 else 'plusieurs modèles climatiques mondiaux'} : {', '.join(modeles)}.",
-                       "Leurs résultats sont trop grossiers pour une région. Une correction statistique les compare à ERA5 sur le passé, puis applique la même correction au futur.",
-                       "Le scénario SSP2-4.5 suppose des émissions moyennes de gaz à effet de serre, et SSP5-8.5 des émissions très fortes. Ce sont des hypothèses, pas des prévisions."]
-    else:
-        if nom == "incertitude":
-            paragraphes = [a if a.endswith(".") else f"{a}." for a in avertissements]
-            if len({f.etiquette == "solide" for f in faits}) == 2:
-                paragraphes.append("Voici d'abord les résultats les plus solides, puis les plus fragiles.")
-        groupes: dict[tuple, list[Fait]] = {}
-        for f in faits:
-            groupes.setdefault((f.zone, f.indicateur, f.periode), []).append(f)
-        definis, une_zone, deja = set(), len({f.zone for f in faits}) == 1 and une_seule_zone, False
-        for (_, code, _), groupe in groupes.items():
-            texte = _phrases(groupe, not (une_zone and deja))
-            deja = True
-            if code in DEFINITIONS and code not in definis and nom != "resume":
-                texte.append(DEFINITIONS[code])
-                definis.add(code)
-            paragraphes.append(" ".join(texte))
-    return Section(titre_section=TITRES[nom], paragraphes=paragraphes, faits_utilises=[f.id for f in faits] if nom != "methode" else [])
+    if nom == "incertitude":
+        paragraphes = [" ".join(a if a.endswith(".") else f"{a}." for a in avertissements)] if avertissements else []
+    groupes: dict[tuple, list[Fait]] = {}
+    for f in faits:
+        groupes.setdefault((f.zone, f.indicateur, f.periode), []).append(f)
+    une_zone, deja = len({f.zone for f in faits}) == 1 and une_seule_zone, False
+    for groupe in groupes.values():
+        paragraphes.append(" ".join(_phrases(groupe, not (une_zone and deja))))
+        deja = True
+    return Section(titre_section=TITRES[nom], paragraphes=paragraphes, faits_utilises=[f.id for f in faits])
+
+
+def resume_de_plusieurs_zones(faits: list[Fait], premiers: tuple[str, ...] = ()) -> Section:
+    """À partir de quatre zones, énumérer chaque zone n'est plus un résumé : on donne la plus petite et la plus grande valeur."""
+    noms, paragraphes = {z: d["nom"] for z, d in charger_config()["zones"].items()}, []
+    choisis = faits_par_theme(faits, "resume", 10**6, premiers)
+    codes = {variable_de(f.indicateur): f.indicateur for f in reversed(choisis)}                    # le premier indicateur de chaque variable
+    for v in ("tasmax", "pr"):
+        siens = [f for f in choisis if f.indicateur == codes.get(v)]
+        if not siens:
+            continue
+        unite = Counter(f.unite for f in siens).most_common(1)[0][0]
+        memes, autres = [f for f in siens if f.unite == unite], [f for f in siens if f.unite != unite]
+        groupes = {s: sorted((f for f in memes if f.scenario == s), key=lambda f: abs(f.valeur)) for s in dict.fromkeys(f.scenario for f in memes)}
+        if len({f.valeur > 0 for f in memes}) == 1:
+            verbe = "augmente" if memes[0].valeur > 0 else "diminue"
+            suite = " et ".join(f"de {{{{{g[0].id}|v}}}} ({noms[g[0].zone]}) à {{{{{g[-1].id}|v}}}} ({noms[g[-1].zone]}) sous {SCENARIOS[s]}" for s, g in groupes.items())
+            phrases = [f"En {siens[0].periode}, {SUJETS[codes[v]]} {verbe} {suite}."]
+        else:
+            tries = {s: sorted(g, key=lambda f: f.valeur) for s, g in groupes.items()}
+            suite = " et ".join(f"de {{{{{g[0].id}|s}}}} ({noms[g[0].zone]}) à {{{{{g[-1].id}|s}}}} ({noms[g[-1].zone]}) sous {SCENARIOS[s]}" for s, g in tries.items())
+            phrases = [f"En {siens[0].periode}, le changement va {suite} pour {SUJETS[codes[v]]}."]
+        for zone in dict.fromkeys(f.zone for f in autres):
+            suite = " et de ".join(f"{{{{{f.id}|s}}}} sous {SCENARIOS[f.scenario]}" for f in autres if f.zone == zone)
+            phrases.append(f"Dans la zone {noms[zone]}, trop sèche pour un pourcentage, le changement est de {suite}.")
+        faibles: dict[str, list[str]] = {}
+        for f in siens:
+            if f.etiquette != "solide":
+                faibles.setdefault(noms[f.zone], []).append(SCENARIOS[f.scenario])
+        phrases.append(f"Le signe reste incertain pour {' et '.join(f'{z} ({" et ".join(x)})' for z, x in faibles.items())}." if faibles else "Les modèles s'accordent dans toutes ces zones.")
+        paragraphes.append(" ".join(phrases))
+    ids = list(dict.fromkeys(i for p in paragraphes for i in re.findall(r"F\d{3}", p)))
+    return Section(titre_section=TITRES["resume"], paragraphes=paragraphes, faits_utilises=ids)

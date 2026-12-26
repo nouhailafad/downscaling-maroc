@@ -41,7 +41,7 @@ def test_brouillon_relu_mot_pour_mot(pret):
     chemin = s.journal.chemin.parent / "brouillon.pdf"
     assert ecarts_du_pdf(chemin, contenu(e)) == []
     texte = texte_du(chemin)
-    assert "BROUILLON, NON VALIDÉ" in texte and "Copernicus" in texte and "Une carte d'essai." in texte and "Température et canicules" in texte
+    assert "Brouillon, non validé" in texte and "Copernicus" in texte and "Une carte d'essai." in texte and "Données et méthode" in texte and "Figure 1." in texte and "Hersbach" in texte
     assert "5 % < 10 % & plus" in texte and "■" not in texte and "Exécution t" in texte
 
 
@@ -58,7 +58,7 @@ def test_publier_apres_accord(pret):
     e |= {"decision_humaine": "approuver", "valide_par": "Amina B."}
     maj = publier(e, s)
     texte = texte_du(s.journal.chemin.parent / "rapport.pdf")
-    assert maj["statut"] == "publie" and "par Amina B." in texte and "BROUILLON" not in texte
+    assert maj["statut"] == "publie" and "par Amina B." in texte and "Brouillon" not in texte
     assert ecarts_du_pdf(s.journal.chemin.parent / "rapport.pdf", contenu(e)) == []
 
 
@@ -86,7 +86,7 @@ def test_sans_carte_le_rapport_existe_quand_meme(services, monkeypatch):  # noqa
     s, e = services(), etat()
     e |= redacteur.rediger(e, s)
     maj = mise_en_page({**e, "verification": {"erreurs": []}}, s)
-    assert "Cartes absentes" in maj["alertes"][0] and (s.journal.chemin.parent / "brouillon.pdf").exists()
+    assert "Figures absentes" in maj["alertes"][0] and (s.journal.chemin.parent / "brouillon.pdf").exists()
 
 
 def test_six_zones_une_longue_demande_et_des_caracteres_speciaux(services, tmp_path):  # noqa: F811
@@ -95,7 +95,7 @@ def test_six_zones_une_longue_demande_et_des_caracteres_speciaux(services, tmp_p
     e |= redacteur.rediger(e, s)
     c = contenu({**e, "verification": None})
     chemin = creer_pdf(c, tmp_path / "long.pdf", "x")
-    assert ecarts_du_pdf(chemin, c) == [] and len(c.tableaux) == 6 and len(c.annexe) == 192 and not list(tmp_path.glob("*.tmp"))
+    assert ecarts_du_pdf(chemin, c) == [] and [len(t.zones) for t in c.tableaux] == [6, 6] and len(c.annexe) == 192 and not list(tmp_path.glob("*.tmp"))
 
 
 def test_apres_une_correction_humaine_le_pdf_est_refait():

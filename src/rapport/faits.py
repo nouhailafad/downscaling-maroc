@@ -9,6 +9,7 @@ import re
 import warnings
 from collections import Counter
 from collections.abc import Iterable
+from itertools import zip_longest
 from typing import TYPE_CHECKING, Literal
 
 import numpy as np
@@ -26,6 +27,7 @@ Cle = tuple[str, str, str, str]                          # indicateur, zone, pé
 Valeurs = dict[Cle, dict[tuple[str, str], tuple[float, str]]]    # clé → (modèle, méthode) → (changement, unité)
 Sens = Literal["hausse", "baisse", "incertain", "stable"]
 ETIQUETTE = re.compile(r"\{\{(F\d{3})\}\}")
+ETIQUETTE_COURTE = re.compile(r"\{\{(F\d{3})\|([nvs])\}\}")          # réservée au code : n = nombre, v = valeur avec unité, s = valeur avec signe
 ACCORD_FORT = 0.8                                        # 4 modèles sur 5
 MAX_PAR_SECTION = 12
 METHODES_COMPAREES = ("EQM", "QDM", "BCSD")
@@ -188,7 +190,13 @@ def remplacer_etiquettes(texte: str, faits: Iterable[Fait]) -> str:
         if m[1] not in connus:
             raise ValueError(f"Étiquette inconnue : {m[0]}.")
         return afficher(connus[m[1]])
-    return ETIQUETTE.sub(valeur, texte)
+
+    def courte(m: re.Match) -> str:
+        f = connus[m[1]]
+        if m[2] == "n":
+            return _nombre(abs(f.valeur), f.unite)
+        return f"{_nombre(abs(f.valeur) if m[2] == 'v' else f.valeur, f.unite, m[2] == 's')}{ESPACE}{_unite(f.valeur, f.unite)}"
+    return ETIQUETTE_COURTE.sub(courte, ETIQUETTE.sub(valeur, texte))
 
 
 def mode_emploi(f: Fait) -> str:
@@ -248,6 +256,32 @@ def faits_de_section(faits: list[Fait], section: str, maximum: int = MAX_PAR_SEC
         variable, zone, code, periode = cle
         vus.update([("v", variable), ("z", zone), ("i", code), ("p", periode)])
     return sorted(choisis, key=lambda f: (premiers.index(f.indicateur) if f.indicateur in premiers else len(premiers), f.id))
+
+
+def faits_par_theme(faits: list[Fait], section: str, maximum: int, premiers: tuple[str, ...] = ()) -> list[Fait]:
+    """Les faits d'une section du rapport : « temperature », « pluie » ou « resume ».
+
+    Un thème est un indicateur à une période, pour TOUTES les zones et tous les scénarios : le lecteur peut comparer les zones.
+    D'abord la période la plus lointaine de l'indicateur demandé, puis la même chose plus tôt, puis les autres indicateurs.
+    """
+    variables = {"temperature": ("tasmax",), "pluie": ("pr",), "resume": ("tasmax", "pr")}[section]
+    listes = []
+    for v in variables:
+        siens = [f for f in faits if variable_de(f.indicateur) == v]
+        presents = {f.indicateur for f in siens}
+        codes = [i for i in dict.fromkeys([*premiers, *ORDRE[v]]) if i in presents]
+        periodes = sorted({f.periode for f in siens}, reverse=True)
+        if section == "resume":
+            ordre = [(i, periodes[0]) for i in codes[:2]]
+        else:
+            ordre = [*((codes[0], p) for p in periodes), *((i, p) for p in periodes for i in codes[1:])] if codes else []
+        listes.append([[f for f in siens if (f.indicateur, f.periode) == t] for t in ordre])
+    choisis: list[Fait] = []
+    for theme in (t for tour in zip_longest(*listes) for t in tour if t):          # la chaleur et la pluie à tour de rôle
+        if choisis and len(choisis) + len(theme) > maximum:
+            break
+        choisis += theme[:maximum]
+    return choisis
 
 
 # ---------------------------------------------------------------- le nœud du graphe

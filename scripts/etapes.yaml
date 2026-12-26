@@ -444,3 +444,59 @@
       commande: [python, scripts/controler_pdf.py, "1"]
       attendu: "PDF CONFORMES : 1 sur 1"
       montrer: 3
+
+"6.3":
+  titre: Rapport complet, nouvelle forme
+  controles:
+    - nom: Tests
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      limite_s: 1800
+      montrer: 2
+    - nom: Rapport 1 sur 3, canicules à Agadir vers 2050
+      commande: [python, scripts/lancer.py, "Comment vont évoluer les canicules à Agadir vers 2050 ?"]
+      attendu: "sections : .*agent(?s:.*)EN PAUSE"
+      limite_s: 1800
+      montrer: 18
+    - nom: Texte du rapport 1
+      commande: [python, scripts/montrer_rapport.py]
+      attendu: "RAPPORT COMPLET"
+      montrer: 2
+    - nom: Approbation 1 sur 3
+      commande: [python, scripts/lancer.py, --reprendre, derniere, --decision, approuver, --par, "Essai automatique"]
+      attendu: "PDF validé"
+      montrer: 3
+    - nom: Rapport 2 sur 3, le Maroc en fin de siècle
+      commande: [python, scripts/lancer.py, "Quel sera le climat du Maroc en fin de siècle ?"]
+      attendu: "sections : .*agent(?s:.*)EN PAUSE"
+      limite_s: 1800
+      montrer: 18
+    - nom: Texte du rapport 2
+      commande: [python, scripts/montrer_rapport.py]
+      attendu: "RAPPORT COMPLET"
+      montrer: 2
+    - nom: Approbation 2 sur 3
+      commande: [python, scripts/lancer.py, --reprendre, derniere, --decision, approuver, --par, "Essai automatique"]
+      attendu: "PDF validé"
+      montrer: 3
+    - nom: Rapport 3 sur 3, l'eau dans l'Oriental
+      commande: [python, scripts/lancer.py, "Comment vont évoluer la pluie et la sécheresse dans l'Oriental ?"]
+      attendu: "sections : .*agent(?s:.*)EN PAUSE"
+      limite_s: 1800
+      montrer: 18
+    - nom: Texte du rapport 3
+      commande: [python, scripts/montrer_rapport.py]
+      attendu: "RAPPORT COMPLET"
+      montrer: 2
+    - nom: Approbation 3 sur 3
+      commande: [python, scripts/lancer.py, --reprendre, derniere, --decision, approuver, --par, "Essai automatique"]
+      attendu: "PDF validé"
+      montrer: 3
+    - nom: Coût et durée du dernier rapport
+      commande: [python, scripts/lire_trace.py]
+      attendu: "Coût par agent"
+      montrer: 12
+    - nom: Les trois PDF relus et comparés aux calculs
+      commande: [python, scripts/controler_pdf.py, "3"]
+      attendu: "PDF CONFORMES : 3 sur 3"
+      montrer: 5

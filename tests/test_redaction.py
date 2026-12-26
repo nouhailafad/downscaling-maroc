@@ -76,11 +76,11 @@ def test_texte_a_trous_toujours_accepte_par_le_gardien():
 def test_sans_llm_un_rapport_complet(services):
     e = etat()
     maj = rediger(e, services())
-    assert list(maj["brouillon"]) == ["temperature", "pluie", "incertitude", "methode", "resume"] and {s["auteur"] for s in maj["brouillon"].values()} == {"code"}
+    assert list(maj["brouillon"]) == ["temperature", "pluie", "incertitude", "resume"] and {s["auteur"] for s in maj["brouillon"].values()} == {"code"}
     v = verifier({**e, **maj}, services())["verification"]
     assert v["erreurs"] == [] and not v["relu"]
     texte = en_texte(contenu({**e, **maj, "verification": v}))
-    assert "{{" not in texte and all(x in texte for x in LIMITES) and "note globale 0,70 sur 1" in texte
+    assert "{{" not in texte and all(x in texte for x in LIMITES) and "| Température | QDM | 0,70 |" in texte
     assert texte.index("## Résumé") < texte.index("## Température")
 
 
@@ -90,28 +90,28 @@ def test_section_sans_objet_absente():
 
 # --- le Rédacteur
 
-def test_l_agent_ecrit_cinq_sections_sans_voir_les_valeurs(services):
+def test_l_agent_ecrit_les_sections_sans_voir_les_valeurs(services):
     e = etat(variables=("tasmax",))
-    s = services(*[bonne(n, e) for n in ("temperature", "incertitude", "methode", "resume")])
+    s = services(*[bonne(n, e) for n in ("temperature", "incertitude", "resume")])
     maj = rediger(e, s)
-    assert {x["auteur"] for x in maj["brouillon"].values()} == {"agent"} and s.budget.utilises == 4
-    assert maj["brouillon"]["temperature"]["titre_section"] == "Température et canicules"              # le titre vient du code
+    assert {x["auteur"] for x in maj["brouillon"].values()} == {"agent"} and s.budget.utilises == 3
+    assert maj["brouillon"]["temperature"]["titre_section"] == "Température"              # le titre vient du code
     message = s.client.fournisseur.recus[0]
     assert "F001 | Température maximale moyenne | Souss-Massa" in message and "3,0" not in message and "5,0" not in message
 
 
 def test_erreur_corrigee_tout_de_suite(services):
     e = etat(variables=("tasmax",))
-    s = services(fausse("temperature", e), *[bonne(n, e) for n in ("temperature", "incertitude", "methode", "resume")])
+    s = services(fausse("temperature", e), *[bonne(n, e) for n in ("temperature", "incertitude", "resume")])
     maj = rediger(e, s)
     assert "Chiffre interdit : 9" in s.client.fournisseur.recus[1] and "Version précédente" in s.client.fournisseur.recus[1]
     assert erreurs_du_code({**e, **maj}) == []
 
 
 def test_llm_muet_ou_budget_vide(services):
-    for s in (services(FournisseurIndisponible("x"), *[FournisseurIndisponible("x")] * 4), services({}, maximum=0)):
+    for s in (services(FournisseurIndisponible("x"), *[FournisseurIndisponible("x")] * 3), services({}, maximum=0)):
         maj = rediger(etat(), s)
-        assert {x["auteur"] for x in maj["brouillon"].values()} == {"code"} and len(maj["alertes"]) == 5
+        assert {x["auteur"] for x in maj["brouillon"].values()} == {"code"} and len(maj["alertes"]) == 4
 
 
 def test_dernier_passage_une_erreur_de_nombre_ne_survit_pas(services):
@@ -121,7 +121,7 @@ def test_dernier_passage_une_erreur_de_nombre_ne_survit_pas(services):
     e |= {"a_corriger": erreurs_du_code(e), "essais": {"redaction": 2}}
     maj = rediger(e, services(fausse("temperature", e), fausse("temperature", e)))
     assert maj["brouillon"]["temperature"]["auteur"] == "code" and "gardait 1 erreur" in maj["alertes"][0]
-    assert maj["brouillon"]["methode"] == e["brouillon"]["methode"]                                      # les autres sections ne bougent pas
+    assert maj["brouillon"]["resume"] == e["brouillon"]["resume"]                                      # les autres sections ne bougent pas
 
 
 def test_un_texte_juste_n_est_jamais_remplace_par_un_faux(services):
@@ -134,8 +134,8 @@ def test_un_texte_juste_n_est_jamais_remplace_par_un_faux(services):
 
 @pytest.mark.parametrize("nom, paragraphes, regle", [
     ("temperature", ["Dans le Souss-Massa, la chaleur augmente beaucoup et change la vie " + "de la région " * 20], "resultats"),
-    ("temperature", ["mot " * 500], "longueur"), ("methode", ["Trop court."], "longueur"), ("methode", ["QDM corrige parfaitement les extrêmes. " + "mot " * 60], "exageration"),
-    ("methode", ["Ce rapport utilise trois modèles mondiaux. " + "mot " * 60], "nombre_de_modeles"),
+    ("temperature", ["mot " * 500], "longueur"), ("incertitude", ["Trop court."], "longueur"), ("incertitude", ["QDM corrige parfaitement les extrêmes. " + "mot " * 60], "exageration"),
+    ("incertitude", ["Ce rapport utilise trois modèles mondiaux. " + "mot " * 60], "nombre_de_modeles"),
 ])
 def test_regles_d_une_section(nom, paragraphes, regle):
     from src.agents.contrats import Section
@@ -156,7 +156,7 @@ def grille(e, *erreurs):
 def ecrit():
     e = etat(variables=("tasmax",))
     e["brouillon"] = {n: {**bonne(n, e), "auteur": "agent"} for n in sections_utiles(e)}
-    e["brouillon"]["methode"]["paragraphes"].append("Cela vient de l'anticyclone des Açores.")
+    e["brouillon"]["resume"]["paragraphes"].append("Cela vient de l'anticyclone des Açores.")
     return e
 
 
@@ -168,8 +168,8 @@ def test_erreur_de_nombre_vue_sans_appeler_le_llm(services, ecrit):
 
 
 def test_vraie_phrase_gardee_phrase_inventee_ignoree(services, ecrit):
-    v = verifier(ecrit, services(grille(ecrit, ("methode", "pas_de_cause_inventee", "« Cela vient de l’anticyclone des Açores »"),
-                                        ("methode", "langue_claire", "Cette phrase n'existe pas dans le rapport."))))["verification"]
+    v = verifier(ecrit, services(grille(ecrit, ("resume", "pas_de_cause_inventee", "« Cela vient de l’anticyclone des Açores »"),
+                                        ("resume", "langue_claire", "Cette phrase n'existe pas dans le rapport."))))["verification"]
     assert [e["critere"] for e in v["erreurs"]] == ["pas_de_cause_inventee"] and v["relu"]
     assert v["erreurs"][0]["phrase"] == "Cela vient de l'anticyclone des Açores."
     assert any("introuvable" in str(e["sortie"]) for e in lire_trace("t", services.dossier))
@@ -202,16 +202,16 @@ def _graphe(tmp_path, nom, reponses, e):
 
 def test_boucle_complete_puis_correction_humaine(tmp_path):
     e = etat(variables=("tasmax",))
-    ordre = ["temperature", "incertitude", "methode", "resume"]
-    faux = copy.deepcopy(bonne("methode", e))
+    ordre = ["temperature", "incertitude", "resume"]
+    faux = copy.deepcopy(bonne("resume", e))
     faux["paragraphes"].append("Cela vient de l'anticyclone des Açores.")
     b = {"brouillon": {n: 0 for n in ordre}}
     p = {**e["plan"]}
-    reponses = [p, bonne("temperature", e), bonne("incertitude", e), faux, bonne("resume", e),
-                grille(b, ("methode", "pas_de_cause_inventee", "Cela vient de l'anticyclone des Açores.")), bonne("methode", e), grille(b)]
+    reponses = [p, bonne("temperature", e), bonne("incertitude", e), faux,
+                grille(b, ("resume", "pas_de_cause_inventee", "Cela vient de l'anticyclone des Açores.")), bonne("resume", e), grille(b)]
     s = _graphe(tmp_path, "g", reponses, e)
     r = demarrer("La chaleur dans le Souss", id_execution="g", services=s, chemin_memoire=tmp_path / "m.sqlite")
-    assert r.attend_humain and r.etat["essais"] == {"redaction": 1} and r.etat["verification"]["erreurs"] == [] and r.etat["appels_llm"] == 8
+    assert r.attend_humain and r.etat["essais"] == {"redaction": 1} and r.etat["verification"]["erreurs"] == [] and r.etat["appels_llm"] == 7
     assert "Açores" not in json.dumps(r.etat["brouillon"], ensure_ascii=False)
 
     s = _graphe(tmp_path, "g", [*(bonne(n, e) for n in ordre), grille(b)], e)
@@ -221,11 +221,11 @@ def test_boucle_complete_puis_correction_humaine(tmp_path):
 
 def test_erreurs_restantes_montrees_a_l_humain(tmp_path):
     e = etat(variables=("tasmax",))
-    ordre, phrase = ["temperature", "incertitude", "methode", "resume"], "Cela vient de l'anticyclone des Açores."
-    faux = bonne("methode", e)
+    ordre, phrase = ["temperature", "incertitude", "resume"], "Cela vient de l'anticyclone des Açores."
+    faux = bonne("resume", e)
     faux["paragraphes"].append(phrase)
-    g = grille({"brouillon": {n: 0 for n in ordre}}, ("methode", "pas_de_cause_inventee", phrase))
-    s = _graphe(tmp_path, "g", [e["plan"], bonne("temperature", e), bonne("incertitude", e), faux, bonne("resume", e), g, faux, g, faux, g], e)
+    g = grille({"brouillon": {n: 0 for n in ordre}}, ("resume", "pas_de_cause_inventee", phrase))
+    s = _graphe(tmp_path, "g", [e["plan"], bonne("temperature", e), bonne("incertitude", e), faux, g, faux, g, faux, g], e)
     r = demarrer("La chaleur dans le Souss", id_execution="g", services=s, chemin_memoire=tmp_path / "m.sqlite")
     assert r.attend_humain and any("1 erreur(s) restent" in a for a in r.etat["alertes"])
     assert "## Défauts connus du texte" in en_texte(contenu(r.etat)) and phrase in contenu(r.etat).erreurs[0]

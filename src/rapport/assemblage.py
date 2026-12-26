@@ -6,52 +6,82 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass, field
 
-from src.agents.contrats import Fait
+from src.agents.contrats import Fait, variable_de
 from src.agents.etat import Etat
 from src.config import charger_config
 from src.rapport.faits import ESPACE, SCENARIOS, _nombre, _unite, remplacer_etiquettes
 from src.rapport.limites import LIMITES, UN_SEUL_MODELE
+from src.rapport.methode import _LETTRES, NOMS_VARIABLES, _liste, references, texte_methode
 from src.rapport.trous import TITRES
 from src.science.incertitude import en_pourcents
-from src.science.indices import JOURS_CANICULE, NOMS
+from src.science.indices import NOMS
 
-ORDRE = ("resume", "temperature", "pluie", "incertitude", "methode")
-NOMS_VARIABLES = {"tasmax": "Température", "pr": "Pluie"}
+ORDRE = ("resume", "temperature", "pluie", "incertitude")
+DEMANDE_LONGUE = 3                                       # au-delà, le titre ne cite plus les zones
+
+
+@dataclass
+class Tableau:
+    """Les valeurs d'une variable : une ligne par indicateur, zone par zone, une colonne par période et scénario."""
+
+    variable: str
+    colonnes: list[tuple[str, str]]                      # (période, scénario)
+    zones: list[tuple[str, list[tuple[str, ...]]]]       # (zone, lignes) ; une ligne = libellé avec unité, puis les cellules
 
 
 @dataclass
 class Contenu:
+    titre: str
+    sous_titre: str
     demande: str
     sections: list[tuple[str, list[str]]]                # (titre, paragraphes avec les vraies valeurs)
-    methodes: list[str]                                  # encadré : méthode et note de chaque variable
+    methode: list[str]                                   # écrite par le code
+    corrections: list[tuple[str, ...]]                   # variable, méthode, note, critère le moins bien corrigé
     modeles: list[str]
     limites: list[str]
     alertes: list[str]
     hypotheses: list[str]
+    references: list[str]
+    tableaux: list[Tableau] = field(default_factory=list)
     sources: list[tuple[str, ...]] = field(default_factory=list)      # d'où vient l'incertitude, une ligne par variable et période
     note_sources: str = ""
-    definitions: list[str] = field(default_factory=list)
-    intervalle: str = ""                                 # ce que les parenthèses de l'annexe veulent dire
+    intervalle: str = ""                                 # ce que les crochets veulent dire
     erreurs: list[str] = field(default_factory=list)     # ce que la relecture n'a pas pu corriger
     annexe: list[tuple[str, ...]] = field(default_factory=list)
-    zones: list[str] = field(default_factory=list)
-    entetes_tableaux: list[str] = field(default_factory=list)
-    tableaux: list[tuple[str, list[tuple[str, ...]]]] = field(default_factory=list)      # (zone, lignes) : valeurs sans intervalle
 
 
 def empreinte(c: Contenu) -> str:
     """Résumé du contenu lu par l'humain. Le PDF publié doit avoir le même. Les alertes n'en font pas partie : elles peuvent s'ajouter."""
-    return hashlib.sha256(json.dumps([c.demande, c.sections, c.methodes, c.modeles, c.limites, c.erreurs, c.annexe, *([c.sources, c.note_sources] if c.sources else [])], ensure_ascii=False).encode()).hexdigest()[:16]
+    tout = [c.titre, c.demande, c.sections, c.methode, c.corrections, c.modeles, c.limites, c.erreurs, c.annexe, c.sources, c.note_sources]
+    return hashlib.sha256(json.dumps(tout, ensure_ascii=False).encode()).hexdigest()[:16]
 
 
-def _tableaux(faits: list[Fait]) -> tuple[list[str], list[tuple[str, list[tuple[str, ...]]]]]:
-    zones, futurs = charger_config()["zones"], sorted({(f.periode, f.scenario) for f in faits})
-    valeurs = {(f.zone, f.indicateur, f.periode, f.scenario): f"{_nombre(f.valeur, f.unite, True)}{ESPACE}{_unite(f.valeur, f.unite)}" for f in faits}
-    parties = [(zones[z]["nom"], [(NOMS[i], *(valeurs.get((z, i, p, s), "-") for p, s in futurs)) for i in dict.fromkeys(f.indicateur for f in faits)])
-               for z in dict.fromkeys(f.zone for f in faits)]
-    return ["Indicateur", *(f"{p}, {SCENARIOS[s]}" for p, s in futurs)], parties
+def _cellule(f: Fait) -> str:
+    """« −26 [−47 ; −1] » ; une croix si les modèles ne s'accordent pas. L'unité est dans la première colonne."""
+    texte = _nombre(f.valeur, f.unite, True)
+    if f.borne_basse is not None:
+        texte += f" [{_nombre(f.borne_basse, f.unite, True)}{ESPACE};{ESPACE}{_nombre(f.borne_haute, f.unite, True)}]"
+    return texte + ("†" if f.etiquette == "fragile" else "")
+
+
+def _tableaux(faits: list[Fait]) -> list[Tableau]:
+    noms, sortie = charger_config()["zones"], []
+    for v in dict.fromkeys(variable_de(f.indicateur) for f in faits):
+        siens = {(f.zone, f.indicateur, f.periode, f.scenario): f for f in faits if variable_de(f.indicateur) == v}
+        futurs = sorted({(k[2], k[3]) for k in siens})
+        zones = []
+        for z in dict.fromkeys(k[0] for k in siens):
+            lignes = []
+            for i in dict.fromkeys(k[1] for k in siens if k[0] == z):
+                cases = [siens.get((z, i, p, s)) for p, s in futurs]
+                unite = next(f.unite for f in cases if f)
+                lignes.append((f"{NOMS[i]} ({unite})", *(_cellule(f) if f else "-" for f in cases)))
+            zones.append((noms[z]["nom"], lignes))
+        sortie.append(Tableau(v, [(p, SCENARIOS[s]) for p, s in futurs], zones))
+    return sortie
 
 
 def valeur_signee(f: Fait) -> str:
@@ -73,7 +103,7 @@ def _sources(incertitude: list[dict]) -> tuple[list[tuple[str, ...]], str]:
         lignes.append((NOMS_VARIABLES[x["variable"]], x["periode"], *(f"{parts[s]}{ESPACE}%" for s in _COURT), _COURT[x["dominante"]] + ("" if x["nette"] else ", de peu")))
     if not lignes:
         return [], ""
-    note = f"Part de chaque source dans les différences entre les résultats, en moyenne sur les zones et les indicateurs demandés. On compare les modèles, les deux scénarios et les méthodes {', '.join(incertitude[0]['methodes'])}. Ces parts décrivent cet ensemble de simulations, pas une probabilité."
+    note = f"Part de chaque source dans les différences entre les résultats, en moyenne sur les zones et les indicateurs demandés. On compare les modèles, les deux scénarios et les méthodes {', '.join(incertitude[0]['methodes'])}. Ces parts décrivent cet ensemble de simulations, pas une probabilité. Décomposition de la variance dans l'esprit de Hawkins et Sutton (2009)."
     changees = [f"{NOMS_VARIABLES[x['variable']].lower()} {x['periode']} : {_COURT[x['dominante_sans_eqm']].lower()}" for x in incertitude if x["dominante_sans_eqm"] not in (None, x["dominante"])]
     if changees:
         note += f" Sans la méthode EQM, la source principale change pour : {', '.join(changees)}."
@@ -82,40 +112,57 @@ def _sources(incertitude: list[dict]) -> tuple[list[tuple[str, ...]], str]:
     return lignes, note
 
 
+def _titre(etat: Etat) -> tuple[str, str]:
+    plan, zones = etat["plan"], charger_config()["zones"]
+    ou = _liste([zones[z]["nom"] for z in plan["zones"]]) if len(plan["zones"]) <= DEMANDE_LONGUE else f"{_LETTRES[len(plan['zones'])]} régions du Maroc"
+    quoi = _liste([{"tasmax": "température maximale", "pr": "précipitations"}[v] for v in plan["variables"]])
+    return f"Projections climatiques : {ou}", f"{quoi[0].upper()}{quoi[1:]}, {_liste(plan['periodes'])}, par rapport à {charger_config()['periodes']['passe'][0]}-{charger_config()['periodes']['passe'][1]}"
+
+
+def _corrections(etat: Etat) -> list[tuple[str, ...]]:
+    """Variable, méthode, note, et le critère le moins bien corrigé, déjà trouvé par le code du Downscaler."""
+    lignes = []
+    for v, c in etat["choix_methodes"].items():
+        faible = re.search(r": (?:le |la |les )?(.+), compétence ([\d,−-]+)", c["reserve"] or "")
+        lignes.append((NOMS_VARIABLES[v], c["methode"], f"{c['scores_cites']['global']:.2f}".replace(".", ","), f"{faible[1]} ({faible[2]})" if faible else c["reserve"] or "-"))
+    return lignes
+
+
 def contenu(etat: Etat) -> Contenu:
     faits = [Fait.model_validate(f) for f in etat["faits"]]
     zones, seul = charger_config()["zones"], len(etat["selection"]["retenus"]) == 1
     brouillon = etat["brouillon"]
-    entetes, tableaux = _tableaux(faits)
-    methodes = [f"{NOMS_VARIABLES[v]} : méthode {c['methode']}, note globale {c['scores_cites']['global']:.2f} sur 1. {c['reserve']}".replace("0.", "0,", 1)
-                for v, c in etat["choix_methodes"].items()]
     erreurs = [f"{e['critere']} : « {e['phrase']} »" if e["phrase"] else e["correction"] for e in (etat.get("verification") or {}).get("erreurs", [])]
     sources, note = _sources(etat.get("incertitude") or [])
-    definitions = [f"Vague de chaleur : au moins {JOURS_CANICULE} jours de suite, chacun plus chaud que 90 % des jours de mai à septembre de la période 1981-2014."] if any(f.indicateur == "VCJ" for f in faits) else []
+    titre, sous_titre = _titre(etat)
     return Contenu(
-        sources=sources, note_sources=note, definitions=definitions,
-        intervalle="du 10ᵉ au 90ᵉ centile des modèles et des méthodes de correction" if sources else "du 10ᵉ au 90ᵉ centile",
-        demande=etat["demande"],
-        sections=[(brouillon[s]["titre_section"], [remplacer_etiquettes(p, faits) for p in brouillon[s]["paragraphes"]]) for s in ORDRE if s in brouillon],
-        methodes=methodes, modeles=[m["modele"] for m in etat["selection"]["retenus"]],
+        titre=titre, sous_titre=sous_titre, demande=etat["demande"], sources=sources, note_sources=note,
+        intervalle="10e et 90e centiles des modèles et des méthodes de correction" if sources else "10e et 90e centiles des modèles",
+        sections=[(TITRES[s], [remplacer_etiquettes(p, faits) for p in brouillon[s]["paragraphes"]]) for s in ORDRE if s in brouillon],
+        methode=texte_methode(etat), corrections=_corrections(etat), references=references(etat), modeles=[m["modele"] for m in etat["selection"]["retenus"]],
         limites=[*LIMITES, *([UN_SEUL_MODELE] if seul else [])], alertes=list(etat.get("alertes", [])), hypotheses=list(etat["plan"]["hypotheses"]),
-        erreurs=[remplacer_etiquettes(e, faits) for e in erreurs],
-        annexe=[(f.id, zones[f.zone]["nom"], NOMS[f.indicateur], f.periode, SCENARIOS[f.scenario], valeur_signee(f), f.accord or "-") for f in faits],
-        zones=[zones[z]["nom"] for z in etat["plan"]["zones"]], entetes_tableaux=entetes, tableaux=tableaux)
+        erreurs=[remplacer_etiquettes(e, faits) for e in erreurs], tableaux=_tableaux(faits),
+        annexe=[(f.id, zones[f.zone]["nom"], NOMS[f.indicateur], f.periode, SCENARIOS[f.scenario], valeur_signee(f), f.accord or "-") for f in faits])
+
+
+ENTETES_CORRECTIONS = ["Variable", "Méthode", "Note (0 à 1)", "Critère le moins bien corrigé"]
 
 
 def en_texte(c: Contenu) -> str:
     """Version Markdown, pour lire le rapport sans PDF."""
-    lignes = ["# Rapport climatique", "", f"Demande : {c.demande}", ""]
-    for titre, paragraphes in c.sections:
+    def tableau(entetes: list[str], lignes: list[tuple[str, ...]]) -> list[str]:
+        return ["| " + " | ".join(entetes) + " |", "|" + "---|" * len(entetes), *("| " + " | ".join(x) + " |" for x in lignes), ""]
+    lignes = [f"# {c.titre}", "", c.sous_titre, "", f"Question posée : {c.demande}", ""]
+    for i, (titre, paragraphes) in enumerate(c.sections):
         lignes += [f"## {titre}", "", *(x for p in paragraphes for x in (p, ""))]
         if titre == TITRES["incertitude"] and c.sources:
-            lignes += ["| " + " | ".join(ENTETES_SOURCES) + " |", "|" + "---|" * len(ENTETES_SOURCES), *("| " + " | ".join(x) + " |" for x in c.sources), "", c.note_sources, ""]
-    lignes += ["## Modèles et corrections", "", f"Modèles : {', '.join(c.modeles)}", "", *(f"- {m}" for m in c.methodes), "",
-               "## Limites", "", *(f"- {x}" for x in c.limites), ""]
-    for titre, liste in (("Hypothèses", c.hypotheses), ("Alertes", c.alertes), ("Défauts connus du texte", c.erreurs)):
+            lignes += [*tableau(ENTETES_SOURCES, c.sources), c.note_sources, ""]
+        if i == 0:
+            lignes += ["## Données et méthode", "", *(x for p in c.methode for x in (p, "")), *tableau(ENTETES_CORRECTIONS, c.corrections)]
+    lignes += ["## Limites", "", *(f"- {x}" for x in c.limites), ""]
+    for titre, liste in (("Choix faits pour répondre", c.hypotheses), ("Avertissements", c.alertes), ("Défauts connus du texte", c.erreurs)):
         if liste:
             lignes += [f"## {titre}", "", *(f"- {x}" for x in liste), ""]
-    lignes += ["## Annexe : tous les faits", "", "| Id | Zone | Indicateur | Période | Scénario | Changement | Accord |", "|---|---|---|---|---|---|---|",
-               *("| " + " | ".join(ligne) + " |" for ligne in c.annexe)]
-    return "\n".join(lignes) + "\n"
+    lignes += ["## Références", "", *(f"- {re.sub('</?i>', '', x)}" for x in c.references), ""]
+    lignes += ["## Annexe : tous les résultats", "", *tableau(["Id", "Zone", "Indicateur", "Période", "Scénario", "Changement", "Accord"], c.annexe)]
+    return "\n".join(lignes)

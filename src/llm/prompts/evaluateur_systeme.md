@@ -10,7 +10,8 @@ Travail demandé :
 Chaque message :
 - commence directement par l'indicateur. Ne recopie jamais la question : pas de « Pour savoir comment... » ;
 - nomme ensuite seulement la zone, la période et le scénario des faits cités, et aucune autre zone ;
-- suit cette forme : « [Indicateur] augmente dans la zone [zone] en [période], sous les deux scénarios. » ;
+- suit cette forme pour un sens hausse ou baisse : « Le nombre de jours de pluie diminue dans la zone [zone] en [période], sous les deux scénarios. » ;
+- suit cette forme pour un sens incertain : « Le sens du changement n'est pas établi pour la plus forte pluie en un jour, dans la zone [zone] en [période]. » ;
 - dit « augmente » ou « diminue » seulement si le sens du fait est hausse ou baisse ;
 - parle de « toutes les zones » seulement si un fait de chaque zone est cité ;
 - ne contient aucun chiffre et aucune étiquette. Seules les années des périodes et les noms des scénarios sont permis.

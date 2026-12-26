@@ -20,7 +20,8 @@ Une ligne par étape.
 | 3.3 | oui, sous Linux | `python scripts/valider.py` | BCSD comparée à EQM et QDM, 213 tests | la pluie de BCSD est refusée |
 | 3.4 | oui, sous Linux | `python scripts/calculer_changements.py` | 8 indicateurs, passé corrigé proche d'ERA5, 222 tests | un seul modèle : pas encore d'incertitude |
 | 6.1 | oui, sous Windows | `python scripts/calcul_complet.py` | 224 tests sur des années cachées, 4 032 changements, 576 tests | même code des deux côtés |
-| 6.2 | oui, sous Linux | `python scripts/tester_evaluateur.py --sans-llm` | sources mesurées sur 192 faits, 4 bilans faux refusés sur 4, 624 tests | premier essai avec Gemini : 2 bilans acceptés sur 3, consigne corrigée ensuite |
+| 6.2 | oui, sous Windows | `python scripts/tester_evaluateur.py --sans-llm` | sources mesurées sur 192 faits, 4 bilans faux refusés sur 4, 624 tests | avec Gemini : 2 bilans acceptés sur 3, puis 2 sur 2 après correction de la consigne |
+| 6.3 | oui, sous Linux | `python scripts/verifier_etape.py 6.3` | nouvelle forme du PDF, figures vérifiées, 647 tests | trois rapports avec Gemini à relire |
 
 ## 2. Qualité du downscaling (étapes 3.2 et 6.1)
 

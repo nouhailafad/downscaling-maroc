@@ -160,7 +160,7 @@ def test_deux_refus_les_parties_justes_sont_gardees(jouer):
 
 
 def test_vraies_reponses_rejouees():
-    """Les réponses de Gemini du 26 décembre, sur les vrais faits. La première suffit maintenant."""
+    """Les réponses de Gemini du 26 décembre, sur les vrais faits. Le seul défaut qui reste : annoncer une hausse quand le signe est incertain."""
     from src.config import RACINE
     from src.rapport.faits import fabriquer_faits
     from src.science.incertitude import bilan_des_parts
@@ -174,4 +174,6 @@ def test_vraies_reponses_rejouees():
     for chemin in chemins:
         bilan = ev.nettoyer(BilanIncertitude.model_validate_json(json.loads(chemin.read_text(encoding="utf-8"))["reponse"]))
         if chemin.stem in ("evaluateur_991cf48bec55", "evaluateur_c7eaaa25d6bc"):                  # d'autres réponses peuvent s'ajouter
-            assert ev.controler_bilan(bilan, faits, parts, p.zones) == []
+            restantes = ev.controler_bilan(bilan, faits, parts, p.zones)
+            assert all(e.startswith("messages_fragiles") and "n'est pas établi" in e for e in restantes)
+            assert bool(restantes) == (chemin.stem == "evaluateur_991cf48bec55")

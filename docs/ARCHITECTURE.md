@@ -118,7 +118,7 @@ src/
   science/   methodes  qdm_manuel  metriques  execution  validation  bcsd  indices  gel  incertitude
   llm/       fournisseur  client  prompts/
   agents/    contrats  controles  etat  demandes  regles  graphe  lancement  superviseur  collecteur  downscaler  evaluateur  redacteur  verificateur
-  rapport/   faits  controle  figures  cartes  pdf
+  rapport/   faits  controle  trous  limites  methode  assemblage  style  cartes_du_rapport  pdf  cartes  figures
   mcp_serveur.py
 app.py                    interface Streamlit
 scripts/  tests/  evaluation/  notebooks/  bcsd_env/

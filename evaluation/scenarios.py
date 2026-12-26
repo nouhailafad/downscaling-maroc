@@ -141,7 +141,7 @@ def controles_communs(r: Resultat, dossier: Path) -> None:
     if r.situation.attend_humain:
         r.exiger(set(e["choix_methodes"]) == set(e["plan"]["variables"]), "une variable n'a pas de méthode")
         r.exiger(len(set(r.retenus)) == len(r.retenus), "un modèle est retenu deux fois")
-        r.exiger(set(e["brouillon"]) >= {"resume", "methode"}, "le rapport est incomplet")
+        r.exiger(set(e["brouillon"]) >= {"resume", "incertitude"}, "le rapport est incomplet")
         r.exiger((dossier / r.nom / e["pdf"]["brouillon"]).stat().st_size > 10_000, "le brouillon PDF manque")
         p = e["plan"]
         attendus = len(p["indicateurs"]) * len(p["zones"]) * len(p["periodes"]) * len(p["scenarios"])

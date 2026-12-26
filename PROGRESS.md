@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 6.2, corrigée après un premier essai avec Gemini, à revérifier sous Windows
-- **Dernière étape validée :** 6.1, choix final, gel et calcul complet
+- **Étape en cours :** 6.3, livrée, à vérifier sous Windows
+- **Dernière étape validée :** 6.2, incertitude et agent Évaluateur
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** `python scripts/verifier_etape.py 6.2`
+- **Prochaine action :** `python scripts/verifier_etape.py 6.3`
 
 ## Données
 
@@ -41,8 +41,8 @@
 | 5.2 | Rédacteur et Vérificateur | validée | 2026-12-25 | 518 réussis | vérifiée sous Windows ; Gemini : deux rapports complets, sabotage vu 6 fois sur 6 |
 | 5.3 | PDF et approbation, **socle** | validée | 2026-12-25 | 549 réussis | vérifiée sous Windows : 3 PDF conformes sur 3 |
 | 6.1 | Choix, gel, calcul complet | validée | 2026-12-26 | 576 réussis | vérifiée sous Windows : 4 032 valeurs identiques |
-| 6.2 | Incertitude et Évaluateur | livrée | 2026-12-26 | 624 réussis | deuxième version |
-| 6.3 | Rapport complet, **cible** | à faire |  |  | |
+| 6.2 | Incertitude et Évaluateur | validée | 2026-12-26 | 624 réussis | vérifiée sous Windows, deuxième version |
+| 6.3 | Rapport complet, **cible** | livrée | 2026-12-26 | 647 réussis | |
 | 7.1 | Question et suivi | à faire |  |  | |
 | 7.2 | Résultats, approbation, hors ligne | à faire |  |  | |
 | 7.3 | Six pannes | à faire |  |  | |
@@ -55,6 +55,13 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 6.3, rapport complet et nouvelle forme
+- PDF refait : note scientifique en noir, blanc et bordeaux, avec tableaux, figures et références numérotées.
+- Cartes avec hachures où les modèles ne s'accordent pas ; figure des intervalles par zone et scénario.
+- Toutes les zones sont comparées à la même période ; le résumé n'oublie plus une zone.
+- Formules toutes faites retirées par le code. « Augmente » refusé quand le signe est incertain.
+- Les cartes gardent leur résultat dans un petit fichier : mise en page plus rapide.
 
 ### Étape 6.2, incertitude et agent Évaluateur
 - Parts de variance : modèle, scénario, méthode, combinaisons. Température en fin de siècle : surtout le scénario. Pluie : surtout le modèle.

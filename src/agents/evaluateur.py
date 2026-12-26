@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from src.agents.superviseur import Services
 
 ESSAIS_LLM = 2
+SENS_INCONNU = re.compile(r"n'(?:est|sont) pas (?:établi|connu|clair)\w*|incertain\w*|incertitude|ne s'accordent pas", re.I)
 INTRODUCTION = re.compile(r"^Pour (?:savoir|comprendre|répondre)\b[^,:]*[,:]\s*", re.I)
 EN_GENERAL = {"tasmax": r"(?<!vague de )(?<!vagues de )\b(?:chaleur|réchauffement)\b", "pr": r"\b(?:pluies?|précipitations?)\b"}      # « la chaleur augmente » suffit pour une température
 MAX_SOLIDES_MONTRES, MAX_FRAGILES_MONTRES = 20, 14
@@ -68,8 +69,8 @@ def _controler_message(texte: str, faits: list[Fait], zones_du_plan: list[str], 
         erreurs.append("n'écris aucune étiquette dans le message, cite les faits dans « faits ».")
     vrais = {sens(f) for f in faits}
     if faux := sorted(directions_dites(texte) - vrais):
-        if not (fragile and vrais & {"incertain", "stable"}):
-            erreurs.append(f"le message parle de {' et de '.join(faux)}, les faits cités disent : {', '.join(sorted(vrais))}.")
+        if not (fragile and vrais & {"incertain", "stable"} and SENS_INCONNU.search(texte)):         # « la hausse n'est pas établie » est juste
+            erreurs.append(f"le message parle de {' et de '.join(faux)}, les faits cités disent : {', '.join(sorted(vrais))}." + (" Écris : « le sens du changement n'est pas établi »." if "incertain" in vrais else ""))
     noms = {"zone": lambda z: charger_config()["zones"][z]["nom"], "scenario": SCENARIOS.get, "periode": str}
     for dimension, liste in motifs_connus().items():
         dites, reelles = {v for _, v in trouver_mentions(texte, liste)}, {getattr(f, dimension) for f in faits}

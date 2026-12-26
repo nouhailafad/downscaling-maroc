@@ -67,6 +67,10 @@
 | D61 | Les parts de variance sont moyennées sur les zones et les indicateurs demandés, avec les deux scénarios même si un seul est demandé | Une part n'a pas d'unité ; sans deux scénarios, leur effet n'est pas mesurable | Les parts dépendent de la question |
 | D62 | L'Évaluateur écrit sans chiffre et sans étiquette, et ne voit aucune valeur | Le code peut vérifier ses mots : sens, zone, période, source | Les nombres sont ajoutés par le Rédacteur, sous contrôle |
 | D63 | Après deux refus, le code garde les parties justes du bilan de l'agent | Une seule phrase fausse faisait perdre tout le travail | L'auteur affiché est « agent et code » |
+| D64 | Le PDF est une note scientifique : noir, blanc, une couleur d'accent, police STIX, tableaux à trois filets | Lisible, sobre, imprimable en noir et blanc | Les anciens PDF ne passent plus le contrôle |
+| D65 | « Données et méthode » et les références sont écrites par le code | Ce texte doit décrire exactement ce qui a été fait | L'agent écrit quatre sections au lieu de cinq, et un appel de moins |
+| D66 | À partir de quatre zones, le résumé est une synthèse du code : plus petite et plus grande valeur | Énumérer six zones n'est pas un résumé | L'agent garde les autres sections |
+| D67 | Une section compare toutes les zones à la même période | Deux zones à deux périodes ne se comparent pas | Moins d'indicateurs dans le texte ; ils sont dans les tableaux |
 
 ## À décider
 

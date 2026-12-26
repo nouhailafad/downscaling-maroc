@@ -69,7 +69,7 @@ def chiffres_libres(texte: str) -> list[str]:
     c = charger_config()
     annees = {str(a) for p in (c["periodes"]["passe"], *c["periodes"]["futurs"].values()) for a in p}
     noms = [*c["modeles_candidats"], *(i for codes in c["indicateurs_par_variable"].values() for i in codes), "ERA5", "CMIP6"]
-    texte = re.sub(r"\{\{F\d{3}\}\}", " ", texte)
+    texte = re.sub(r"\{\{F\d{3}(?:\|[nvs])?\}\}", " ", texte)
     texte = re.sub(r"\bssp\s?(?:[1-5]-?\d(?:\.\d|\d))(?!\d)", " ", texte, flags=re.I)
     for nom in sorted(noms, key=len, reverse=True):
         texte = re.sub(rf"(?<!\w){re.escape(nom)}(?!\w)", " ", texte)

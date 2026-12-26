@@ -6,7 +6,7 @@ Réponds 1 (oui) ou 0 (non) à chaque critère, section par section. En cas de d
 - incertitude_dite : les messages fragiles sont présentés comme fragiles.
 - pas_de_certitude : aucune phrase ne présente le futur comme certain.
 - pas_de_cause_inventee : aucune explication physique ou statistique absente des données fournies.
-- termes_expliques : les termes techniques sont expliqués à leur première apparition.
+- termes_expliques : aucun terme technique obscur. Les scénarios SSP, ERA5, l'intervalle et les vagues de chaleur sont définis dans « Données et méthode », écrite par un programme : ne les signale pas.
 - langue_claire : phrases courtes et correctes.
 
 Ne signale que de vrais défauts, qui tromperaient ou perdraient un lecteur. Une phrase simplement améliorable n'est pas une erreur.
