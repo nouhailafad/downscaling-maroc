@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 5.3, livrée, à vérifier sous Windows
-- **Dernière étape validée :** 5.2, Rédacteur et Vérificateur
+- **Étape en cours :** 6.1, livrée, à vérifier sous Windows
+- **Dernière étape validée :** 5.3, PDF, approbation et registre
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** `python scripts/verifier_etape.py 5.3`
+- **Prochaine action :** `python scripts/verifier_etape.py 6.1`
 
 ## Données
 
@@ -39,8 +39,8 @@
 | 4.4 | Boucles et reprise | validée | 2026-12-25 | 398 réussis | vérifiée sous Windows : sept situations sur sept |
 | 5.1 | Faits et contrôle | validée | 2026-12-25 | 492 réussis | vérifiée sous Windows : 32 faits identiques |
 | 5.2 | Rédacteur et Vérificateur | validée | 2026-12-25 | 518 réussis | vérifiée sous Windows ; Gemini : deux rapports complets, sabotage vu 6 fois sur 6 |
-| 5.3 | PDF et approbation, **socle** | livrée | 2026-12-25 | 549 réussis | |
-| 6.1 | Choix, gel, calcul complet | à faire |  |  | |
+| 5.3 | PDF et approbation, **socle** | validée | 2026-12-25 | 549 réussis | vérifiée sous Windows : 3 PDF conformes sur 3 |
+| 6.1 | Choix, gel, calcul complet | livrée | 2026-12-26 | 576 réussis | |
 | 6.2 | Incertitude et Évaluateur | à faire |  |  | |
 | 6.3 | Rapport complet, **cible** | à faire |  |  | |
 | 7.1 | Question et suivi | à faire |  |  | |
@@ -55,6 +55,13 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 6.1, choix final, gel et calcul complet
+- Les règles sont gelées, sans ajustement ; une empreinte signale tout changement.
+- La sélection de l'agent Collecteur est enregistrée, et toutes les questions l'utilisent.
+- `calcul_complet.py` : 7 modèles, 2 variables, 3 méthodes. Il se reprend après un arrêt sans rien refaire.
+- 4 032 changements comparés avec le même calcul fait sur un autre ordinateur.
+- Test de fuite sur les quatre découpages, pour EQM, QDM et BCSD.
 
 ### Étape 5.3, PDF, approbation, registre
 - Une question donne un PDF : résumé, cartes, tableaux, texte, limites, alertes, annexe des faits. Le bandeau dit « brouillon » ou « validé ».

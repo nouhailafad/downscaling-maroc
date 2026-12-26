@@ -143,11 +143,11 @@ validation:
   test: [2001, 2014]
   blocs: [[1981, 1991], [1992, 2002], [2003, 2014]]
   poids: {biais: 0.35, distribution: 0.35, extremes: 0.30}
-  # À ajuster UNE fois après les premiers résultats, puis à geler (étape 6.1)
+  # Fixés le 24 décembre, avant les validations de l'étape 3.2. Gelés à l'étape 6.1 sans aucun ajustement
   seuils:
     tasmax: {competence_min: 0.30, ecart_signal_max: 0.3}
     pr:     {competence_min: 0.15, ecart_signal_max: 10.0, ecart_jours_humides_max: 5.0}
-  seuils_geles: false
+  seuils_geles: true
 
 qualite:
   tasmax: {min: -30.0, max: 60.0, moyenne_min: 10.0, moyenne_max: 40.0}
@@ -176,3 +176,8 @@ llm:
   temperature: 0.2
   requetes_par_minute: 15      # limite gratuite lue dans Google AI Studio le 24 décembre 2026 ; par jour : 500
   delai_s: 60
+
+# Fixé avant les résultats finaux (étape 6.1). Les seuils datent de l'étape 3.2 et n'ont pas été ajustés depuis
+protocole_gele:
+  date: 2026-12-26
+  empreinte: "f0ae78b1d5903124"

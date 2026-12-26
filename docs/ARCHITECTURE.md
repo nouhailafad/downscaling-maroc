@@ -115,7 +115,7 @@ Avant un calcul, le code fabrique une empreinte : modèle, variable, scénario, 
 src/
   config.py  journal.py
   donnees/   unites  grilles  chargement  qualite  manifeste  masques  preparation  notation
-  science/   methodes  qdm_manuel  metriques  execution  validation  bcsd  indices  incertitude
+  science/   methodes  qdm_manuel  metriques  execution  validation  bcsd  indices  gel  incertitude
   llm/       fournisseur  client  prompts/
   agents/    contrats  controles  etat  demandes  regles  graphe  lancement  superviseur  collecteur  downscaler  evaluateur  redacteur  verificateur
   rapport/   faits  controle  figures  cartes  pdf

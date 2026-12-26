@@ -111,7 +111,7 @@ def lire(id_execution: str, chemin_memoire: Path = MEMOIRE) -> Situation:
         return _situation(construire_graphe(Services(None, {}), memoire), id_execution)
 
 
-def demarrer(demande: str, *, id_execution: str | None = None, sans_llm: bool = False, modeles: list[str] | None = None, neuf: bool = False,
+def demarrer(demande: str, *, id_execution: str | None = None, sans_llm: bool = False, modeles: list[str] | None = None, neuf: bool = False, rechoisir: bool = False,
              suivre: Suivi = lambda *_: None, services: Services | None = None, chemin_memoire: Path = MEMOIRE) -> Situation:
     id_execution = id_execution or nouvel_identifiant()
     chemin_trace(id_execution)                                          # refuse un identifiant bizarre
@@ -126,7 +126,7 @@ def demarrer(demande: str, *, id_execution: str | None = None, sans_llm: bool = 
             services, alertes = preparer_services(id_execution, sans_llm, neuf=neuf)
         services.journal.ecrire("humain", "decision", "demande", demande)
         depart = {"id_execution": id_execution, "demande": demande, "statut": "en_cours", "appels_llm": 0, "alertes": alertes,
-                  "options": {"sans_llm": sans_llm, "neuf": neuf, "modeles": list(dict.fromkeys(modeles or []))}}
+                  "options": {"sans_llm": sans_llm, "neuf": neuf, "rechoisir": rechoisir, "modeles": list(dict.fromkeys(modeles or []))}}
         return _avancer(services, memoire, id_execution, depart, suivre)
 
 

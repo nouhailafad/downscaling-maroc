@@ -23,20 +23,21 @@ def test_decoupages_sans_chevauchement():
         v.Decoupage("faux", (1981, 1982), (1982, 1983))
 
 
-@pytest.mark.parametrize("variable, methode", [("tasmax", "QDM"), ("tasmax", "EQM"), ("pr", "QDM")])
-def test_aucune_fuite_des_annees_de_test(fabrique, variable, methode):
+@pytest.mark.parametrize("decoupage", [RECENT, *BLOCS], ids=lambda d: d.nom)
+@pytest.mark.parametrize("variable, methode", [("tasmax", "QDM"), ("tasmax", "EQM"), ("pr", "QDM"), ("pr", "EQM")])
+def test_aucune_fuite_des_annees_de_test(fabrique, variable, methode, decoupage):
     """Le test le plus important. On remplace toutes les années de test : ce qui est appris ne bouge pas."""
     creer = fabrique.temperature if variable == "tasmax" else fabrique.pluie
     ref, passe = creer(1981, 2014), creer(1981, 2014, graine=1)
-    avant = v.apprendre_decoupage(ref, passe, methode, variable, RECENT)
-    test = ref.time.dt.year > 2000
+    avant = v.apprendre_decoupage(ref, passe, methode, variable, decoupage)
+    test = ref.time.dt.year.isin(decoupage.test)
     faux_ref, faux_passe = ((x.where(~test, 999.0)).transpose("time", "lat", "lon").assign_attrs(x.attrs) for x in (ref, passe))
-    apres = v.apprendre_decoupage(faux_ref, faux_passe, methode, variable, RECENT)
+    apres = v.apprendre_decoupage(faux_ref, faux_passe, methode, variable, decoupage)
     np.testing.assert_array_equal(avant.q_ref, apres.q_ref)
     np.testing.assert_array_equal(avant.q_mod, apres.q_mod)
     if variable == "pr":
         np.testing.assert_array_equal(avant.plafond, apres.plafond)
-    appris = v.apprendre_decoupage(ref.where(test, 0.0).assign_attrs(ref.attrs), passe, methode, variable, RECENT)
+    appris = v.apprendre_decoupage(ref.where(test, 0.0).assign_attrs(ref.attrs), passe, methode, variable, decoupage)
     assert not np.array_equal(avant.q_ref, appris.q_ref)                                    # le test voit bien une différence quand il y en a une
 
 

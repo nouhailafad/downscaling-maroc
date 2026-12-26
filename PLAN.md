@@ -667,7 +667,7 @@ python scripts/lancer.py "demande" [--sans-llm] [--reprendre ID] [--modeles IPSL
 ## Étape 6.1 : choix final, gel des seuils, calcul complet
 
 - **But.** Fixer les règles **avant** de regarder les résultats climatiques, puis tout calculer.
-- **Fichiers.** `scripts/calcul_complet.py`, `config.yaml` (`seuils_geles: true`), `DECISIONS.md`.
+- **Fichiers.** `scripts/calcul_complet.py`, `src/science/gel.py`, `evaluation/selection_finale.json`, `evaluation/changements_reference.csv`, `tests/test_calcul_complet.py`, `config.yaml` (`seuils_geles: true`), `DECISIONS.md`.
 - **Dans cet ordre, sans retour en arrière.**
   1. Collecteur avec Gemini : 5 modèles et 2 remplaçants, enregistrés.
   2. Validation : 5 modèles × 2 variables × 3 méthodes × 4 découpages = **120 validations**.

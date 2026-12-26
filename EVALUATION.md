@@ -19,10 +19,11 @@ Une ligne par étape.
 | 3.2 | oui, sous Linux | `python scripts/valider.py` | scores d'IPSL, 207 tests | un seul modèle pour l'instant |
 | 3.3 | oui, sous Linux | `python scripts/valider.py` | BCSD comparée à EQM et QDM, 213 tests | la pluie de BCSD est refusée |
 | 3.4 | oui, sous Linux | `python scripts/calculer_changements.py` | 8 indicateurs, passé corrigé proche d'ERA5, 222 tests | un seul modèle : pas encore d'incertitude |
+| 6.1 | oui, sous Linux | `python scripts/calcul_complet.py` | 224 tests sur des années cachées, 4 032 changements, 576 tests | comparaison sous Windows à venir |
 
 ## 2. Qualité du downscaling (étapes 3.2 et 6.1)
 
-Compétence : 1 = parfait, 0 = pas mieux que l'interpolation. Modèle : IPSL-CM6A-LR seul, 436 points, quatre découpages, 25 décembre. Les cinq modèles seront ajoutés à l'étape 6.1. Commande : `python scripts/valider.py`.
+Compétence : 1 = parfait, 0 = pas mieux que l'interpolation. Modèle : IPSL-CM6A-LR seul, 436 points, quatre découpages, 25 décembre. Les cinq modèles retenus sont plus bas. Commande : `python scripts/valider.py`.
 
 | Variable | Méthode | Biais | Distribution | Extrêmes | Global | Écart de signal | Barrières |
 |---|---|---|---|---|---|---|---|
@@ -35,7 +36,26 @@ Compétence : 1 = parfait, 0 = pas mieux que l'interpolation. Modèle : IPSL-CM6
 | `pr` | QDM | 0,57 | 0,64 | 0,53 | 0,58 | 4,8 points | OK |
 | `pr` | BCSD | 0,62 | 0,56 | 0,45 | 0,55 | 19,0 points | **refusé** : signal affaibli |
 
-Seuils gelés le : …  Raison : …
+### Les cinq modèles retenus, 26 décembre
+
+Moyenne d'EC-Earth3, GFDL-ESM4, MPI-ESM1-2-HR, NorESM2-MM et IPSL-CM6A-LR. Commande : `python scripts/calcul_complet.py`.
+
+| Variable | Méthode | Biais | Distribution | Extrêmes | Global | Écart de signal | Barrières |
+|---|---|---|---|---|---|---|---|
+| `tasmax` | interpolation | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 °C | référence |
+| `tasmax` | EQM | 0,68 | 0,71 | 0,69 | 0,69 | 0,45 °C | **refusé** : signal déformé de 0,45 °C, limite 0,30 |
+| `tasmax` | QDM | 0,67 | 0,71 | 0,71 | 0,70 | 0,00 °C | OK |
+| `tasmax` | BCSD | 0,68 | 0,70 | 0,45 | 0,62 | 0,03 °C | OK |
+| `pr` | interpolation | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 points | référence |
+| `pr` | EQM | 0,43 | 0,58 | 0,40 | 0,47 | 8,06 points | OK |
+| `pr` | QDM | 0,49 | 0,60 | 0,50 | 0,53 | 4,77 points | OK |
+| `pr` | BCSD | 0,52 | 0,52 | 0,43 | 0,49 | 11,30 points | **refusé** : signal déformé de 11,30 points, limite 10,00 |
+
+Seuils gelés le : 26 décembre 2026, sans aucun ajustement depuis le 24 décembre. Raison : les méthodes se séparent déjà clairement, et changer un seuil maintenant serait choisir son résultat.
+
+### Double contrôle
+
+Référence : `evaluation/changements_reference.csv`, 4 032 changements (7 modèles, 3 méthodes, 8 indicateurs, 6 zones, 2 périodes, 2 scénarios). Le calcul complet est refait sous Windows et comparé, écart permis 0,1. Résultat : à compléter après la vérification de l'étape 6.1.
 
 ### Essais exploratoires, 24 décembre
 

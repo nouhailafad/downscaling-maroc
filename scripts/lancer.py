@@ -95,6 +95,7 @@ def main() -> int:
     p.add_argument("demande", nargs="?")
     p.add_argument("--sans-llm", action="store_true")
     p.add_argument("--modeles", nargs="+", metavar="MODELE")
+    p.add_argument("--rechoisir", action="store_true", help="l'agent choisit de nouveau les modèles, au lieu du choix final enregistré")
     p.add_argument("--reprendre", metavar="ID")
     p.add_argument("--decision", choices=REPONSES)
     p.add_argument("--commentaire", default="", help="ce qu'il faut corriger")
@@ -105,7 +106,7 @@ def main() -> int:
         p.error("donne une demande entre guillemets, ou --reprendre ID.")
     if a.decision and not a.reprendre:
         p.error("--decision va avec --reprendre ID.")
-    if a.reprendre and (a.sans_llm or a.modeles or a.neuf):
+    if a.reprendre and (a.sans_llm or a.modeles or a.neuf or a.rechoisir):
         p.error("--sans-llm et --modeles sont fixés au départ. Une reprise garde les mêmes options.")
     try:
         if a.reprendre:
@@ -115,7 +116,7 @@ def main() -> int:
         else:
             identifiant = lancement.nouvel_identifiant()
             print(f"Exécution {identifiant}\nDemande : {a.demande}\n")
-            s = lancement.demarrer(a.demande, id_execution=identifiant, sans_llm=a.sans_llm, modeles=a.modeles, neuf=a.neuf, suivre=_suiveur())
+            s = lancement.demarrer(a.demande, id_execution=identifiant, sans_llm=a.sans_llm, modeles=a.modeles, neuf=a.neuf, rechoisir=a.rechoisir, suivre=_suiveur())
     except ValueError as e:
         print(f"[ERREUR] {e}")
         return 1

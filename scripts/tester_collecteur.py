@@ -43,7 +43,7 @@ def main() -> int:
     t = collecteur.lire_candidats()
     print("Candidats : modèle | institut | statut | score | rang tasmax | rang pr | sensibilité | problème")
     print(collecteur.tableau_pour_llm(t))
-    maj = collecteur.collecter({"options": {}}, services)
+    maj = collecteur.collecter({"options": {"rechoisir": True}}, services)
     s, alertes = maj["selection"], [*alertes, *maj["alertes"]]
     for titre, liste in (("RETENUS", s["retenus"]), ("REMPLAÇANTS", s["remplacants"]), ("ÉCARTÉS", s["ecartes"])):
         print(f"\n{titre}")

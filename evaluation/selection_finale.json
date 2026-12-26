@@ -1,0 +1,50 @@
+{
+ "date": "2026-12-26",
+ "origine": "agent Collecteur",
+ "selection": {
+  "retenus": [
+   {
+    "modele": "EC-Earth3",
+    "score_cite": 0.88,
+    "raison": "Il apporte un réalisme élevé avec un score global de 0,88 et couvre la sensibilité forte avec une valeur de 4,3."
+   },
+   {
+    "modele": "GFDL-ESM4",
+    "score_cite": 0.84,
+    "raison": "Il apporte un excellent réalisme grâce à son score global de 0,84 et une sensibilité moyenne de 2,7."
+   },
+   {
+    "modele": "MPI-ESM1-2-HR",
+    "score_cite": 0.52,
+    "raison": "Il apporte une diversité de sensibilité modérée avec une valeur de 3,0 et un score global de 0,52."
+   },
+   {
+    "modele": "NorESM2-MM",
+    "score_cite": 0.46,
+    "raison": "Il apporte la sensibilité faible recherchée avec une valeur de 2,5 et un score global de 0,46."
+   },
+   {
+    "modele": "IPSL-CM6A-LR",
+    "score_cite": 0.34,
+    "raison": "Il apporte une sensibilité forte élevée de 4,6 malgré son score global plus modeste de 0,34."
+   }
+  ],
+  "remplacants": [
+   {
+    "modele": "MRI-ESM2-0",
+    "raison": "Statut suspect avec un problème sur tasmax mais un score de 0,68."
+   },
+   {
+    "modele": "INM-CM5-0",
+    "raison": "Statut ok avec un score faible de 0,19 et une sensibilité très faible de 1,9."
+   }
+  ],
+  "ecartes": [
+   {
+    "modele": "MIROC6",
+    "raison": "Écarté car son statut est casse avec un problème critique sur tasmax historical."
+   }
+  ],
+  "reserve": "La principale limite de ce groupe est le score global faible de certains modèles retenus comme IPSL-CM6A-LR à 0,34, ce qui peut impacter le réalisme général."
+ }
+}

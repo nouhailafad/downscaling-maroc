@@ -377,3 +377,35 @@
       commande: [python, scripts/lancer.py, "Quelle chaleur à Agadir en 2030 ?"]
       attendu: "hors_perimetre(?s:.*)2041-2060 et 2081-2100"
       montrer: 5
+
+"6.1":
+  titre: Choix final, gel et calcul complet
+  controles:
+    - nom: Installation et données
+      commande: [python, scripts/verifier_installation.py]
+      attendu: "Aucune erreur"
+      montrer: 2
+    - nom: Tests
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      limite_s: 1800
+      montrer: 2
+    - nom: Calcul complet, choix des modèles avec Gemini
+      commande: [python, scripts/calcul_complet.py]
+      attendu: "CALCUL COMPLET TERMINÉ"
+      limite_s: 7200
+      montrer: 130
+    - nom: Relancé, rien n'est refait
+      commande: [python, scripts/calcul_complet.py]
+      attendu: "calculés cette fois : 0\\.(?s:.*)calculés cette fois : 0\\.(?s:.*)CALCUL COMPLET TERMINÉ"
+      limite_s: 3600
+      montrer: 5
+    - nom: Une question utilise le choix enregistré
+      commande: [python, scripts/lancer.py, "Comment va évoluer la chaleur dans le Souss en fin de siècle ?"]
+      attendu: "retenus : (?s:.*)Brouillon à lire(?s:.*)EN PAUSE"
+      limite_s: 3600
+      montrer: 24
+    - nom: Le choix enregistré
+      commande: [python, -c, "print(open('evaluation/selection_finale.json', encoding='utf-8').read())"]
+      attendu: "agent Collecteur"
+      montrer: 60

@@ -112,3 +112,25 @@ def test_environnement_absent_le_reste_continue(monkeypatch, tmp_path):
     t = v.tableau_scores("tasmax", ["A"])
     assert list(t.methode) == ["interpolation", "EQM", "QDM"] and "BCSD absente" in t.attrs["alertes"][0]
     assert isinstance(t, pd.DataFrame)
+
+
+@pytest.mark.parametrize("variable", ["tasmax", "pr"])
+def test_aucune_fuite_des_annees_de_test(fabrique, monkeypatch, variable):
+    """Comme pour EQM et QDM, sur les quatre découpages : changer ERA5 dans les années de test ne change rien au résultat."""
+    creer = fabrique.temperature if variable == "tasmax" else fabrique.pluie
+    ref, fin = creer(1981, 2014), creer(1981, 2014, graine=1)
+    grossier = fin.interp(lat=[30.0, 31.0, 32.0], lon=[-9.0, -8.0, -7.0], kwargs={"fill_value": "extrapolate"}).clip(min=0).assign_attrs(fin.attrs)
+    masque = xr.ones_like(ref.isel(time=0, drop=True), dtype=bool)
+    monkeypatch.setattr(b, "lancer", lambda travaux, _: [w["x_pred"] - w["x_fit"].mean(0) + w["y_fit"].mean(0) for w in travaux])
+
+    def corriger(era5, d):
+        monkeypatch.setattr(b, "ouvrir_prepare", lambda source, *a: era5 if source == b.ERA5 else grossier)
+        tache = {"apprentissage": d.apprentissage, "experience": "historical", "debut": 1981, "fin": 2014, "garder": d.test}
+        return b.corriger_bcsd("X", variable, [tache], masque)[0][0].values
+
+    for d in v.decoupages():
+        test = ref.time.dt.year.isin(d.test)
+        propre = corriger(ref, d)
+        faux_test, faux_appris = (ref.where(~k, 40.0).transpose("time", "lat", "lon").astype("float32").assign_attrs(ref.attrs) for k in (test, ~test))
+        np.testing.assert_array_equal(propre, corriger(faux_test, d))
+        assert not np.array_equal(propre, corriger(faux_appris, d))                 # le test voit bien une différence quand il y en a une

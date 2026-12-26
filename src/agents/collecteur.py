@@ -5,6 +5,7 @@ Une proposition refusée est renvoyée une fois avec ses erreurs ; ensuite, la r
 """
 from __future__ import annotations
 
+import datetime
 import json
 import re
 from itertools import combinations
@@ -17,7 +18,7 @@ from src.agents.contrats import SelectionModeles
 from src.agents.controles import TOLERANCE, nombres_absents, nombres_du_texte
 from src.agents.demandes import simplifier
 from src.agents.etat import MODELES_MINIMUM, Etat
-from src.config import charger_config
+from src.config import RACINE, charger_config
 from src.donnees.manifeste import lire_manifeste
 from src.donnees.notation import COLONNES_COLLECTEUR, lire_notation
 from src.donnees.preparation import chemin_prepare
@@ -28,6 +29,7 @@ if TYPE_CHECKING:
     from src.agents.superviseur import Services
 
 SENSIBILITE_FAIBLE, SENSIBILITE_FORTE = 2.7, 4.0        # « moins de 2,7 » et « plus de 4 »
+SELECTION_FINALE = RACINE / "evaluation" / "selection_finale.json"
 ESSAIS_LLM = 2                                          # une proposition, puis une correction
 
 
@@ -255,6 +257,32 @@ def _demander_extraction(t: pd.DataFrame, services: Services) -> dict:
             "alertes": [f"{len(manquants)} fichier(s) manquent. Liste pour Colab : demande_extraction.json, dans le dossier de l'exécution."]}
 
 
+# ---------------------------------------------------------------- le choix gelé
+
+def geler_selection(selection: dict, origine: str) -> None:
+    """Enregistre le choix final, une fois. Sans cela, une petite différence dans la réponse du modèle de langage changerait les résultats."""
+    contenu = {"date": f"{datetime.date.today():%Y-%m-%d}", "origine": origine, "selection": selection}
+    SELECTION_FINALE.write_text(json.dumps(contenu, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
+def selection_gelee() -> dict | None:
+    """Le choix enregistré, ou None. Un fichier abîmé est une erreur : on ne choisit pas autre chose en silence."""
+    if not SELECTION_FINALE.exists():
+        return None
+    d = json.loads(SELECTION_FINALE.read_text(encoding="utf-8"))
+    d["selection"] = SelectionModeles.model_validate(d["selection"]).model_dump()
+    return d
+
+
+def _reprendre_choix_gele(t: pd.DataFrame, rechoisir: bool) -> tuple[dict, list[str]] | None:
+    """La sélection finale, avec un remplacement si un de ses modèles n'est plus utilisable."""
+    if rechoisir or (gelee := selection_gelee()) is None:
+        return None
+    s = gelee["selection"]
+    perdus = [m["modele"] for m in s["retenus"] if t.set_index("modele").statut[m["modele"]] in regles.INTERDITS]
+    return remplacer(s, t, perdus) if perdus else (s, [])
+
+
 def collecter(etat: Etat, services: Services) -> dict:
     """Le nœud Collecteur. Des modèles imposés par l'humain sont respectés : dans ce cas, aucun choix à faire."""
     casses = etat.get("modeles_casses") or []
@@ -270,6 +298,12 @@ def collecter(etat: Etat, services: Services) -> dict:
         arret = {} if restants >= minimum else {
             "statut": "arrete", "message": f"Trop peu de modèles utilisables : {restants}, il en faut {minimum}. Cassés : {', '.join(casses)}."}
         return {**extraction, **arret, "selection": selection, "alertes": [*alertes, *nouvelles]}
+
+    if gelee := _reprendre_choix_gele(t, bool(etat.get("options", {}).get("rechoisir"))):
+        selection, nouvelles = gelee
+        if len(selection["retenus"]) >= MODELES_MINIMUM:
+            services.journal.ecrire("collecteur", "decision", "choix final déjà enregistré", [m["modele"] for m in selection["retenus"]])
+            return {**extraction, "selection": selection, "alertes": [*alertes, *nouvelles]}
 
     voulu = charger_config()["nombre_modeles_retenus"]
     nombre = min(voulu, int(t.statut.isin(["ok", "suspect"]).sum()))

@@ -125,7 +125,7 @@ def _services(nom: str, dossier: Path, fournisseur=None, budget: int | None = No
 
 
 def _lancer(nom: str, dossier: Path, services: Services | None = None, modeles: list[str] | None = None) -> Resultat:
-    s = demarrer(DEMANDE, id_execution=nom, modeles=modeles, services=services or _services(nom, dossier), chemin_memoire=dossier / "memoire.sqlite")
+    s = demarrer(DEMANDE, id_execution=nom, modeles=modeles, rechoisir=True, services=services or _services(nom, dossier), chemin_memoire=dossier / "memoire.sqlite")
     return Resultat(nom, s, lire_trace(nom, dossier))
 
 

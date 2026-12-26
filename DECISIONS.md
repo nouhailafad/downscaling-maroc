@@ -59,6 +59,9 @@
 | D53 | Une année sans données (2030, 2070...) est refusée par le code, avec les périodes possibles. Si une année valable est aussi demandée, seule celle-ci est étudiée, et c'est écrit | Remplacer 2030 par 2041-2060 en silence tromperait le lecteur ; ajouter 2021-2040 demande 32 fichiers de plus | Un utilisateur intéressé par les années proches n'a pas de réponse |
 | D54 | Le brouillon PDF est fait avant la pause, le PDF validé après. Leur contenu a la même empreinte | L'humain valide exactement ce qui est publié | Deux fichiers par exécution |
 | D55 | Les cartes du PDF montrent les six zones seulement, avec la médiane des modèles | Les calculs des faits suffisent : aucune attente de plus | Le reste du pays est gris |
+| D56 | Seuils et règles gelés le 26 décembre, sans ajustement. Une empreinte dans `config.yaml` rend tout changement visible | Ne pas choisir les règles après les résultats | Un vrai changement demande une date, une raison et un nouveau calcul complet |
+| D57 | La sélection finale est enregistrée dans `evaluation/selection_finale.json` et réutilisée. `--rechoisir` redemande à l'agent | Une petite différence de réponse changerait les nombres du rapport | L'agent choisit une fois ; ensuite il répare seulement |
+| D58 | Le calcul complet porte sur les six zones, pas sur tout le pays | C'est tout ce que le rapport utilise, et c'est beaucoup plus rapide | Pas de carte du pays entier pour les cinq modèles |
 
 ## À décider
 
@@ -66,5 +69,5 @@
 |---|---|---|
 | Quel fichier de contour pour « Maroc entier », et quelle source ? | 2.2 | Aucun : zone désactivée, voir D27 |
 | Limite Gemini par jour, page « Rate limits » d'AI Studio ? | 1.3 | 500 par jour, 15 par minute, 250 000 tokens par minute |
-| Seuils des barrières après la validation complète ? | 6.1 | |
+| Seuils des barrières après la validation complète ? | 6.1 | Inchangés, gelés le 26 décembre, voir D56 |
 | Forme du rapport, durée de la soutenance ? Remise prévue le 26 décembre à 18 h | 8.3 | |

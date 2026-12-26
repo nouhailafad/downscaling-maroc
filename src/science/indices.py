@@ -116,7 +116,7 @@ def calculer_indices(modele: str, variable: str, methode: str, reglages: dict | 
     relu = _relire(chemin, list(_periodes()))
     if relu is not None:
         return relu
-    r = executer(modele, variable, methode, reglages, etendue, cache=False)
+    r = executer(modele, variable, methode, reglages, etendue, cache=etendue == "zones")       # la validation a déjà corrigé ces points
     seuil = seuil_canicule(r.passe) if variable == "tasmax" else None
     series = {PASSE: r.passe, **{f"{s}_{p.replace('-', '_')}": da for (s, p), da in r.futurs.items()}}
     resultat = {nom: indices_annuels(da, variable, seuil) for nom, da in series.items()}
