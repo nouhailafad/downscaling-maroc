@@ -43,6 +43,9 @@ def _resume(nom: str, maj: dict) -> str:
     if nom == "faits" and maj.get("faits"):
         compte = Counter(f["etiquette"] for f in maj["faits"])
         return f"{len(maj['faits'])} faits : " + ", ".join(f"{n} {e.replace('_', ' ')}" for e, n in compte.items())
+    if nom == "evaluateur" and (b := maj.get("bilan")):
+        sources = ", ".join(f"{x['variable']} {x['periode']} : {x['source_dominante']}" for x in b["sources"]) or "sources non mesurées"
+        return f"source principale, {sources} | {len(b['messages_solides'])} solide(s), {len(b['messages_fragiles'])} fragile(s) ({b['auteur']})"
     if nom == "redacteur" and maj.get("brouillon"):
         return "sections : " + ", ".join(f"{s} ({x.get('auteur', '')})" for s, x in maj["brouillon"].items())
     if nom == "verificateur" and (v := maj.get("verification")):

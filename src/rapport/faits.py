@@ -16,9 +16,8 @@ import numpy as np
 from src.agents.contrats import Fait, Plan, variable_de
 from src.agents.etat import Etat
 from src.config import charger_config
-from src.donnees.masques import masque_zone
-from src.science.execution import points_de_calcul
-from src.science.indices import NOMS, calculer_indices, changement, cle_futur
+from src.science.incertitude import bilan_des_parts
+from src.science.indices import NOMS, changements_par_zone
 
 if TYPE_CHECKING:
     from src.agents.superviseur import Services
@@ -29,6 +28,7 @@ Sens = Literal["hausse", "baisse", "incertain", "stable"]
 ETIQUETTE = re.compile(r"\{\{(F\d{3})\}\}")
 ACCORD_FORT = 0.8                                        # 4 modèles sur 5
 MAX_PAR_SECTION = 12
+METHODES_COMPAREES = ("EQM", "QDM", "BCSD")
 ESPACE = "\u00a0"                                        # insécable : un nombre ne quitte pas son unité
 ORDRE = {"tasmax": ("TXmoy", "TX35", "VCJ", "TXx"), "pr": ("PRtot", "CDD", "R1", "RX1")}       # le plus parlant d'abord
 SCENARIOS = {"ssp245": "SSP2-4.5", "ssp585": "SSP5-8.5"}
@@ -54,29 +54,38 @@ def _reglages(choix: dict) -> dict | None:
 
 
 def valeurs_des_modeles(plan: Plan, modeles: list[str], choix: dict[str, dict]) -> Valeurs:
-    """Le changement de chaque modèle, avec la méthode choisie pour sa variable.
+    """Le changement de chaque modèle, avec la méthode choisie, puis avec les autres méthodes de correction.
 
-    On calcule sur les points des six zones seulement : six fois plus rapide que toute la carte.
+    Les deux scénarios sont toujours lus, même si un seul est demandé : il faut les deux pour mesurer d'où vient l'incertitude.
+    Une autre méthode qui échoue est seulement absente. Si la méthode choisie échoue, c'est le modèle qui est en panne.
     """
-    calcul = points_de_calcul("zones")
-    masques = {z: masque_zone(z) for z in plan.zones}
     valeurs: Valeurs = {}
     for variable in plan.variables:
-        methode = choix[variable]["methode"]
-        for m in modeles:
+        principale = choix[variable]["methode"]
+        voulues = {(i, z, p, s) for i in plan.indicateurs if variable_de(i) == variable for z in plan.zones for p in plan.periodes for s in charger_config()["scenarios"]}
+        autres = [k for k in METHODES_COMPAREES if k != principale] if len(modeles) > 1 else []
+        for methode in (principale, *autres):
+            lues = {}
             try:
-                series = calculer_indices(m, variable, methode, _reglages(choix[variable]), etendue="zones")
+                for m in modeles:
+                    lues[m] = changements_par_zone(m, variable, methode, _reglages(choix[variable]) if methode == principale else None)
             except MemoryError:
                 raise
             except Exception as e:
-                raise ModeleEnPanne(m, e) from e
-            for code in (i for i in plan.indicateurs if variable_de(i) == variable):
-                for zone, masque in masques.items():
-                    for periode in plan.periodes:
-                        for s in plan.scenarios:
-                            x = changement(series["passe"], series[cle_futur(s, periode)], code, zone, masque, calcul)
-                            valeurs.setdefault((code, zone, periode, s), {})[(m, methode)] = (x.valeur, x.unite)
+                if methode == principale:
+                    raise ModeleEnPanne(m, e) from e
+                continue
+            for m, par_cle in lues.items():
+                for cle in voulues:
+                    valeurs.setdefault(cle, {})[m, methode] = par_cle[cle]
     return valeurs
+
+
+def methodes_absentes(valeurs: Valeurs, variables: Iterable[str]) -> list[str]:
+    """Ce que l'intervalle ne compte pas, en clair."""
+    presentes = {v: {k for cle, x in valeurs.items() if variable_de(cle[0]) == v for _, k in x} for v in variables}
+    noms = {"tasmax": "la température", "pr": "la pluie"}
+    return [f"L'intervalle de {noms[v]} ne compte pas la méthode {k} : son calcul n'est pas disponible." for v in variables for k in METHODES_COMPAREES if k not in presentes[v]]
 
 
 def juger(principales: list[float], basse: float, haute: float) -> tuple[str, str]:
@@ -244,19 +253,22 @@ def faits_de_section(faits: list[Fait], section: str, maximum: int = MAX_PAR_SEC
 # ---------------------------------------------------------------- le nœud du graphe
 
 def noeud_faits(etat: Etat, services: Services) -> dict:
-    """Calcule les faits. Un modèle illisible est signalé au Superviseur, qui demandera un remplaçant."""
+    """Calcule les faits et les sources d'incertitude. Un modèle illisible est signalé au Superviseur, qui demandera un remplaçant."""
     plan = Plan.model_validate(etat["plan"])
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
         try:
-            faits = fabriquer_faits(plan, etat["selection"], etat["choix_methodes"])
+            modeles = [m["modele"] for m in etat["selection"]["retenus"]]
+            toutes = valeurs_des_modeles(plan, modeles, etat["choix_methodes"])
+            faits = fabriquer_faits(plan, etat["selection"], etat["choix_methodes"], {c: x for c, x in toutes.items() if c[3] in plan.scenarios})
+            incertitude = bilan_des_parts(toutes, plan.variables, plan.indicateurs, plan.zones, plan.periodes, modeles, charger_config()["scenarios"])
         except ModeleEnPanne as e:
             return {"modeles_casses": [e.modele], "alertes": [f"Faits impossibles à calculer pour {e}."]}
-    alertes = []
+    alertes = methodes_absentes(toutes, plan.variables) if len(modeles) > 1 else []
     if seches := sorted({f.zone for f in faits if f.unite == "mm"}):
         noms = ", ".join(charger_config()["zones"][z]["nom"] for z in seches)
         alertes.append(f"Zone très sèche ({noms}) : la pluie est donnée en mm, un pourcentage n'aurait pas de sens.")
     for f in faits:
         if f.borne_basse is not None and not f.borne_basse <= f.valeur <= f.borne_haute:
             alertes.append(f"{f.id} : la valeur sort de son intervalle, la méthode choisie s'écarte des autres.")
-    return {"faits": [f.model_dump() for f in faits], "alertes": alertes}
+    return {"faits": [f.model_dump() for f in faits], "incertitude": incertitude, "alertes": alertes}

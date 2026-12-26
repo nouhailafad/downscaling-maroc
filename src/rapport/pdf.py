@@ -16,7 +16,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from src.rapport.assemblage import Contenu
+from src.rapport.assemblage import ENTETES_SOURCES, Contenu
+from src.rapport.trous import TITRES
 
 ENCRE, GRIS, FILET, ACCENT = colors.HexColor("#1d2733"), colors.HexColor("#5b6672"), colors.HexColor("#d3d9df"), colors.HexColor("#1f5f8b")
 ORANGE, VERT = colors.HexColor("#b45309"), colors.HexColor("#1b7a4b")
@@ -85,16 +86,20 @@ def creer_pdf(c: Contenu, sortie: Path, identifiant: str, validation: str = "", 
                 corps.append(KeepTogether([Spacer(1, 4), Image(str(chemin), width=LARGEUR, height=LARGEUR * h / l), Paragraph(escape(legende), s["petit"])]))
             corps.append(Paragraph("Les changements par zone", s["h2"]))
             corps.append(Paragraph("Comparé à 1981-2014. Les intervalles et l'accord des modèles sont dans l'annexe.", s["petit"]))
+            corps += [Paragraph(escape(x), s["petit"]) for x in c.definitions]
             n = len(c.entetes_tableaux) - 1
             for zone, lignes in c.tableaux:
                 corps.append(KeepTogether([Paragraph(escape(zone), s["h3"]), _tableau(c.entetes_tableaux, lignes, [0.36, *[0.64 / n] * n], s)]))
+        if titre == TITRES["incertitude"] and c.sources:
+            corps.append(KeepTogether([Paragraph("D'où viennent les différences entre les résultats", s["h3"]),
+                                       _tableau(ENTETES_SOURCES, c.sources, [0.15, 0.13, 0.11, 0.12, 0.11, 0.17, 0.21], s), Spacer(1, 4), Paragraph(escape(c.note_sources), s["petit"])]))
     corps += [Paragraph("Modèles et corrections", s["h2"]), Paragraph(f"Modèles mondiaux : {escape(', '.join(c.modeles))}.", s["corps"]), *puces(c.methodes)]
     corps += [Paragraph("Limites", s["h2"]), *puces(c.limites)]
     for titre, liste in (("Hypothèses faites pour répondre", c.hypotheses), ("Alertes", c.alertes), ("Défauts connus du texte", c.erreurs)):
         if liste:
             corps += [Paragraph(titre, s["h2"]), *puces(liste)]
     corps += [Paragraph("Sources", s["h2"]), Paragraph(escape(SOURCES), s["petit"]), PageBreak(), Paragraph("Annexe : tous les faits", s["h2"]),
-              Paragraph("Valeur : médiane des modèles. Entre parenthèses : du 10ᵉ au 90ᵉ centile. Accord : nombre de modèles qui vont dans le même sens.", s["petit"]),
+              Paragraph(f"Valeur : médiane des modèles. Entre parenthèses : {escape(c.intervalle)}. Accord : nombre de modèles qui vont dans le même sens.", s["petit"]),
               _tableau(["Id", "Zone", "Indicateur", "Période", "Scénario", "Changement", "Accord"], c.annexe, [0.07, 0.17, 0.22, 0.11, 0.11, 0.24, 0.08], s)]
 
     def pied(toile, doc) -> None:
@@ -128,5 +133,6 @@ def ecarts_du_pdf(chemin: Path, c: Contenu) -> list[str]:
     pages = [p.extract_text() for p in PdfReader(chemin).pages]
     texte = _plat("".join("\n".join(li for li in p.splitlines() if "| Exécution " not in li and not li.startswith("Page ")) for p in pages))
     attendus = [("demande", c.demande), *((f"section {t}", p) for t, ps in c.sections for p in ps), *(("limite", x) for x in c.limites),
-                *(("méthode", x) for x in c.methodes), *((f"fait {ligne[0]}", ligne[5]) for ligne in c.annexe)]
+                *(("méthode", x) for x in c.methodes), *((f"sources, {x[0]} {x[1]}", "".join(x)) for x in c.sources), *([("note des sources", c.note_sources)] if c.sources else []),
+                *((f"fait {ligne[0]}", ligne[5]) for ligne in c.annexe)]
     return [f"{quoi} absent du PDF : {x[:80]}" for quoi, x in attendus if _plat(x) not in texte]

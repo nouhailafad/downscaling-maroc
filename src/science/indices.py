@@ -15,7 +15,7 @@ import xarray as xr
 
 from src.agents.contrats import variable_de
 from src.config import charger_config, dossier_donnees
-from src.donnees.masques import moyenne_masque, vers_carte, vers_points
+from src.donnees.masques import masque_zone, moyenne_masque, vers_carte, vers_points
 from src.donnees.preparation import ERA5, ouvrir_prepare
 from src.science.execution import PASSE, VERSION_BCSD, VERSION_MOTEUR, _cle, _periodes, executer, points_de_calcul
 from src.science.metriques import par_annee, plus_longue_serie
@@ -164,6 +164,37 @@ def changement(passe: xr.Dataset, futur: xr.Dataset, code: str, zone: str, masqu
     if code in EN_POURCENTAGE and not seche:
         return Changement(code, zone, a, b, 100.0 * (b / a - 1.0), "%", seche)
     return Changement(code, zone, a, b, b - a, UNITES[code], seche)
+
+
+def changements_par_zone(modele: str, variable: str, methode: str, reglages: dict | None = None) -> dict[tuple[str, str, str, str], tuple[float, str]]:
+    """(indicateur, zone, période, scénario) → (changement, unité), pour les six zones.
+
+    Le résultat tient dans un petit fichier : une question relit 30 petits fichiers au lieu de 30 fichiers d'indicateurs.
+    """
+    c, calcul = charger_config(), points_de_calcul("zones")
+    cle = [_cle(modele, variable, methode, reglages or {}, calcul), VERSION_MOTEUR, VERSION_BCSD, c["zones"], c["pluie_seche_mm_an"]]
+    chemin = _chemin(f"{modele}_{variable}_{methode}_zones", cle).with_suffix(".json")
+    if chemin.exists():
+        try:
+            return {tuple(k.split("|")): (float(v), u) for k, (v, u) in json.loads(chemin.read_text(encoding="utf-8")).items()}
+        except (ValueError, TypeError, AttributeError):
+            pass                                                        # fichier abîmé : on recalcule
+    series, sortie = calculer_indices(modele, variable, methode, reglages, etendue="zones"), {}
+    for zone in c["zones"]:
+        masque = masque_zone(zone)
+        for code in c["indicateurs_par_variable"][variable]:
+            for periode in c["periodes"]["futurs"]:
+                for s in c["scenarios"]:
+                    x = changement(series[PASSE], series[cle_futur(s, periode)], code, zone, masque, calcul)
+                    sortie[code, zone, periode, s] = (x.valeur, x.unite)
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    provisoire = chemin.with_suffix(f".{os.getpid()}.tmp")
+    try:
+        provisoire.write_text(json.dumps({"|".join(k): v for k, v in sortie.items()}), encoding="utf-8")
+        os.replace(provisoire, chemin)
+    finally:
+        provisoire.unlink(missing_ok=True)
+    return sortie
 
 
 def carte_changement(passe: xr.Dataset, futur: xr.Dataset, code: str, masque_calcul: xr.DataArray) -> xr.DataArray:

@@ -47,13 +47,13 @@ def ecrire_essai() -> str:
     return j.id_execution
 
 
-def afficher(id_execution: str, type_: str | None, complet: bool) -> None:
+def afficher(id_execution: str, type_: str | None, complet: bool, agent: str | None = None) -> None:
     with warnings.catch_warnings(record=True) as avertissements:
         warnings.simplefilter("always")
         evenements = lire_trace(id_execution)
     for a in avertissements:
         print(f"[ATTENTION] {a.message}")
-    choisis = [e for e in evenements if type_ in (None, e["type"])]
+    choisis = [e for e in evenements if type_ in (None, e["type"]) and agent in (None, e["agent"])]
     print(f"Exécution {id_execution} : {len(evenements)} événement(s)\n")
     largeur = max(shutil.get_terminal_size((130, 30)).columns, 100)
     reste = (largeur - 58) // 2
@@ -98,6 +98,7 @@ def main() -> int:
     p = argparse.ArgumentParser(description="Affiche la trace d'une exécution.")
     p.add_argument("id", nargs="?")
     p.add_argument("--type", choices=TYPES)
+    p.add_argument("--agent", help="un seul agent, par exemple evaluateur")
     p.add_argument("--complet", action="store_true")
     p.add_argument("--essai", action="store_true")
     a = p.parse_args()
@@ -106,7 +107,7 @@ def main() -> int:
         print("Aucune exécution pour le moment. Essaie : python scripts/lire_trace.py --essai")
         return 1
     try:
-        afficher(identifiant, a.type, a.complet)
+        afficher(identifiant, a.type, a.complet, a.agent)
     except (FileNotFoundError, ValueError) as e:
         print(e)
         return 1

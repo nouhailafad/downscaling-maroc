@@ -19,7 +19,18 @@ DEFINITIONS = {
     "VCJ": "Une vague de chaleur dure au moins trois jours, plus chauds que la plupart des jours d'été du passé.",
     "CDD": "Un jour sec est un jour presque sans pluie.",
 }
+_VARIABLES = {"tasmax": "la température", "pr": "la pluie"}
+_ORIGINES = {"modele": "du choix du modèle mondial", "scenario": "du scénario d'émissions", "methode": "de la méthode de correction",
+             "combinaisons": "de la combinaison du modèle, du scénario et de la méthode"}
 _ACCORD = {"moyen": "La plupart des modèles indiquent ce changement.", "fragile": "Les modèles ne s'accordent pas sur ce changement."}
+
+
+def phrases_des_sources(incertitude: list[dict]) -> list[str]:
+    """D'où viennent les différences entre les résultats, une phrase par variable et par source."""
+    groupes: dict[tuple[str, str], list[str]] = {}
+    for x in incertitude:
+        groupes.setdefault((x["variable"], x["dominante"]), []).append(x["periode"])
+    return [f"Pour {_VARIABLES[v]}, en {' et en '.join(periodes)}, les différences entre les résultats viennent surtout {_ORIGINES[s]}." for (v, s), periodes in groupes.items()]
 
 
 def _phrases(groupe: list[Fait], avec_zone: bool = True) -> list[str]:
@@ -59,6 +70,8 @@ def section_a_trous(nom: str, faits: list[Fait], modeles: list[str], avertisseme
     else:
         if nom == "incertitude":
             paragraphes = [a if a.endswith(".") else f"{a}." for a in avertissements]
+            if len({f.etiquette == "solide" for f in faits}) == 2:
+                paragraphes.append("Voici d'abord les résultats les plus solides, puis les plus fragiles.")
         groupes: dict[tuple, list[Fait]] = {}
         for f in faits:
             groupes.setdefault((f.zone, f.indicateur, f.periode), []).append(f)

@@ -35,8 +35,9 @@ class Etat(TypedDict, total=False):
     choix_methodes: dict | None                      # variable → contrat ChoixMethode
     reglages_essayes: dict                           # variable → réglages déjà demandés, le dernier est à calculer
     chemins: Annotated[dict, completer]              # nom → chemin d'un fichier
-    bilan: dict | None                               # contrat BilanIncertitude
     faits: list[dict] | None                         # contrats Fait
+    incertitude: list[dict] | None                   # parts de variance, une ligne par variable et par période
+    bilan: dict | None                               # contrat BilanIncertitude, et son auteur
     brouillon: dict | None                           # section → contrat Section
     verification: dict | None                        # contrat GrilleVerification
     a_corriger: list[dict] | None                    # erreurs que le Rédacteur doit traiter à son prochain passage

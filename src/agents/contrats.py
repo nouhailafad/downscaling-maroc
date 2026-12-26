@@ -80,7 +80,7 @@ def chiffres_libres(texte: str) -> list[str]:
 def _sans_chiffre(texte: str) -> str:
     trouves = chiffres_libres(texte)
     if trouves:
-        raise ValueError(f"Chiffres interdits {trouves} : utilise l'étiquette d'un fait, comme {{{{F012}}}}.")
+        raise ValueError(f"Chiffres interdits {trouves} : dis-le sans aucun nombre.")
     return texte
 
 

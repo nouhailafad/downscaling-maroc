@@ -3,7 +3,7 @@
 ## 1. Vue d'ensemble
 
 ```text
- demande ─► SUPERVISEUR ─► Collecteur ─► Downscaler ─► Évaluateur ─► faits (code) ─► Rédacteur ─► Vérificateur ─► HUMAIN ─► PDF
+ demande ─► SUPERVISEUR ─► Collecteur ─► Downscaler ─► faits (code) ─► Évaluateur ─► Rédacteur ─► Vérificateur ─► HUMAIN ─► PDF
                               ▲  │            ▲  │                                       ▲               │
                               └──┘ modèle     └──┘ score trop                            └───────────────┘
                                    cassé           faible                                    erreur dans le texte
@@ -86,8 +86,8 @@ si aucune méthode choisie                  → DOWNSCALER
 si une variable reste sans méthode
     et essais.methode < 2                  → DOWNSCALER
     sinon                                  → méthode de repli, alerte
+si pas de faits                            → FAITS (code), avec les sources d'incertitude
 si pas de bilan                            → EVALUATEUR
-si pas de faits                            → FAITS (code)
 si pas de brouillon                        → REDACTEUR
 si brouillon non vérifié                   → VERIFICATEUR
 si erreurs et essais.redaction < 2         → REDACTEUR

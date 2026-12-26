@@ -100,12 +100,11 @@ def executer_taches(titre: str, taches: list[tuple[str, object]]) -> None:
 def tous_les_changements(modeles: list[str]) -> pd.DataFrame:
     """modèle × méthode × indicateur × zone × période × scénario → changement."""
     c = charger_config()
-    lignes = []
-    for methode in METHODES:
-        plan = Plan(hors_perimetre=False, raison_hors_perimetre="", zones=list(c["zones"]), variables=c["variables"], scenarios=c["scenarios"],
-                    periodes=list(c["periodes"]["futurs"]), indicateurs=[i for v in c["indicateurs_par_variable"].values() for i in v], etapes=list(ETAPES), hypotheses=[], justification="Calcul complet : tout le périmètre.")
-        valeurs = valeurs_des_modeles(plan, modeles, {v: {"methode": methode, "reglage": None} for v in c["variables"]})
-        lignes += [(m, methode, *cle, round(x, 2), unite) for cle, par_modele in valeurs.items() for (m, _), (x, unite) in par_modele.items()]
+    plan = Plan(hors_perimetre=False, raison_hors_perimetre="", zones=list(c["zones"]), variables=c["variables"], scenarios=c["scenarios"],
+                periodes=list(c["periodes"]["futurs"]), indicateurs=[i for v in c["indicateurs_par_variable"].values() for i in v], etapes=list(ETAPES),
+                hypotheses=[], justification="Calcul complet : tout le périmètre.")
+    valeurs = valeurs_des_modeles(plan, modeles, {v: {"methode": "QDM", "reglage": None} for v in c["variables"]})
+    lignes = [(m, methode, *cle, round(x, 2), unite) for cle, par_modele in valeurs.items() for (m, methode), (x, unite) in par_modele.items()]
     return pd.DataFrame(lignes, columns=["modele", "methode", "indicateur", "zone", "periode", "scenario", "changement", "unite"])
 
 

@@ -80,7 +80,7 @@ class Decision:
 
 
 # Ce qui dépend des modèles retenus : à refaire si la liste change
-_A_REFAIRE = {"choix_methodes": None, "reglages_essayes": {}, "bilan": None, "faits": None, "brouillon": None, "verification": None, "a_corriger": None, "pdf": None}
+_A_REFAIRE = {"choix_methodes": None, "reglages_essayes": {}, "faits": None, "incertitude": None, "bilan": None, "brouillon": None, "verification": None, "a_corriger": None, "pdf": None}
 
 
 def _fin(statut: str, message: str, **maj) -> Decision:
@@ -129,8 +129,8 @@ def router(etat: Etat) -> Decision:
         suite = router(appliquer(etat, maj))
         return Decision(suite.destination, f"méthode de repli, puis {suite.raison}", fusionner(maj, suite.maj))
 
-    for champ, noeud, raison in (("bilan", "evaluateur", "méthodes choisies"), ("faits", "faits", "bilan fait"),
-                                 ("brouillon", "redacteur", "faits prêts"), ("verification", "verificateur", "brouillon à vérifier")):
+    for champ, noeud, raison in (("faits", "faits", "méthodes choisies"), ("bilan", "evaluateur", "faits prêts"),
+                                 ("brouillon", "redacteur", "bilan fait"), ("verification", "verificateur", "brouillon à vérifier")):
         if etat.get(champ) is None:
             return Decision(noeud, raison)
 

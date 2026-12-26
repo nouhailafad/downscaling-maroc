@@ -42,6 +42,7 @@ python scripts/montrer_faits.py            # les nombres du rapport, et le gardi
 python scripts/montrer_rapport.py          # lire le rapport, avant le PDF
 python scripts/tester_redaction.py         # un rapport saboté est-il repéré ?
 python scripts/controler_pdf.py            # le PDF validé dit-il exactement ce qui a été calculé ?
+python scripts/tester_evaluateur.py        # d'où vient l'incertitude, et le bilan de l'agent
 python scripts/calcul_complet.py           # choix gelé, puis tous les calculs ; se reprend après un arrêt
 python scripts/essai_rapide.py             # une correction complète sur un modèle
 python scripts/tester_llm.py               # trois vraies demandes à Gemini

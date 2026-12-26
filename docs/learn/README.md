@@ -29,5 +29,6 @@ Une fiche par étape, à lire **avant** le commit : il faut pouvoir expliquer l'
 | 5.2 | `phase-5/etape-5.2.md` | `ar/phase-5/etape-5.2.md` | séparation des rôles, relecture, texte à trous |
 | 5.3 | `phase-5/etape-5.3.md` | `ar/phase-5/etape-5.3.md` | humain dans la boucle, brouillon, validation, empreinte |
 | 6.1 | `phase-6/etape-6.1.md` | `ar/phase-6/etape-6.1.md` | protocole, gel, validation par blocs, fuite, reproductible |
+| 6.2 | `phase-6/etape-6.2.md` | `ar/phase-6/etape-6.2.md` | variance, parts, accord, solide ou fragile |
 
 Le modèle d'une fiche : `_MODELE.md`.

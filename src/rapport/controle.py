@@ -42,7 +42,7 @@ _APRES = re.compile(r"^\s*(?:\w+\s+){0,3}?(?:(?P<hausse>supplémentaires?|en plu
 _COLLE = re.compile(rf"\b(?:{_HAUSSE}|{_BAISSE})\s+(?:\w+\s+){{0,1}}(?:de|d'|à)\s*$", re.I)
 _NEGATION = re.compile(rf"\bn(?:e |')(?:\w+ )?(?:{_HAUSSE}|{_BAISSE})\s+(?:pas|plus|guère)\b", re.I)
 
-CERTITUDE = re.compile(r"\b(?:certainement|assurément|inévitabl\w*|inéluctabl\w*|sans (?:aucun )?doute|à coup sûr|il est (?:certain|sûr)|c'est (?:certain|sûr)|garanti\w*|va\b|vont\b)", re.I)
+CERTITUDE = re.compile(r"\b(?:certainement|assurément|inévitabl\w*|inéluctabl\w*|sans (?:aucun )?doute|à coup sûr|il est (?:certain|sûr)|c'est (?:certain|sûr)|garanti\w*|va\b(?! dans)|vont\b(?! dans))", re.I)
 PROBABILITE = re.compile(r"(?<!pas une )(?<!pas des )(?<!pas de )\bprobab\w*|\bchances? (?:sur|de|que)\b|\bintervalle de confiance\b", re.I)
 FUTUR = re.compile(r"\b(?:sera|seront|fera|feront|aura|auront|ira|iront|deviendra|deviendront|\w+(?:era|eront|ira|iront|îtra|îtront|dra|dront|tra|tront))\b", re.I)
 # « sans dire lequel arrivera », « on ne sait pas lequel se réalisera » : le futur y est présenté comme inconnu
@@ -59,7 +59,7 @@ MOTS_NOMBRES = {"deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept":
 NOMBRE_DE_MODELES = re.compile(rf"\b({'|'.join(MOTS_NOMBRES)}) (?:\w+ )?modèles\b", re.I)
 PLUSIEURS_MODELES = re.compile(r"\b(?:les|des|plusieurs|la plupart des|tous les|la majorité des) modèles\b(?! (?:mondiaux )?(?:ont|de langage))", re.I)
 
-_INDICATEURS = {
+INDICATEURS = {
     "TXmoy": r"températures?|réchauffement", "TXx": r"jours? (?:\w+ )?le(?:s)? plus chauds?|température la plus|maximum annuel|pic de chaleur|journée la plus chaude",
     "TX35": r"35\s?°C", "VCJ": r"vagues? de chaleur|canicul\w*", "PRtot": r"pluies?|précipitations?|pluviométri\w*",
     "CDD": r"jours? secs|sécheresse|saison sèche|sans pluie|période sèche|séries? sèches?", "R1": r"jours? (?:\w+ )?de pluie|jours? pluvieux|jours? humides",
@@ -76,7 +76,7 @@ def phrases(paragraphe: str) -> list[str]:
     return [p.strip() for p in re.split(r"(?<=[.!?…])[\s\u00a0]+(?=[«\"A-ZÀ-ÖØ-Þ{])", paragraphe) if p.strip()]
 
 
-def _motifs() -> dict[str, list[tuple[str, re.Pattern]]]:
+def motifs_connus() -> dict[str, list[tuple[str, re.Pattern]]]:
     c = charger_config()
     zones = [(z, re.compile("|".join([rf"(?<!\w)(?:{_NOMS_ZONES.get(z, re.escape(d['nom']))})(?!\w)", rf"(?<!\w){re.escape(d['nom'])}(?!\w)",
                                       *(rf"(?<!\w){re.escape(v)}(?!\w)" for v in c["villes_par_zone"].get(z, []))]))) for z, d in c["zones"].items()]
@@ -89,15 +89,52 @@ def _motifs() -> dict[str, list[tuple[str, re.Pattern]]]:
     return {"zone": zones, "scenario": scenarios, "periode": periodes}
 
 
-def _mentions(phrase: str, motifs: list[tuple[str, re.Pattern]]) -> list[tuple[int, str]]:
+def trouver_mentions(phrase: str, liste_motifs: list[tuple[str, re.Pattern]]) -> list[tuple[int, str]]:
     """(position, valeur). Deux mentions identiques à la suite, sans étiquette entre elles, n'en font qu'une."""
-    brut = sorted((m.start(), valeur) for valeur, motif in motifs for m in motif.finditer(phrase))
+    brut = sorted((m.start(), valeur) for valeur, motif in liste_motifs for m in motif.finditer(phrase))
     gardees: list[tuple[int, str]] = []
     for position, valeur in brut:
         if gardees and gardees[-1][1] == valeur and not ETIQUETTE.search(phrase, gardees[-1][0], position):
             continue
         gardees.append((position, valeur))
     return gardees
+
+
+def directions_dites(texte: str) -> set[str]:
+    """« hausse », « baisse », les deux ou aucun : ce que les mots du texte annoncent."""
+    return {m.lastgroup for m in _DIRECTION.finditer(texte)}
+
+
+# ---------------------------------------------------------------- qui est la source principale de l'incertitude ?
+
+_VARIABLES = {"tasmax": r"températures?|chaleurs?|canicul\w*|réchauffement", "pr": r"pluies?|précipitations?|sécheresses?|jours? secs"}
+_MOT_SOURCE = re.compile(r"\b(?:(?P<modele>(?:choix du |choix des )?modèles?)|(?P<scenario>scénarios?|émissions)|(?P<methode>méthodes?|corrections?)|(?P<combinaisons>combinaisons?))\b", re.I)
+_SOURCE_APRES = re.compile(r"\b(?:(?:source|cause|origine|facteur|part) (?:\w+ )?(?:principale?|dominante?|première?|majeure?)|(?:principale?|première?|plus grande|plus importante) (?:source|cause|origine|part|partie|facteur)|"
+                           r"(?:vien(?:t|nent)|dépend\w*|provien(?:t|nent)) (?:surtout|d'abord|principalement|avant tout|essentiellement|en grande partie))\b", re.I)
+_SOURCE_AVANT = re.compile(r"\b(?:domin(?:e|ent)|compte(?:nt)? le plus|pèse(?:nt)? le plus|change(?:nt)? le plus)\b", re.I)
+
+
+def source_mal_attribuee(phrase: str, attendues: Mapping[tuple[str, str], str]) -> str | None:
+    """« L'incertitude vient surtout des scénarios » : vrai pour la chaleur en fin de siècle, faux pour la pluie.
+
+    `attendues` : (variable, période) → source calculée. La phrase est comparée à ce dont elle parle, ou à tout si elle ne le dit pas.
+    """
+    apres, avant = _SOURCE_APRES.search(phrase), _SOURCE_AVANT.search(phrase)
+    if not (apres or avant):
+        return None
+    if apres:
+        trouve = _MOT_SOURCE.search(phrase, apres.end()) or next(iter(list(_MOT_SOURCE.finditer(phrase, 0, apres.start()))[-1:]), None)
+    else:
+        trouve = next(iter(list(_MOT_SOURCE.finditer(phrase, 0, avant.start()))[-1:]), None)
+    if trouve is None:
+        return None
+    variables = {v for v, motif in _VARIABLES.items() if re.search(rf"\b(?:{motif})\b", phrase, re.I)}
+    periodes = {v for _, v in trouver_mentions(phrase, motifs_connus()["periode"])}
+    permises = {s for (v, p), s in attendues.items() if (not variables or v in variables) and (not periodes or p in periodes)}
+    if not permises or trouve.lastgroup in permises:
+        return None
+    noms = {"modele": "le modèle", "scenario": "le scénario", "methode": "la méthode", "combinaisons": "la combinaison des trois"}
+    return f"« {trouve[0]} » n'est pas la source principale ici. Source calculée : {' ou '.join(noms[s] for s in sorted(permises))}."
 
 
 # ---------------------------------------------------------------- les règles, phrase par phrase
@@ -140,7 +177,7 @@ def _controler_dimension(nom: str, phrase: str, anciennes: list[str], motifs: li
     etiquettes = [(m.start(), m.end(), m[1]) for m in ETIQUETTE.finditer(phrase)]
     if not etiquettes:
         return []
-    mentions, messages = _mentions(phrase, motifs), []
+    mentions, messages = trouver_mentions(phrase, motifs), []
     article = {"zone": "la zone", "scenario": "le scénario", "periode": "la période"}[nom]
     for i, (debut, fin, identifiant) in enumerate(etiquettes):
         vrai = getattr(faits[identifiant], nom)
@@ -179,7 +216,7 @@ def _controler_accord(phrase: str, suivante: str, faits: Mapping[str, Fait]) -> 
     return messages
 
 
-def _controler_phrase(phrase: str) -> list[tuple[str, str]]:
+def controler_phrase(phrase: str) -> list[tuple[str, str]]:
     """Les règles qui ne regardent pas les faits."""
     sortie = []
     sans = ETIQUETTE.sub(" ", phrase)
@@ -204,7 +241,7 @@ def _controler_phrase(phrase: str) -> list[tuple[str, str]]:
 def controler_texte(sections: Mapping[str, Section], faits: Iterable[Fait], n_modeles: int | None = None) -> list[Erreur]:
     """Toutes les erreurs du brouillon, avec la phrase exacte. Liste vide : le texte peut être relu."""
     connus, erreurs = {f.id: f for f in faits}, []
-    motifs, c = _motifs(), charger_config()
+    motifs, c = motifs_connus(), charger_config()
     libelles = {"zone": lambda z: c["zones"][z]["nom"], "scenario": SCENARIOS.get, "periode": str}
     zones_du_rapport = {f.zone for f in connus.values()}
     seul = any(f.etiquette == "un_seul_modele" for f in connus.values())
@@ -218,7 +255,7 @@ def controler_texte(sections: Mapping[str, Section], faits: Iterable[Fait], n_mo
             for i, phrase in enumerate(suite):
                 def noter(regle: str, message: str, phrase: str = phrase) -> None:
                     erreurs.append(Erreur(nom, regle, phrase, message))
-                for regle, message in _controler_phrase(phrase):
+                for regle, message in controler_phrase(phrase):
                     noter(regle, message)
                 if n_modeles is not None and any(MOTS_NOMBRES[m[1].lower()] != n_modeles for m in NOMBRE_DE_MODELES.finditer(phrase)):
                     noter("nombre_de_modeles", "Le nombre de modèles est faux. Écris « les modèles », sans les compter.")
@@ -236,13 +273,13 @@ def controler_texte(sections: Mapping[str, Section], faits: Iterable[Fait], n_mo
                             noter("contexte", message)
                     for identifiant in dict.fromkeys(ETIQUETTE.findall(phrase)):
                         code = connus[identifiant].indicateur
-                        if not re.search(_INDICATEURS[code], vus_indicateurs, re.I):
+                        if not re.search(INDICATEURS[code], vus_indicateurs, re.I):
                             noter("contexte", f"{{{{{identifiant}}}}} mesure : {NOMS[code].lower()}. Nomme cet indicateur.")
                     if not seul:
                         for message in _controler_accord(phrase, suite[i + 1] if i + 1 < len(suite) else "", connus):
                             noter("accord", message)
                 for dimension, liste in motifs.items():
-                    if nouvelles := [v for _, v in _mentions(phrase, liste)]:
+                    if nouvelles := [v for _, v in trouver_mentions(phrase, liste)]:
                         anciennes[dimension] = nouvelles
                         if dimension == "zone" and zones_du_rapport == set(nouvelles):
                             zone_nommee = nouvelles

@@ -55,7 +55,7 @@ def test_un_seul_modele_sans_intervalle():
 
 
 def test_autres_methodes_dans_l_intervalle_seulement():
-    """Prêt pour l'étape 6.2 : la valeur vient de la méthode choisie, l'intervalle de toutes."""
+    """La valeur vient de la méthode choisie, l'intervalle de toutes."""
     p = plan(["oriental"], ["tasmax"], [LOIN], ["ssp585"], ["TXmoy"])
     v = fausses_valeurs(p, CINQ)
     cle = next(iter(v))
@@ -151,7 +151,7 @@ def test_noeud_signale_un_modele_en_panne(monkeypatch):
 
 def test_noeud_zone_seche(monkeypatch):
     p = plan(["sud_saharien"], ["pr"], [LOIN], ["ssp585"], ["PRtot"])
-    monkeypatch.setattr(module, "valeurs_des_modeles", lambda *a: {("PRtot", "sud_saharien", LOIN, "ssp585"): {(m, "QDM"): (-9.0, "mm") for m in CINQ}})
+    monkeypatch.setattr(module, "valeurs_des_modeles", lambda *a: {("PRtot", "sud_saharien", LOIN, "ssp585"): {(m, k): (-9.0, "mm") for m in CINQ for k in module.METHODES_COMPAREES}})
     maj = noeud_faits({"plan": p.model_dump(), "selection": selection(CINQ), "choix_methodes": CHOIX}, None)
     assert "Sud saharien" in maj["alertes"][0] and maj["faits"][0]["unite"] == "mm"
 
@@ -176,7 +176,8 @@ def test_fait_recalcule_par_un_autre_chemin(fabrique, monkeypatch):
     passe, futur = serie(1981, 0), serie(2081, 4)
     seuil = indices.seuil_canicule(passe)
     series = {"passe": indices.indices_annuels(passe, "tasmax", seuil), "ssp585_2081_2100": indices.indices_annuels(futur, "tasmax", seuil)}
-    monkeypatch.setattr(module, "calculer_indices", lambda *a, **k: series)
+    monkeypatch.setattr(module, "changements_par_zone", lambda *a, **k: {("TXmoy", "oriental", LOIN, s): (x.valeur, x.unite) for s in ("ssp245", "ssp585")
+                                                                         for x in [indices.changement(series["passe"], series["ssp585_2081_2100"], "TXmoy", "oriental", masque, calcul)]})
     p = plan(["oriental"], ["tasmax"], [LOIN], ["ssp585"], ["TXmoy"])
     f = fabriquer_faits(p, selection(["EC-Earth3"]), CHOIX)[0]
     dedans = np.array([bool(masque.sel(lat=a, lon=o)) for a, o in zip(carte.lat.values, carte.lon.values, strict=True)])

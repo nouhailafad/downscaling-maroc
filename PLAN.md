@@ -686,7 +686,7 @@ python scripts/lancer.py "demande" [--sans-llm] [--reprendre ID] [--modeles IPSL
 ## Étape 6.2 : l'incertitude et l'agent Évaluateur
 
 - **But.** Dire d'où viennent les différences, et à quel point croire un résultat.
-- **Fichiers.** `src/science/incertitude.py`, `src/agents/evaluateur.py`, `tests/test_incertitude.py`, `tests/test_evaluateur.py`.
+- **Fichiers.** `src/science/incertitude.py`, `src/agents/evaluateur.py`, `src/rapport/faits.py`, `scripts/tester_evaluateur.py`, `tests/test_incertitude.py`, `tests/test_evaluateur.py`.
 - **Quatre calculs.**
   1. **Étendue** : médiane, 10ᵉ et 90ᵉ centiles, **par scénario** (5 modèles × 3 méthodes = 15 valeurs).
   2. **Parts de variance** : modèle, scénario, méthode, reste, sur les 30 valeurs, **avec et sans EQM**.

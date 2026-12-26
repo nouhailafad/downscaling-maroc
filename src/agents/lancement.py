@@ -15,7 +15,7 @@ from pathlib import Path
 from langgraph.errors import GraphRecursionError
 from langgraph.types import Command
 
-from src.agents import collecteur, downscaler, publication, redacteur, registre, verificateur
+from src.agents import collecteur, downscaler, evaluateur, publication, redacteur, registre, verificateur
 from src.agents.etat import STATUTS_FINAUX, Etat
 from src.agents.graphe import MEMOIRE, construire_graphe, ouvrir_memoire, reponses_possibles
 from src.agents.regles import AGENTS_PAR_DEFAUT, SECOURS
@@ -27,7 +27,7 @@ from src.llm.fournisseur import FournisseurIndisponible, fournisseur_reel
 from src.rapport.faits import noeud_faits
 
 # Les vrais agents remplacent peu à peu les règles par défaut
-AGENTS = {**AGENTS_PAR_DEFAUT, "collecteur": collecteur.collecter, "downscaler": downscaler.corriger, "faits": noeud_faits,
+AGENTS = {**AGENTS_PAR_DEFAUT, "collecteur": collecteur.collecter, "downscaler": downscaler.corriger, "faits": noeud_faits, "evaluateur": evaluateur.evaluer,
           "redacteur": redacteur.rediger, "verificateur": verificateur.verifier, "mise_en_page": publication.mise_en_page,
           "publication": publication.publier}
 
@@ -72,7 +72,7 @@ def preparer_services(id_execution: str, sans_llm: bool, appels: int = 0, dossie
         except FournisseurIndisponible as e:
             alertes = [f"Modèle de langage indisponible, règles par défaut partout : {e}"]
             journal.ecrire("superviseur", "alerte", "", alertes[0])
-    return Services(journal, dict(AGENTS), client, budget, dict(SECOURS)), alertes
+    return Services(journal, dict(AGENTS), client, budget, {**SECOURS, "evaluateur": evaluateur.secours}), alertes
 
 
 def _config(id_execution: str) -> dict:

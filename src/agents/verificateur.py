@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from src.agents.contrats import Fait, GrilleVerification, Section
 from src.agents.etat import Etat
-from src.agents.redacteur import ORDRE_DU_RAPPORT, controler_section, faits_pour
+from src.agents.redacteur import ORDRE_DU_RAPPORT, controler_section, faits_pour, sources_attendues
 from src.llm.client import ERREURS_LLM
 from src.llm.prompts import remplir, systeme
 from src.rapport.controle import phrases
@@ -37,7 +37,7 @@ def erreurs_du_code(etat: Etat) -> list[dict]:
         if s.get("auteur") == "code":
             continue                                     # correct par construction : un test le prouve
         autres = {k: v for k, v in brouillon.items() if k != "resume"}
-        for e in controler_section(nom, Section.model_validate(s), faits, faits_pour(nom, etat, autres), n):
+        for e in controler_section(nom, Section.model_validate(s), faits, faits_pour(nom, etat, autres), n, sources_attendues(etat)):
             sortie.append({"section": nom, "critere": e.regle, "phrase": e.phrase, "correction": e.message, "origine": "code"})
     return sortie
 

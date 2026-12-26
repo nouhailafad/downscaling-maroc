@@ -19,7 +19,8 @@ Une ligne par étape.
 | 3.2 | oui, sous Linux | `python scripts/valider.py` | scores d'IPSL, 207 tests | un seul modèle pour l'instant |
 | 3.3 | oui, sous Linux | `python scripts/valider.py` | BCSD comparée à EQM et QDM, 213 tests | la pluie de BCSD est refusée |
 | 3.4 | oui, sous Linux | `python scripts/calculer_changements.py` | 8 indicateurs, passé corrigé proche d'ERA5, 222 tests | un seul modèle : pas encore d'incertitude |
-| 6.1 | oui, sous Linux | `python scripts/calcul_complet.py` | 224 tests sur des années cachées, 4 032 changements, 576 tests | comparaison sous Windows à venir |
+| 6.1 | oui, sous Windows | `python scripts/calcul_complet.py` | 224 tests sur des années cachées, 4 032 changements, 576 tests | même code des deux côtés |
+| 6.2 | oui, sous Linux | `python scripts/tester_evaluateur.py --sans-llm` | sources mesurées sur 192 faits, 4 bilans faux refusés sur 4, 624 tests | premier essai avec Gemini : 2 bilans acceptés sur 3, consigne corrigée ensuite |
 
 ## 2. Qualité du downscaling (étapes 3.2 et 6.1)
 
@@ -55,7 +56,20 @@ Seuils gelés le : 26 décembre 2026, sans aucun ajustement depuis le 24 décemb
 
 ### Double contrôle
 
-Référence : `evaluation/changements_reference.csv`, 4 032 changements (7 modèles, 3 méthodes, 8 indicateurs, 6 zones, 2 périodes, 2 scénarios). Le calcul complet est refait sous Windows et comparé, écart permis 0,1. Résultat : à compléter après la vérification de l'étape 6.1.
+Référence : `evaluation/changements_reference.csv`, 4 032 changements (7 modèles, 3 méthodes, 8 indicateurs, 6 zones, 2 périodes, 2 scénarios). Le calcul complet est refait sous Windows et comparé, écart permis 0,1. Résultat du 26 décembre, sous Windows : 4 032 valeurs identiques à 0,01 près, plus grand écart 0,00.
+
+### D'où viennent les différences (étape 6.2)
+
+Cinq modèles, deux scénarios, trois méthodes. Moyenne sur les six zones et les quatre indicateurs de chaque variable. Commande : `python scripts/tester_evaluateur.py --sans-llm`.
+
+| Variable | Période | Modèle | Scénario | Méthode | Combinaisons | Source principale | Sans EQM |
+|---|---|---|---|---|---|---|---|
+| `tasmax` | 2041-2060 | 58 % | 22 % | 8 % | 12 % | modèle | modèle, 64 % |
+| `tasmax` | 2081-2100 | 26 % | 65 % | 3 % | 6 % | scénario | scénario, 69 % |
+| `pr` | 2041-2060 | 66 % | 8 % | 8 % | 18 % | modèle | modèle, 65 % |
+| `pr` | 2081-2100 | 57 % | 11 % | 12 % | 20 % | modèle | modèle, 57 % |
+
+Solidité des 192 faits : 151 solides, 21 moyens, 20 fragiles.
 
 ### Essais exploratoires, 24 décembre
 

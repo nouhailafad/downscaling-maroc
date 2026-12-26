@@ -409,3 +409,38 @@
       commande: [python, -c, "print(open('evaluation/selection_finale.json', encoding='utf-8').read())"]
       attendu: "agent Collecteur"
       montrer: 60
+
+"6.2":
+  titre: Incertitude et agent Évaluateur
+  controles:
+    - nom: Tests de l'incertitude, de l'Évaluateur et du texte
+      commande: [python, -m, pytest, tests/test_incertitude.py, tests/test_evaluateur.py, tests/test_faits.py, tests/test_redaction.py, tests/test_contrats.py, tests/test_graphe.py]
+      attendu: "[0-9]+ passed"
+      limite_s: 900
+      montrer: 2
+    - nom: Sources d'incertitude et bilan de l'agent
+      commande: [python, scripts/tester_evaluateur.py, --reponses]
+      attendu: "ÉVALUATEUR VÉRIFIÉ"
+      limite_s: 1800
+      montrer: 45
+    - nom: Un rapport, chaleur et pluie
+      commande: [python, scripts/lancer.py, "Comment vont évoluer les canicules et la pluie dans le Souss et l'Oriental ?"]
+      attendu: "evaluateur .*\\(agent(?s:.*)Brouillon à lire(?s:.*)EN PAUSE"
+      limite_s: 1800
+      montrer: 25
+    - nom: Ce que l'Évaluateur a écrit
+      commande: [python, scripts/lire_trace.py, --agent, evaluateur, --complet]
+      attendu: "messages_solides"
+      montrer: 5
+    - nom: Le texte du rapport
+      commande: [python, scripts/montrer_rapport.py]
+      attendu: "Source principale(?s:.*)RAPPORT COMPLET"
+      montrer: 2
+    - nom: Approbation
+      commande: [python, scripts/lancer.py, --reprendre, derniere, --decision, approuver, --par, "Essai automatique"]
+      attendu: "PDF validé"
+      montrer: 4
+    - nom: Le PDF relu et comparé aux calculs
+      commande: [python, scripts/controler_pdf.py, "1"]
+      attendu: "PDF CONFORMES : 1 sur 1"
+      montrer: 3

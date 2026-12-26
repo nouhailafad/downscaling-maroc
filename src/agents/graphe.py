@@ -25,7 +25,7 @@ from src.config import RACINE, charger_config
 from src.journal import masquer, valeurs_secretes
 
 MEMOIRE = RACINE / "executions" / "memoire.sqlite"
-AGENTS = ("collecteur", "downscaler", "evaluateur", "faits", "redacteur", "verificateur", "mise_en_page")
+AGENTS = ("collecteur", "downscaler", "faits", "evaluateur", "redacteur", "verificateur", "mise_en_page")
 REPONSES = ("approuver", "corriger", "refuser")
 
 

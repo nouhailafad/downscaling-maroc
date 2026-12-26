@@ -62,6 +62,11 @@
 | D56 | Seuils et règles gelés le 26 décembre, sans ajustement. Une empreinte dans `config.yaml` rend tout changement visible | Ne pas choisir les règles après les résultats | Un vrai changement demande une date, une raison et un nouveau calcul complet |
 | D57 | La sélection finale est enregistrée dans `evaluation/selection_finale.json` et réutilisée. `--rechoisir` redemande à l'agent | Une petite différence de réponse changerait les nombres du rapport | L'agent choisit une fois ; ensuite il répare seulement |
 | D58 | Le calcul complet porte sur les six zones, pas sur tout le pays | C'est tout ce que le rapport utilise, et c'est beaucoup plus rapide | Pas de carte du pays entier pour les cinq modèles |
+| D59 | Les faits sont calculés avant l'Évaluateur | Il cite des faits : ils doivent exister | Le plan avait l'ordre inverse |
+| D60 | L'intervalle vient des 5 modèles × 3 méthodes, même refusées aux barrières | Plus prudent : la méthode est aussi une source de doute | Intervalle un peu plus large ; 12 faits passent de « solide » à « moyen » |
+| D61 | Les parts de variance sont moyennées sur les zones et les indicateurs demandés, avec les deux scénarios même si un seul est demandé | Une part n'a pas d'unité ; sans deux scénarios, leur effet n'est pas mesurable | Les parts dépendent de la question |
+| D62 | L'Évaluateur écrit sans chiffre et sans étiquette, et ne voit aucune valeur | Le code peut vérifier ses mots : sens, zone, période, source | Les nombres sont ajoutés par le Rédacteur, sous contrôle |
+| D63 | Après deux refus, le code garde les parties justes du bilan de l'agent | Une seule phrase fausse faisait perdre tout le travail | L'auteur affiché est « agent et code » |
 
 ## À décider
 

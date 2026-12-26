@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 6.1, livrée, à vérifier sous Windows
-- **Dernière étape validée :** 5.3, PDF, approbation et registre
+- **Étape en cours :** 6.2, corrigée après un premier essai avec Gemini, à revérifier sous Windows
+- **Dernière étape validée :** 6.1, choix final, gel et calcul complet
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** `python scripts/verifier_etape.py 6.1`
+- **Prochaine action :** `python scripts/verifier_etape.py 6.2`
 
 ## Données
 
@@ -40,8 +40,8 @@
 | 5.1 | Faits et contrôle | validée | 2026-12-25 | 492 réussis | vérifiée sous Windows : 32 faits identiques |
 | 5.2 | Rédacteur et Vérificateur | validée | 2026-12-25 | 518 réussis | vérifiée sous Windows ; Gemini : deux rapports complets, sabotage vu 6 fois sur 6 |
 | 5.3 | PDF et approbation, **socle** | validée | 2026-12-25 | 549 réussis | vérifiée sous Windows : 3 PDF conformes sur 3 |
-| 6.1 | Choix, gel, calcul complet | livrée | 2026-12-26 | 576 réussis | |
-| 6.2 | Incertitude et Évaluateur | à faire |  |  | |
+| 6.1 | Choix, gel, calcul complet | validée | 2026-12-26 | 576 réussis | vérifiée sous Windows : 4 032 valeurs identiques |
+| 6.2 | Incertitude et Évaluateur | livrée | 2026-12-26 | 624 réussis | deuxième version |
 | 6.3 | Rapport complet, **cible** | à faire |  |  | |
 | 7.1 | Question et suivi | à faire |  |  | |
 | 7.2 | Résultats, approbation, hors ligne | à faire |  |  | |
@@ -55,6 +55,14 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 6.2, incertitude et agent Évaluateur
+- Parts de variance : modèle, scénario, méthode, combinaisons. Température en fin de siècle : surtout le scénario. Pluie : surtout le modèle.
+- L'intervalle compte 5 modèles × 3 méthodes. L'alerte « intervalles des modèles seulement » a disparu.
+- L'Évaluateur choisit les messages solides et fragiles ; le code vérifie chaque mot important.
+- Rapport : tableau des sources, section « Ce qui est sûr » plus claire, définition d'une vague de chaleur.
+- Premier essai sous Windows : une question sur deux refusée, car l'agent recopiait la question. Consigne corrigée, et les parties justes sont maintenant gardées.
+- Petits fichiers de changements : une question ne relit plus les gros fichiers.
 
 ### Étape 6.1, choix final, gel et calcul complet
 - Les règles sont gelées, sans ajustement ; une empreinte signale tout changement.

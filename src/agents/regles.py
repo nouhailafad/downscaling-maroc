@@ -2,13 +2,13 @@
 
 Deux usages : remplacer un agent quand le LLM ne répond pas, et servir de comparaison (expérience E1).
 
-Les faits, la rédaction et la vérification ont leur règle par défaut dans leur propre module.
+Les faits, le bilan d'incertitude, la rédaction et la vérification ont leur règle par défaut dans leur propre module.
 """
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from src.agents.contrats import BilanIncertitude, ChoixMethode, SelectionModeles
+from src.agents.contrats import ChoixMethode, SelectionModeles
 from src.agents.etat import Etat
 from src.config import charger_config
 from src.donnees.manifeste import lire_manifeste, statut_modele
@@ -66,16 +66,7 @@ def methode_de_repli(variable: str) -> dict:
                         methodes_ecartees=[], reserve=f"{variable} n'est pas corrigée : le biais du modèle mondial reste.").model_dump(by_alias=True)
 
 
-def evaluer(etat: Etat, services: Services) -> dict:
-    """Bilan minimal. La vraie mesure de l'incertitude, avec plusieurs modèles, arrive à l'étape 6.2."""
-    seul = len(etat["selection"]["retenus"]) == 1
-    texte = ("Un seul modèle mondial : l'écart entre modèles n'est pas mesuré." if seul
-             else "Les intervalles viennent des modèles seulement : l'effet de la méthode de correction n'est pas encore compté.")
-    return {"bilan": BilanIncertitude(sources=[], messages_solides=[], messages_fragiles=[], avertissements=[texte]).model_dump(),
-            "alertes": [] if seul else [texte]}
-
-
-AGENTS_PAR_DEFAUT = {"collecteur": collecter, "downscaler": corriger, "evaluateur": evaluer}
+AGENTS_PAR_DEFAUT = {"collecteur": collecter, "downscaler": corriger}
 
 
 def secours_downscaler(etat: Etat, services: Services) -> dict:
@@ -84,4 +75,4 @@ def secours_downscaler(etat: Etat, services: Services) -> dict:
 
 
 # Collecteur, faits, rédaction : pas de secours. Sans eux, un rapport serait trompeur.
-SECOURS = {"downscaler": secours_downscaler, "evaluateur": evaluer}
+SECOURS = {"downscaler": secours_downscaler}
