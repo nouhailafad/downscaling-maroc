@@ -53,6 +53,7 @@ PRUDENCE = re.compile(r"\b(?:simulations?|modèles?|projections?)\b.{0,60}?\b(?:
 
 ACCORD_DIT = re.compile(r"\bmodèles (?:\w+ )?(?:s'accordent|sont d'accord|convergent|concordent)|\btous les modèles\b|\baccord (?:fort|clair|net|solide)\b", re.I)
 DESACCORD_DIT = re.compile(r"ne s'accordent pas|ne sont pas d'accord|divergent|désaccord|incertain\w*|incertitude|fragiles?|pas (?:solide|sûr|établi)\w*|contradictoires?", re.I)
+DESACCORD_AFFIRME = re.compile(r"modèles (?:\w+ )?(?:ne s'accordent pas|ne sont pas d'accord|divergent|se contredisent)|désaccord", re.I)
 PLUPART_DITE = re.compile(r"la plupart|la majorité|majoritairement|avec prudence|prudence", re.I)
 EXAGERATION = re.compile(r"\bfidèlement\b|\bparfait\w*|\bexcellente?s?\b|\bsans (?:aucune )?erreur\b|\bimpeccable\w*", re.I)
 MOTS_NOMBRES = {"deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7, "huit": 8}
@@ -112,6 +113,11 @@ _MOT_SOURCE = re.compile(r"\b(?:(?P<modele>(?:choix du |choix des )?modèles?)|(
 _SOURCE_APRES = re.compile(r"\b(?:(?:source|cause|origine|facteur|part) (?:\w+ )?(?:principale?|dominante?|première?|majeure?)|(?:principale?|première?|plus grande|plus importante) (?:source|cause|origine|part|partie|facteur)|"
                            r"(?:vien(?:t|nent)|dépend\w*|provien(?:t|nent)) (?:surtout|d'abord|principalement|avant tout|essentiellement|en grande partie))\b", re.I)
 _SOURCE_AVANT = re.compile(r"\b(?:domin(?:e|ent)|compte(?:nt)? le plus|pèse(?:nt)? le plus|change(?:nt)? le plus)\b", re.I)
+
+
+def parle_des_sources(phrase: str) -> bool:
+    """La phrase dit-elle d'où viennent les différences entre les résultats ?"""
+    return bool(_SOURCE_APRES.search(phrase) or _SOURCE_AVANT.search(phrase))
 
 
 def source_mal_attribuee(phrase: str, attendues: Mapping[tuple[str, str], str]) -> str | None:
@@ -216,6 +222,15 @@ def _controler_accord(phrase: str, suivante: str, faits: Mapping[str, Fait]) -> 
     return messages
 
 
+def _controler_desaccord(phrase: str, precedents: list[str], faits: Mapping[str, Fait]) -> str | None:
+    """« Les modèles ne s'accordent pas » n'est vrai que s'il y a un fait fragile, dans la phrase ou juste avant."""
+    vises = ETIQUETTE.findall(phrase) or precedents
+    if not vises or not DESACCORD_AFFIRME.search(phrase) or any(faits[i].etiquette == "fragile" for i in vises):
+        return None
+    juste = "la plupart des modèles indiquent" if any(faits[i].etiquette == "moyen" for i in vises) else "les modèles s'accordent"
+    return f"{', '.join(vises)} : aucun désaccord entre les modèles ici. Écris « {juste} »."
+
+
 def controler_phrase(phrase: str) -> list[tuple[str, str]]:
     """Les règles qui ne regardent pas les faits."""
     sortie = []
@@ -251,6 +266,7 @@ def controler_texte(sections: Mapping[str, Section], faits: Iterable[Fait], n_mo
             anciennes: dict[str, list[str]] = {d: [] for d in motifs}
             anciennes["zone"] = list(zone_nommee)
             vus_indicateurs = ""
+            precedents: list[str] = []
             suite = phrases(paragraphe)
             for i, phrase in enumerate(suite):
                 def noter(regle: str, message: str, phrase: str = phrase) -> None:
@@ -278,6 +294,9 @@ def controler_texte(sections: Mapping[str, Section], faits: Iterable[Fait], n_mo
                     if not seul:
                         for message in _controler_accord(phrase, suite[i + 1] if i + 1 < len(suite) else "", connus):
                             noter("accord", message)
+                        if message := _controler_desaccord(phrase, precedents, connus):
+                            noter("accord", message)
+                    precedents = ETIQUETTE.findall(phrase) or precedents
                 for dimension, liste in motifs.items():
                     if nouvelles := [v for _, v in trouver_mentions(phrase, liste)]:
                         anciennes[dimension] = nouvelles

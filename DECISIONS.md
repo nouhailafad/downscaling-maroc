@@ -71,6 +71,9 @@
 | D65 | « Données et méthode » et les références sont écrites par le code | Ce texte doit décrire exactement ce qui a été fait | L'agent écrit quatre sections au lieu de cinq, et un appel de moins |
 | D66 | À partir de quatre zones, le résumé est une synthèse du code : plus petite et plus grande valeur | Énumérer six zones n'est pas un résumé | L'agent garde les autres sections |
 | D67 | Une section compare toutes les zones à la même période | Deux zones à deux périodes ne se comparent pas | Moins d'indicateurs dans le texte ; ils sont dans les tableaux |
+| D68 | Le code écrit la source principale de l'incertitude, l'accord commun des modèles et le choix des zones citées | Ces phrases ont une seule bonne version ; l'agent les répétait ou les déformait | L'agent garde le choix des résultats et leur rédaction |
+| D69 | À partir de quatre zones, une section cite la zone qui change le moins et celle qui change le plus | Six zones dans un paragraphe sont illisibles | Les autres zones sont dans le tableau |
+| D70 | L'accord des modèles est contrôlé par le code dans les deux sens ; les remarques du Vérificateur sur ce point sont ignorées | Une remarque fausse a fait écrire un désaccord qui n'existait pas | Le Vérificateur juge la clarté, les certitudes et les causes |
 
 ## À décider
 

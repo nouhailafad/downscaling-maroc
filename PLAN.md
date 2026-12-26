@@ -709,7 +709,7 @@ python scripts/lancer.py "demande" [--sans-llm] [--reprendre ID] [--modeles IPSL
 ## Étape 6.3 : cartes d'accord et rapport complet. Fin de la cible
 
 - **But.** Le rapport final, avec des figures qui disent la vérité.
-- **Fichiers.** `src/rapport/cartes_du_rapport.py`, `style.py`, `methode.py`, `assemblage.py`, `trous.py`, `pdf.py`, `tests/test_rapport_complet.py`.
+- **Fichiers.** `src/rapport/cartes_du_rapport.py`, `style.py`, `methode.py`, `assemblage.py`, `trous.py`, `pdf.py`, `tests/test_rapport_complet.py`, `tests/test_corrections_texte.py`.
 - **Figures.** Température, 2 scénarios à la même échelle ; pluie avec hachures où l'accord est de 3/5 ; parts d'incertitude aux 2 périodes ; tableau par zone ; évolution par scénario.
 - **Vérification avec Gemini.** Les 3 demandes de référence : canicules à Agadir vers 2050 ; climat du Maroc en fin de siècle ; l'eau dans l'Oriental.
 - **À renvoyer.** Les 3 PDF et les 3 traces.

@@ -145,10 +145,20 @@ def plan_par_regles(demande: str) -> Plan:
                 etapes=list(ETAPES), hypotheses=hypotheses, justification="Plan fait par mots-clés, sans modèle de langage.")
 
 
+def en_clair(texte: str) -> str:
+    """Les hypothèses sont lues dans le rapport : « les variables tasmax et pr » → « la température et la pluie »."""
+    from src.science.indices import NOMS                 # ici : ce module doit rester léger à importer
+    texte = re.sub(r"\b(?:les |la )?variables? (?=(?:tasmax|pr)\b)", "", texte)
+    noms = {"tasmax": "la température", "pr": "la pluie", "ssp245": "SSP2-4.5", "ssp585": "SSP5-8.5",
+            **{z: d["nom"] for z, d in charger_config()["zones"].items()}, **{code: nom.lower() for code, nom in NOMS.items()}}
+    return re.sub(rf"(?<!\w)(?:{'|'.join(sorted(map(re.escape, noms), key=len, reverse=True))})(?!\w)", lambda m: noms[m[0]], texte)
+
+
 def controler_plan(plan: Plan, demande: str) -> tuple[Plan, list[str]]:
     """Contrôle du SENS : le plan du LLM respecte-t-il les villes citées ? Renvoie (plan, corrections)."""
     if plan.hors_perimetre:
         return plan, []
+    plan = plan.model_copy(update={"hypotheses": [en_clair(h) for h in plan.hypotheses]})
     citees, dehors = zones_citees(demande), villes_hors_zones(demande)
     if dehors and not citees:
         return refus_ville(dehors), [f"Plan refusé par le code : {', '.join(dehors)} n'est dans aucune zone."]

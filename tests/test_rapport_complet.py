@@ -67,7 +67,7 @@ def test_les_zones_sont_comparees_a_la_meme_periode(zones):
 def test_theme_demande_en_premier():
     _, faits = vrai_etat(("oriental",))
     f = faits_par_theme(faits, "temperature", 8, ("VCJ",))
-    assert [(x.indicateur, x.periode) for x in f[::2]] == [("VCJ", LOIN), ("VCJ", PRES), ("TXmoy", LOIN), ("TX35", LOIN)]
+    assert [(x.indicateur, x.periode) for x in f[::2]] == [("VCJ", LOIN), ("VCJ", PRES), ("TXmoy", LOIN), ("TXmoy", PRES)]
 
 
 def test_resume_de_six_zones_recalcule():

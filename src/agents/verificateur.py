@@ -15,14 +15,14 @@ from src.agents.etat import Etat
 from src.agents.redacteur import ORDRE_DU_RAPPORT, controler_section, faits_pour, sources_attendues
 from src.llm.client import ERREURS_LLM
 from src.llm.prompts import remplir, systeme
-from src.rapport.controle import phrases
+from src.rapport.controle import ACCORD_DIT, DESACCORD_AFFIRME, phrases
 from src.rapport.faits import ETIQUETTE, SCENARIOS, remplacer_etiquettes
 from src.rapport.trous import SUJETS
 
 if TYPE_CHECKING:
     from src.agents.superviseur import Services
 
-PROUVES_PAR_LE_CODE = ("scenario_nomme", "periode_et_zone")      # déjà contrôlés pour toute phrase avec une étiquette
+PROUVES_PAR_LE_CODE = ("scenario_nomme", "periode_et_zone", "incertitude_dite")      # déjà contrôlés pour toute phrase avec une étiquette
 
 
 def _plat(texte: str) -> str:
@@ -67,7 +67,7 @@ def controler_remarques(grille: GrilleVerification, etat: Etat) -> tuple[list[di
                     if len(cherchee) > 8 and (cherchee in _plat(remplacer_etiquettes(p, faits)) or _plat(remplacer_etiquettes(p, faits)) in cherchee)]
         if not trouvees:
             ignorees.append(f"phrase introuvable : « {e.phrase[:80]} »")
-        elif e.critere in PROUVES_PAR_LE_CODE and ETIQUETTE.search(trouvees[0]):
+        elif e.critere in PROUVES_PAR_LE_CODE and (ETIQUETTE.search(trouvees[0]) or ACCORD_DIT.search(trouvees[0]) or DESACCORD_AFFIRME.search(trouvees[0])):
             ignorees.append(f"déjà vérifié par le code : {e.critere}")
         else:
             gardees.append({"section": e.section, "critere": e.critere, "phrase": trouvees[0], "correction": e.correction, "origine": "relecture"})

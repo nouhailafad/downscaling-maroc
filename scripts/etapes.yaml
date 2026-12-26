@@ -498,5 +498,5 @@
       montrer: 12
     - nom: Les trois PDF relus et comparés aux calculs
       commande: [python, scripts/controler_pdf.py, "3"]
-      attendu: "PDF CONFORMES : 3 sur 3"
-      montrer: 5
+      attendu: "Défauts de texte connus : 0\\s+PDF CONFORMES : 3 sur 3"
+      montrer: 6

@@ -262,7 +262,7 @@ def faits_par_theme(faits: list[Fait], section: str, maximum: int, premiers: tup
     """Les faits d'une section du rapport : « temperature », « pluie » ou « resume ».
 
     Un thème est un indicateur à une période, pour TOUTES les zones et tous les scénarios : le lecteur peut comparer les zones.
-    D'abord la période la plus lointaine de l'indicateur demandé, puis la même chose plus tôt, puis les autres indicateurs.
+    D'abord l'indicateur demandé, à la période la plus lointaine puis plus tôt ; ensuite les autres indicateurs, de la même façon.
     """
     variables = {"temperature": ("tasmax",), "pluie": ("pr",), "resume": ("tasmax", "pr")}[section]
     listes = []
@@ -274,7 +274,7 @@ def faits_par_theme(faits: list[Fait], section: str, maximum: int, premiers: tup
         if section == "resume":
             ordre = [(i, periodes[0]) for i in codes[:2]]
         else:
-            ordre = [*((codes[0], p) for p in periodes), *((i, p) for p in periodes for i in codes[1:])] if codes else []
+            ordre = [(i, p) for i in codes for p in periodes]
         listes.append([[f for f in siens if (f.indicateur, f.periode) == t] for t in ordre])
     choisis: list[Fait] = []
     for theme in (t for tour in zip_longest(*listes) for t in tour if t):          # la chaleur et la pluie à tour de rôle
@@ -282,6 +282,23 @@ def faits_par_theme(faits: list[Fait], section: str, maximum: int, premiers: tup
             break
         choisis += theme[:maximum]
     return choisis
+
+
+def zones_extremes(faits: list[Fait]) -> list[Fait]:
+    """Pour chaque indicateur et chaque période : la zone qui change le moins et celle qui change le plus.
+
+    La comparaison se fait sous le scénario le plus fort, entre les zones qui ont la même unité. Les autres zones sont dans les tableaux.
+    """
+    themes: dict[tuple[str, str], list[Fait]] = {}
+    for f in faits:
+        themes.setdefault((f.indicateur, f.periode), []).append(f)
+    gardes = []
+    for siens in themes.values():
+        unite = Counter(f.unite for f in siens).most_common(1)[0][0]
+        fort = max(f.scenario for f in siens)
+        compares = sorted((f for f in siens if f.unite == unite and f.scenario == fort), key=lambda f: abs(f.valeur))
+        gardes += [f for f in siens if f.zone in (compares[0].zone, compares[-1].zone)]
+    return gardes
 
 
 # ---------------------------------------------------------------- le nœud du graphe

@@ -1,6 +1,6 @@
 # Étape 6.3 : le rapport complet et sa nouvelle forme
 
-> Phase 6 · 26 décembre 2026 · Fichiers : `src/rapport/pdf.py`, `style.py`, `cartes_du_rapport.py`, `methode.py`, `assemblage.py`, `trous.py`, `src/agents/redacteur.py`, `tests/test_rapport_complet.py`
+> Phase 6 · 26 décembre 2026 · Fichiers : `src/rapport/pdf.py`, `style.py`, `cartes_du_rapport.py`, `methode.py`, `assemblage.py`, `trous.py`, `src/agents/redacteur.py`, `tests/test_rapport_complet.py`, `tests/test_corrections_texte.py`
 
 ## 1. En une minute
 
@@ -58,6 +58,22 @@ Elle décrit exactement ce que le programme a fait : modèles, périodes, métho
 | Bandeau, titres bleus, fonds gris, cinq palettes | Noir, blanc, bordeaux |
 | Cinq gros fichiers relus pour chaque carte | Un petit fichier gardé |
 
+### Corrections après la relecture des trois rapports
+
+Aucun nombre n'était faux. C'est le texte qui était maladroit.
+
+| Vu dans un rapport | Cause | Correction |
+|---|---|---|
+| « Les informations concernant d'autres variables manquent. » | La consigne disait « pour chaque variable », même s'il n'y en a qu'une | Consigne changée, et phrase retirée par le code |
+| « les variables tasmax et pr sont incluses » | Texte du Superviseur imprimé tel quel | Le code traduit : « la température et la pluie » (`en_clair`) |
+| « la source principale qui pèse le plus » | L'agent réécrivait une phrase que le code sait déjà faire | Le code écrit cette phrase, à partir du calcul |
+| « Les modèles s'accordent sur ce changement » à chaque paragraphe | Une règle par paragraphe | Une seule fois si **tous** les faits cités sont solides |
+| Question sur les canicules, réponse qui commence par la température moyenne | L'indicateur demandé n'était pas nommé dans la consigne | Il est nommé ; si l'ordre est mauvais, une seconde version est demandée |
+| Six zones énumérées dans un seul paragraphe | L'agent recevait les faits des six zones | Il reçoit la zone qui change le moins et celle qui change le plus ; le tableau garde les six |
+| « Les modèles ne s'accordent pas » alors que l'accord est de 5/5 | Le Vérificateur avait fait une remarque fausse et le Rédacteur l'a suivie ; le code ne contrôlait que le cas inverse | Un désaccord annoncé sans résultat fragile est refusé ; le code ignore cette remarque, car il contrôle déjà l'accord |
+
+La dernière ligne est la plus importante : un agent qui relit peut aussi se tromper. Le code garde le dernier mot sur ce qu'il peut calculer.
+
 ## 6. Les bibliothèques
 
 | Bibliothèque | Rôle |
@@ -75,6 +91,7 @@ Elle décrit exactement ce que le programme a fait : modèles, périodes, métho
 | Hachures vraiment dessinées | Une légende qui parle de hachures absentes |
 | Chaque citation a sa référence | Une source manquante |
 | Un nombre changé dans un tableau | Un PDF différent des calculs |
+| Les phrases maladroites vues dans les rapports | Leur retour (`test_corrections_texte.py`) |
 
 Le test des hachures a trouvé une vraie erreur : la légende les annonçait, mais elles n'étaient pas visibles.
 
@@ -84,7 +101,7 @@ Le test des hachures a trouvé une vraie erreur : la légende les annonçait, ma
 |---|---|
 | `python scripts/verifier_etape.py 6.3` | Tous les contrôles et les trois rapports de référence |
 | `python scripts/lancer.py "ta question"` | Un rapport |
-| `python scripts/controler_pdf.py 3` | Relit les trois derniers PDF validés |
+| `python scripts/controler_pdf.py 3` | Relit les trois derniers PDF validés, et cherche les défauts de texte connus |
 
 Les anciens PDF ne passent plus `controler_pdf.py` : leur forme est différente. C'est normal.
 
