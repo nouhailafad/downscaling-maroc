@@ -159,6 +159,12 @@ def barrieres(ligne: dict, variable: str) -> list[str]:
     return echecs
 
 
+def lignes_affichables(t: pd.DataFrame) -> list[dict]:
+    """Le tableau des scores en simples nombres, pour l'état partagé et l'interface."""
+    nombres = ("biais", "distribution", "extremes", "global", "ecart_signal")
+    return [{"methode": x["methode"], **{c: round(float(x[c]) + 0.0, 3) for c in nombres if c in x}, "barrieres": x["barrieres"]} for x in t.to_dict("records")]
+
+
 def scores_modele(modele: str, variable: str, methodes: list[str], reglages: dict | None = None) -> pd.DataFrame:
     """Une ligne par méthode, pour un seul modèle."""
     reference = valider(modele, variable, REFERENCE)

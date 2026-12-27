@@ -18,7 +18,7 @@ from src.config import charger_config
 from src.llm.client import ERREURS_LLM
 from src.llm.prompts import remplir, systeme
 from src.science.choix import EGALITE, choisir_par_regle, methodes_acceptees
-from src.science.validation import REFERENCE, barrieres, tableau_scores, valider
+from src.science.validation import REFERENCE, barrieres, lignes_affichables, tableau_scores, valider
 
 if TYPE_CHECKING:
     from src.agents.superviseur import Services
@@ -177,7 +177,7 @@ def _alertes_par_modele(t: pd.DataFrame, methode: str, variable: str) -> list[st
 def corriger(etat: Etat, services: Services) -> dict:
     """Le nœud Downscaler. Une variable sans méthode reste absente de `choix_methodes` : le Superviseur décide de la suite."""
     modeles = [m["modele"] for m in etat["selection"]["retenus"]]
-    choix = dict(etat.get("choix_methodes") or {})
+    choix, scores = dict(etat.get("choix_methodes") or {}), dict(etat.get("scores") or {})
     essayes = {v: list(r) for v, r in (etat.get("reglages_essayes") or {}).items()}
     alertes: list[str] = []
     for variable in etat["plan"]["variables"]:
@@ -195,6 +195,7 @@ def corriger(etat: Etat, services: Services) -> dict:
                 raise                                    # le problème ne vient pas d'un modèle précis
             return {"modeles_casses": en_panne, "choix_methodes": choix, "reglages_essayes": essayes,
                     "alertes": [*alertes, f"Calcul impossible pour {', '.join(en_panne)} : {type(e).__name__}."]}
+        scores[variable] = lignes_affichables(t)
         alertes += t.attrs["alertes"]
         decision, a_essayer, nouvelles = decider(services, t, variable, len(modeles), deja)
         alertes += nouvelles
@@ -207,4 +208,4 @@ def corriger(etat: Etat, services: Services) -> dict:
         elif a_essayer is not None:
             essayes[variable] = [*deja, a_essayer]
             services.journal.ecrire("downscaler", "decision", f"{variable} : aucune méthode acceptée", f"réglage à essayer : {a_essayer}")
-    return {"choix_methodes": choix, "reglages_essayes": essayes, "alertes": alertes}
+    return {"choix_methodes": choix, "scores": scores, "reglages_essayes": essayes, "alertes": alertes}

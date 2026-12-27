@@ -21,6 +21,13 @@ python -m pytest
 ```
 Le détail, les clés et les autres systèmes : `SETUP.md`. Les données : `DATASETS.md`.
 
+## Ouvrir l'application
+
+```powershell
+python -m streamlit run app.py
+```
+La page s'ouvre dans le navigateur, à l'adresse `http://localhost:8501`. Pour l'arrêter : `Ctrl+C` dans le terminal.
+
 ## Commandes utiles
 
 ```powershell
@@ -47,6 +54,7 @@ python scripts/calcul_complet.py           # choix gelé, puis tous les calculs 
 python scripts/essai_rapide.py             # une correction complète sur un modèle
 python scripts/tester_llm.py               # trois vraies demandes à Gemini
 python scripts/lire_trace.py               # ce que les agents ont fait, et leur coût
+python scripts/verifier_interface.py       # l'application démarre-t-elle, suit-elle une étude ?
 python -m pytest                           # tous les tests
 ```
 
@@ -60,6 +68,7 @@ python -m pytest                           # tous les tests
 | `src/llm/` | Appeler le modèle de langage, prompts |
 | `src/agents/` | Les agents et leur graphe |
 | `src/rapport/` | Faits, cartes, PDF |
+| `app.py`, `src/interface/` | L'application Streamlit |
 | `scripts/` | Programmes à lancer |
 | `tests/` | Tests automatiques |
 | `notebooks/` | Extraction de CMIP6 dans Google Colab |

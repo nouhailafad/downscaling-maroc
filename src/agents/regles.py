@@ -14,7 +14,7 @@ from src.config import charger_config
 from src.donnees.manifeste import lire_manifeste, statut_modele
 from src.donnees.notation import lire_notation
 from src.science.choix import choisir_par_regle
-from src.science.validation import REFERENCE, tableau_scores
+from src.science.validation import REFERENCE, lignes_affichables, tableau_scores
 
 if TYPE_CHECKING:
     from src.agents.superviseur import Services
@@ -48,15 +48,16 @@ def collecter(etat: Etat, services: Services) -> dict:
 def corriger(etat: Etat, services: Services) -> dict:
     """Une méthode par variable : la règle de src/science/choix.py, sur les vrais scores."""
     modeles = [m["modele"] for m in etat["selection"]["retenus"]]
-    choix, alertes = dict(etat.get("choix_methodes") or {}), []
+    choix, scores, alertes = dict(etat.get("choix_methodes") or {}), dict(etat.get("scores") or {}), []
     for variable in etat["plan"]["variables"]:
         if variable in choix:
             continue
         tableau = tableau_scores(variable, modeles)
+        scores[variable] = lignes_affichables(tableau)
         c = choisir_par_regle(tableau, variable)
         choix[variable] = c.model_dump(by_alias=True)
         alertes += [*tableau.attrs["alertes"], *([c.reserve] if c.reserve else [])]
-    return {"choix_methodes": choix, "alertes": alertes}
+    return {"choix_methodes": choix, "scores": scores, "alertes": alertes}
 
 
 def methode_de_repli(variable: str) -> dict:

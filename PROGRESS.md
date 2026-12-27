@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 6.3, corrections de texte, à vérifier sous Windows
+- **Étape en cours :** 7.1, livrée, à vérifier sous Windows
 - **Dernière étape validée :** 6.3, rapport complet et nouvelle forme
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** `python scripts/verifier_etape.py 6.3`
+- **Prochaine action :** `python scripts/verifier_etape.py 7.1`
 
 ## Données
 
@@ -39,11 +39,11 @@
 | 4.4 | Boucles et reprise | validée | 2026-12-25 | 398 réussis | vérifiée sous Windows : sept situations sur sept |
 | 5.1 | Faits et contrôle | validée | 2026-12-25 | 492 réussis | vérifiée sous Windows : 32 faits identiques |
 | 5.2 | Rédacteur et Vérificateur | validée | 2026-12-25 | 518 réussis | vérifiée sous Windows ; Gemini : deux rapports complets, sabotage vu 6 fois sur 6 |
-| 5.3 | PDF et approbation, **socle** | validée | 2026-12-25 | 549 réussis | vérifiée sous Windows : 3 PDF conformes sur 3 ; corrections de texte ensuite |
+| 5.3 | PDF et approbation, **socle** | validée | 2026-12-25 | 549 réussis | vérifiée sous Windows : 3 PDF conformes sur 3, corrections de texte comprises |
 | 6.1 | Choix, gel, calcul complet | validée | 2026-12-26 | 576 réussis | vérifiée sous Windows : 4 032 valeurs identiques |
 | 6.2 | Incertitude et Évaluateur | validée | 2026-12-26 | 624 réussis | vérifiée sous Windows, deuxième version |
 | 6.3 | Rapport complet, **cible** | validée | 2026-12-26 | 670 réussis | vérifiée sous Windows : 3 PDF conformes sur 3 |
-| 7.1 | Question et suivi | à faire |  |  | |
+| 7.1 | Question et suivi | livrée | 2026-12-26 | 715 réussis | |
 | 7.2 | Résultats, approbation, hors ligne | à faire |  |  | |
 | 7.3 | Six pannes | à faire |  |  | |
 | 8.1 | Expériences | à faire |  |  | |
@@ -55,6 +55,13 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 7.1, l'application : question et suivi
+- Une page pour poser une question, une page pour suivre les agents en direct : étapes, retours en arrière, décisions, alertes, nombre de requêtes.
+- Les agents travaillent dans un fil séparé. Recharger la page ou cliquer deux fois ne relance rien.
+- Une seule étude à la fois. Une étude coupée se reprend avec un bouton.
+- Erreurs en français ; le détail technique va dans la trace.
+- Même apparence que le rapport : noir, blanc, bordeaux, police STIX.
 
 ### Étape 6.3, corrections après relecture des trois rapports
 - Texte seulement, aucun nombre changé : phrase inutile, noms techniques, répétitions, ordre des indicateurs, énumération des six zones.

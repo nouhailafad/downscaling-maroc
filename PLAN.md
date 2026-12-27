@@ -725,7 +725,7 @@ python scripts/lancer.py "demande" [--sans-llm] [--reprendre ID] [--modeles IPSL
 ## Étape 7.1 : poser une question, suivre les agents
 
 - **But.** Une page où l'on écrit sa question et où l'on voit les agents travailler et décider.
-- **Fichiers.** `app.py`, `src/agents/lanceur.py`, `src/interface/`, `tests/test_lanceur.py`, `tests/test_interface.py`.
+- **Fichiers.** `app.py`, `src/agents/lanceur.py`, `src/interface/`, `.streamlit/config.toml`, `static/`, `scripts/verifier_interface.py`, `tests/test_lanceur.py`, `tests/test_interface.py`.
 - **Contrat.** `demarrer(demande, options) -> id` ; `etat(id) -> dict` ; `repondre(id, decision, commentaire)`.
 - **La règle de Streamlit.** La page est rejouée à chaque clic. Le graphe tourne donc dans un fil séparé ; la page relit l'état dans SQLite.
 - **À l'écran.** Question et 3 exemples ; agents et état ; modèles retenus et écartés avec leurs raisons ; scores et barrières ; alertes ; nombre d'appels.

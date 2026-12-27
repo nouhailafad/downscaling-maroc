@@ -80,7 +80,7 @@ class Decision:
 
 
 # Ce qui dépend des modèles retenus : à refaire si la liste change
-_A_REFAIRE = {"choix_methodes": None, "reglages_essayes": {}, "faits": None, "incertitude": None, "bilan": None, "brouillon": None, "verification": None, "a_corriger": None, "pdf": None}
+_A_REFAIRE = {"choix_methodes": None, "scores": None, "reglages_essayes": {}, "faits": None, "incertitude": None, "bilan": None, "brouillon": None, "verification": None, "a_corriger": None, "pdf": None}
 
 
 def _fin(statut: str, message: str, **maj) -> Decision:

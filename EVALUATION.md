@@ -21,7 +21,8 @@ Une ligne par étape.
 | 3.4 | oui, sous Linux | `python scripts/calculer_changements.py` | 8 indicateurs, passé corrigé proche d'ERA5, 222 tests | un seul modèle : pas encore d'incertitude |
 | 6.1 | oui, sous Windows | `python scripts/calcul_complet.py` | 224 tests sur des années cachées, 4 032 changements, 576 tests | même code des deux côtés |
 | 6.2 | oui, sous Windows | `python scripts/tester_evaluateur.py --sans-llm` | sources mesurées sur 192 faits, 4 bilans faux refusés sur 4, 624 tests | avec Gemini : 2 bilans acceptés sur 3, puis 2 sur 2 après correction de la consigne |
-| 6.3 | oui, sous Windows | `python scripts/verifier_etape.py 6.3` | nouvelle forme du PDF, figures vérifiées, 647 tests | 3 PDF conformes sur 3, 0 erreur restante |
+| 6.3 | oui, sous Windows | `python scripts/verifier_etape.py 6.3` | nouvelle forme du PDF, figures vérifiées, 670 tests | 3 PDF conformes sur 3, 0 erreur restante |
+| 7.1 | oui, sous Linux | `python scripts/verifier_interface.py` | 8 clics en même temps, une seule exécution ; page rechargée sans relance, 715 tests | 2 captures à regarder |
 
 ## 2. Qualité du downscaling (étapes 3.2 et 6.1)
 

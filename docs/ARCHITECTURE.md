@@ -106,6 +106,15 @@ Budget LLM épuisé : l'exécution continue avec les règles par défaut et une 
 - **Piège :** à la reprise après `interrupt`, le nœud est rejoué **depuis son début**. Les écritures vont dans le nœud suivant.
 - `durability="sync"` : l'état est sur le disque avant que le nœud suivant démarre. Testé en tuant le programme.
 
+### L'application
+`app.py` ne garde rien : `src/agents/lanceur.py` fait tourner les agents dans un fil séparé, et la page relit l'état (SQLite) et la trace chaque seconde.
+
+```text
+clic ─► lanceur.demarrer ─► fil séparé ─► graphe ─► SQLite + trace.jsonl
+                 │                                        ▲
+                 └─► identifiant dans l'adresse ─► page ──┘ lit seulement
+```
+
 ## 7. Cache des calculs
 Avant un calcul, le code fabrique une empreinte : modèle, variable, scénario, période, méthode, réglages, version du code, mode de données. Même empreinte : résultat réutilisé. Les résultats synthétiques et réels ne se mélangent jamais.
 
@@ -117,8 +126,9 @@ src/
   donnees/   unites  grilles  chargement  qualite  manifeste  masques  preparation  notation
   science/   methodes  qdm_manuel  metriques  execution  validation  bcsd  indices  gel  incertitude
   llm/       fournisseur  client  prompts/
-  agents/    contrats  controles  etat  demandes  regles  graphe  lancement  superviseur  collecteur  downscaler  evaluateur  redacteur  verificateur
+  agents/    contrats  controles  etat  demandes  regles  graphe  lancement  lanceur  superviseur  collecteur  downscaler  evaluateur  redacteur  verificateur
   rapport/   faits  controle  trous  limites  methode  assemblage  style  cartes_du_rapport  pdf  cartes  figures
+  interface/ accueil  suivi  recit  style
   mcp_serveur.py
 app.py                    interface Streamlit
 scripts/  tests/  evaluation/  notebooks/  bcsd_env/

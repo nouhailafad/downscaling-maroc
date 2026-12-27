@@ -500,3 +500,26 @@
       commande: [python, scripts/controler_pdf.py, "3"]
       attendu: "Défauts de texte connus : 0\\s+PDF CONFORMES : 3 sur 3"
       montrer: 6
+
+"7.1":
+  titre: L'application, poser une question et suivre les agents
+  controles:
+    - nom: Tests
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      limite_s: 1800
+      montrer: 2
+    - nom: L'application, avec les règles du programme
+      commande: [python, scripts/verifier_interface.py, --sans-llm]
+      attendu: "INTERFACE PRÊTE : 7 contrôles sur 7"
+      limite_s: 900
+      montrer: 11
+    - nom: L'application, avec Gemini
+      commande: [python, scripts/verifier_interface.py]
+      attendu: "INTERFACE PRÊTE : 7 contrôles sur 7"
+      limite_s: 900
+      montrer: 11
+  a_regarder:
+    - "python -m streamlit run app.py, puis poser une question"
+  a_renvoyer:
+    - "2 captures d'écran : la première page, et une étude"

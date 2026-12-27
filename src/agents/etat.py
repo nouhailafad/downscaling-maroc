@@ -33,6 +33,7 @@ class Etat(TypedDict, total=False):
     selection: dict | None                           # contrat SelectionModeles
     modeles_casses: Annotated[list[str], ajouter]    # découverts pendant l'exécution
     choix_methodes: dict | None                      # variable → contrat ChoixMethode
+    scores: dict | None                              # variable → tableau des méthodes, pour l'affichage
     reglages_essayes: dict                           # variable → réglages déjà demandés, le dernier est à calculer
     chemins: Annotated[dict, completer]              # nom → chemin d'un fichier
     faits: list[dict] | None                         # contrats Fait

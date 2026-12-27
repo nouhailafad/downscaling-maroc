@@ -74,6 +74,10 @@
 | D68 | Le code écrit la source principale de l'incertitude, l'accord commun des modèles et le choix des zones citées | Ces phrases ont une seule bonne version ; l'agent les répétait ou les déformait | L'agent garde le choix des résultats et leur rédaction |
 | D69 | À partir de quatre zones, une section cite la zone qui change le moins et celle qui change le plus | Six zones dans un paragraphe sont illisibles | Les autres zones sont dans le tableau |
 | D70 | L'accord des modèles est contrôlé par le code dans les deux sens ; les remarques du Vérificateur sur ce point sont ignorées | Une remarque fausse a fait écrire un désaccord qui n'existait pas | Le Vérificateur juge la clarté, les certitudes et les causes |
+| D71 | Les agents tournent dans un fil séparé ; la page lit l'état dans SQLite et le déroulement dans la trace | Streamlit rejoue la page à chaque clic : un calcul dans la page serait relancé ou coupé | Fermer le terminal arrête l'étude ; elle se reprend ensuite |
+| D72 | Une seule étude à la fois. La même question deux fois en trois secondes est un double clic | Un ordinateur de 8 Go ne fait pas deux calculs confortablement | Une deuxième personne doit attendre |
+| D73 | L'identifiant de l'étude est dans l'adresse de la page | Recharger, ou ouvrir une autre fenêtre, retrouve la même étude | L'adresse marche seulement sur cet ordinateur |
+| D74 | La page a la même apparence que le rapport, avec la police STIX copiée dans `static/` | Un seul style pour tout le projet, et aucune connexion nécessaire pour la police | 860 Ko de polices dans le dépôt |
 
 ## À décider
 

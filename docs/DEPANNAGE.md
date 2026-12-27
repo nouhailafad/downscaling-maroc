@@ -37,7 +37,10 @@
 | Même réponse malgré un nouveau prompt | Cache | La clé du cache doit contenir le prompt |
 | Erreur 429 du LLM | Limite par minute ou par jour | Attendre ; regarder « Rate limits » dans AI Studio |
 | Action faite deux fois après approbation | Nœud rejoué à la reprise | Écrire dans le nœud suivant |
-| Streamlit relance tout | Normal : il rejoue le script à chaque clic | Fil séparé et identifiant en session |
+| Streamlit relance tout | Normal : il rejoue le script à chaque clic | Déjà géré : les agents sont dans un fil séparé, l'identifiant est dans l'adresse |
+| `Port 8501 is not available` | Une autre application tourne déjà | La fermer avec `Ctrl+C`, ou ajouter `--server.port 8502` |
+| La page dit « Étude interrompue » | Le terminal a été fermé pendant le calcul | Cliquer sur « Reprendre l'étude » |
+| Un changement du code ne se voit pas | La surveillance des fichiers est coupée | Arrêter avec `Ctrl+C`, relancer la commande |
 | Serveur MCP muet | Un `print` | Journal sur la sortie d'erreur |
 
 ## Vérification d'une étape
