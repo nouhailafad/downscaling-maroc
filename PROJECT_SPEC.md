@@ -10,7 +10,7 @@ Exemple : « Comment vont évoluer les canicules à Agadir vers 2050 ? »
 | Élément | Valeur |
 |---|---|
 | Catalogue | Projet n° 17, « Agent de modélisation climatique régionale par downscaling » |
-| Zone | Maroc entier et 6 sous-zones (`config.yaml`) |
+| Zone | Six régions du Maroc (`config.yaml`) |
 | Variables | `tasmax` (température maximale du jour), `pr` (pluie du jour) |
 | Passé | 1981–2014 |
 | Futurs | 2041–2060 et 2081–2100 |
@@ -40,7 +40,7 @@ Le Rédacteur écrit `{{F012}}` à la place d'un chiffre. Le code remplace cette
 
 | Agent | Décide | Rend | Règle par défaut, sans LLM |
 |---|---|---|---|
-| Superviseur | Le plan ; la réaction à un cas imprévu | `Plan` | Maroc entier, 2 variables, tout le reste |
+| Superviseur | Le plan ; la réaction à un cas imprévu | `Plan` | Les six régions, 2 variables, tout le reste |
 | Collecteur-Modèles-Globaux | 5 modèles et 2 remplaçants | `SelectionModeles` | Meilleurs scores qui respectent les règles |
 | Downscaler-Statistique | La méthode principale par variable | `ChoixMethode` | Meilleur score parmi les méthodes acceptées |
 | Évaluateur-Incertitude | Messages solides et fragiles | `BilanIncertitude` | Source calculée, phrases types |
@@ -49,15 +49,15 @@ Le Rédacteur écrit `{{F012}}` à la place d'un chiffre. Le code remplace cette
 
 Détails, contrats et graphe : `docs/ARCHITECTURE.md`.
 
-## 5. Trois niveaux
+## 5. Ce qui est fait
 
-| Niveau | Contenu | Étapes |
-|---|---|---|
-| **Socle**, obligatoire | IPSL-CM6A-LR, 2 variables, 4 méthodes, 6 agents, PDF, approbation | 1.1 à 5.3 |
-| **Cible** | 5 modèles, incertitude, rapport complet, interface, pannes | 6.1 à 7.3 |
-| **Bonus** | Serveur MCP | 8.5 |
-
-Les étapes 8.1 à 8.4 (expériences, dépôt, rapport, soutenance) sont obligatoires. L'ordre d'abandon, si le temps manque, est dans `PLAN.md`, partie C.3.
+| Partie | Contenu |
+|---|---|
+| Science | 8 modèles notés, 5 retenus, 2 variables, 4 méthodes, incertitude décomposée |
+| Agents | 6 agents, reprise après un arrêt, règles par défaut si le modèle de langage ne répond pas |
+| Rapport | PDF vérifié, approuvé par un humain |
+| Application | Question, suivi des agents, résultats, études précédentes, mode hors ligne |
+| Preuves | 6 pannes, 5 expériences, tests automatiques, démonstration sans données ni clé |
 
 ## 6. Critères de réussite
 

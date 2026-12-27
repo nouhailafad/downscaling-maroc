@@ -1,0 +1,63 @@
+{
+ "agent": "evaluateur",
+ "modele": "gemini-3.5-flash-lite",
+ "date": "2026-12-26",
+ "reponse": {
+  "sources": [
+   {
+    "variable": "pr",
+    "periode": "2041-2060",
+    "source_dominante": "modele",
+    "explication": "Pour la pluie, le choix du modèle est la source principale qui pèse le plus sur les résultats en 2041-2060."
+   },
+   {
+    "variable": "pr",
+    "periode": "2081-2100",
+    "source_dominante": "modele",
+    "explication": "Pour la pluie, le choix du modèle est la source principale qui pèse le plus sur les résultats en 2081-2100."
+   }
+  ],
+  "messages_solides": [
+   {
+    "faits": [
+     "F001",
+     "F002",
+     "F003",
+     "F004"
+    ],
+    "message": "La pluie totale de l'année diminue dans la zone Oriental en 2041-2060 et en 2081-2100, sous les deux scénarios."
+   },
+   {
+    "faits": [
+     "F005",
+     "F006",
+     "F007",
+     "F008"
+    ],
+    "message": "La plus longue série de jours secs augmente dans la zone Oriental en 2041-2060 et en 2081-2100, sous les deux scénarios."
+   },
+   {
+    "faits": [
+     "F009",
+     "F010",
+     "F011",
+     "F012"
+    ],
+    "message": "Les jours de pluie diminuent dans la zone Oriental en 2041-2060 et en 2081-2100, sous les deux scénarios."
+   }
+  ],
+  "messages_fragiles": [
+   {
+    "faits": [
+     "F013",
+     "F014",
+     "F015",
+     "F016"
+    ],
+    "message": "Le sens du changement n'est pas établi pour la plus forte pluie en un jour, dans la zone Oriental en 2041-2060 et en 2081-2100.",
+    "pourquoi": "Les modèles ne s'accordent pas ou la majorité est incertaine sur ce changement."
+   }
+  ],
+  "avertissements": []
+ }
+}

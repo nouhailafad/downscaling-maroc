@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 8.1, les expériences, à lancer sous Windows avec Gemini
-- **Dernière étape validée :** 7.3, six pannes
+- **Étape en cours :** 8.2, un dépôt propre, à vérifier sous Windows
+- **Dernière étape validée :** 8.1, cinq expériences
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** relancer `python scripts/experiences.py`, puis étape 8.2
+- **Prochaine action :** `python scripts/preparer_demo.py`, commit, puis `python scripts/verifier_depot.py`
 
 ## Données
 
@@ -46,8 +46,8 @@
 | 7.1 | Question et suivi | validée | 2026-12-27 | 715 réussis | vérifiée sous Windows, 2 captures relues |
 | 7.2 | Résultats, approbation, hors ligne | validée | 2026-12-27 | 745 réussis | vérifiée sous Windows avec le vrai Gemini : canicules à Agadir, pluie à Marrakech |
 | 7.3 | Six pannes | validée | 2026-12-27 | 761 réussis | vérifiée sous Windows : 6 pannes sur 6, vraies données intactes |
-| 8.1 | Expériences | livrée | 2026-12-27 | 830 réussis | mesurée sous Windows ; correction à vérifier avec les réponses gardées |
-| 8.2 | Dépôt propre | à faire |  |  | |
+| 8.1 | Expériences | validée | 2026-12-27 | 830 réussis | vérifiée sous Windows, deux passages |
+| 8.2 | Dépôt propre | livrée | 2026-12-27 | 843 réussis | démonstration sans données ni clé |
 | 8.3 | Rapport écrit | à faire |  |  | |
 | 8.4 | Diapositives et jury | à faire |  |  | |
 | 8.5 | MCP, bonus | à faire |  |  | |
@@ -55,6 +55,12 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 8.2, un dépôt propre
+- `python scripts/demo.py` : l'application avec les vrais résultats, sans clé, sans données et sans Internet. Moins de 1 Mo.
+- Trouvé dans une copie neuve : trois tests utilisaient en silence nos données complètes. Ils utilisent maintenant celles de la démonstration.
+- `python scripts/verifier_depot.py` : cherche une clé ou un fichier interdit dans tout l'historique, puis essaie une copie neuve.
+- README réécrit : démonstration en cinq commandes, schéma, mesures, limites, licences. Plan de travail retiré.
 
 ### Étape 8.1, les expériences
 - `evaluation/exactitude.py` : relit chaque nombre d'un texte fini et le compare à un calcul fait à part. Même contrôle pour tous les systèmes.

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import xarray as xr
 
-from src.config import charger_config, dossier_donnees
+from src.config import charger_config, dossier_donnees, mode_demo
 
 ERA5 = "ERA5"
 
@@ -53,6 +53,8 @@ def ouvrir_prepare(source: str, variable: str, experience: str = "historical", d
                    & (m.debut >= a) & (m.fin <= b)]
         if len(lignes):
             raise ValueError(f"{source} {variable} {experience} est refusé par le contrôle qualité : {lignes.iloc[0].raisons}")
+    if mode_demo():
+        raise FileNotFoundError("Démonstration : ce calcul demande les données complètes, voir DATASETS.md.")
     if not chemin.exists():
         raise FileNotFoundError(f"Donnée préparée absente : {chemin.name}. Lance : python scripts/preparer_donnees.py")
     with xr.open_dataset(chemin) as ds:

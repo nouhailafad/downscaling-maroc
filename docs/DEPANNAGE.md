@@ -47,6 +47,8 @@
 | `Pas assez de place` avec `pannes.py` | La copie demande environ 3 Go libres | Libérer de la place sur le disque |
 | La page dit « Étude interrompue » | Le terminal a été fermé pendant le calcul | Cliquer sur « Reprendre l'étude » |
 | La page garde l'ancienne apparence, ou la Terre n'apparaît pas | L'ancienne application tourne encore, ou le navigateur a gardé l'ancienne page | `Ctrl+C`, relancer la commande, puis `Ctrl+F5` dans le navigateur |
+| « Démonstration : ce calcul demande les données complètes » | Le calcul demandé n'est pas dans `donnees_demo/` | Télécharger les données, voir `DATASETS.md` |
+| L'application annonce « Démonstration » alors que les données sont là | Elle a été lancée par `scripts/demo.py` | La lancer avec `python -m streamlit run app.py` |
 | Un changement du code ne se voit pas | La surveillance des fichiers est coupée | Arrêter avec `Ctrl+C`, relancer la commande |
 | Serveur MCP muet | Un `print` | Journal sur la sortie d'erreur |
 

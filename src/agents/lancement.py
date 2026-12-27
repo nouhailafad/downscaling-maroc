@@ -23,7 +23,7 @@ from src.agents.regles import AGENTS_PAR_DEFAUT, SECOURS
 from src.agents.superviseur import Services
 from src.config import charger_config
 from src.journal import Journal, chemin_trace
-from src.llm.client import DOSSIER_CACHE, Budget, ClientLLM
+from src.llm.client import DOSSIER_CACHE, REPONSES_LIVREES, Budget, ClientLLM
 from src.llm.fournisseur import FournisseurHorsLigne, FournisseurIndisponible, fournisseur_reel
 from src.rapport.faits import noeud_faits
 
@@ -70,7 +70,7 @@ def preparer_services(id_execution: str, sans_llm: bool, appels: int = 0, dossie
     client, alertes = None, []
     if not sans_llm:
         try:
-            client = ClientLLM(FournisseurHorsLigne() if hors_ligne else fournisseur_reel(), budget, None if neuf else DOSSIER_CACHE, journal)
+            client = ClientLLM(FournisseurHorsLigne() if hors_ligne else fournisseur_reel(), budget, None if neuf else DOSSIER_CACHE, journal, REPONSES_LIVREES)
         except FournisseurIndisponible as e:
             alertes = [f"Modèle de langage indisponible, règles par défaut partout : {e}"]
             journal.ecrire("superviseur", "alerte", "", alertes[0])

@@ -131,18 +131,18 @@ E5 : dans la première version de l'agent, 12 sections sur 27 avaient au moins u
 2. **Un seul prompt sans données ne suffit pas.** Ses ordres de grandeur sont souvent bons (96 sur 104), mais presque aucun nombre ne se retrouve dans un calcul, et rien ne le dit au lecteur.
 3. **Un seul prompt avec les bons résultats recopie bien les nombres.** Aucun nombre faux, 3 dans une phrase ambiguë. C'est le résultat le plus gênant pour le projet. Il oublie 6 désaccords entre modèles sur 54, et dépasse la longueur demandée. Ces résultats, il a d'abord fallu les calculer.
 4. **Les étiquettes n'ont évité aucune erreur ici.** Elles donnent une garantie, pas un gain mesuré.
-5. **Les contrôles du texte servent.** Ils ont corrigé 30 erreurs. Leur détail est dans `evaluation/resultats/experiences.md`.
+5. **Les contrôles du texte servent.** Après l'ajout du contrôle des noms, 31 erreurs trouvées dans 13 premières versions sur 27 : zone, période, scénario ou indicateur mal dit (19), accord des modèles mal dit (10), étiquette mal employée (1), nom de zone abîmé (1). Il en reste 0 à la fin.
 6. **L'apport des agents est ailleurs** : comprendre une demande libre (12 sur 12 contre 9 sur 12 pour les règles, voir plus bas), dire les désaccords, corriger leur texte.
 
 ### Un défaut trouvé par l'expérience
 
-Dans un rapport des agents sur neuf, la zone s'appelait « Casablanca-Trader ». Les nombres étaient justes, donc aucun contrôle ne l'a vu. Le gardien refuse maintenant un nom de zone abîmé. Le tableau garde ce défaut : il a bien eu lieu. Le code remplace aussi « en 2081-2100, puis en 2041-2060 », qui racontait le temps à l'envers.
+Dans un rapport des agents sur neuf, la zone s'appelait « Casablanca-Trader ». Les nombres étaient justes, donc aucun contrôle ne l'a vu. Le gardien refuse maintenant un nom de zone abîmé. Le tableau garde ce défaut : il a bien eu lieu. Au second passage, avec les réponses gardées : 0 nom abîmé, et les mêmes comptes de nombres et de désaccords. Le code remplace aussi « en 2081-2100, puis en 2041-2060 », qui racontait le temps à l'envers.
 
 ### Limites de cette mesure
 
 - Trois demandes et un seul modèle de langage. On compte, on ne généralise pas.
 - Les textes ont été relus à la main. Le premier contrôle était injuste avec les prompts uniques : il ne comprenait pas « respectivement », et cherchait les désaccords une seule phrase plus loin. Il a été corrigé, puis appliqué de nouveau à tous les textes. Avant : 1153 sur 1158 et 25 sur 54.
-- La note de relecture vient du même modèle de langage. Les agents ont déjà corrigé leur texte avec ce relecteur.
+- La note de relecture ne permet pas de classer les systèmes. Elle vient du même modèle de langage, et elle varie : au second passage, trois textes au plus avaient changé, de quelques mots, et la note des agents est passée de 6,9 à 6,6, comme le prompt sans données.
 
 ### L'instrument de mesure
 

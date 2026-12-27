@@ -1,0 +1,27 @@
+{
+ "agent": "downscaler",
+ "modele": "gemini-3.5-flash-lite",
+ "date": "2026-12-25",
+ "reponse": {
+  "action": "choisir",
+  "variable": "tasmax",
+  "methode": "QDM",
+  "reglage": null,
+  "scores_cites": {
+   "global": 0.7,
+   "ecart_signal": 0.0
+  },
+  "raison": "La méthode QDM obtient le meilleur score global tout en respectant parfaitement la barrière sur l'écart de signal. Elle restitue fidèlement les tendances climatiques futures sans déformation.",
+  "methodes_ecartees": [
+   {
+    "methode": "EQM",
+    "raison": "signal déformé de 0,45 °C, limite 0,30"
+   },
+   {
+    "methode": "BCSD",
+    "raison": "score global inférieur et performance plus faible sur les extrêmes"
+   }
+  ],
+  "reserve": ""
+ }
+}

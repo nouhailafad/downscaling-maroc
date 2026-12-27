@@ -48,7 +48,7 @@ def indicateur_de_la_carte(variable: str, etat: Etat) -> str:
 
 # ---------------------------------------------------------------- les champs à dessiner, avec un petit cache
 
-def _chemin_des_champs(modeles: list[str], variable: str, choix: dict) -> Path:
+def chemin_des_champs(modeles: list[str], variable: str, choix: dict) -> Path:
     c, calcul, reglages = charger_config(), points_de_calcul("zones"), _reglages(choix)
     cle = [VERSION_CARTES, c["pluie_seche_mm_an"], *(_cle(m, variable, choix["methode"], reglages or {}, calcul) for m in sorted(modeles))]
     return dossier_donnees() / "indices" / f"carte_{variable}_{choix['methode']}_{hashlib.sha256(json.dumps(cle, default=str).encode()).hexdigest()[:16]}.nc"
@@ -56,7 +56,7 @@ def _chemin_des_champs(modeles: list[str], variable: str, choix: dict) -> Path:
 
 def champs_gardes(modeles: list[str], variable: str, choix: dict) -> xr.Dataset | None:
     """Les champs déjà calculés, ou rien. L'application passe par ici : elle lit, elle ne calcule jamais."""
-    chemin = _chemin_des_champs(modeles, variable, choix)
+    chemin = chemin_des_champs(modeles, variable, choix)
     if chemin.exists():
         try:
             with xr.open_dataset(chemin) as ds:
@@ -73,7 +73,7 @@ def champs_medians(modeles: list[str], variable: str, choix: dict) -> xr.Dataset
     """
     if (gardes := champs_gardes(modeles, variable, choix)) is not None:
         return gardes
-    c, calcul, reglages, chemin = charger_config(), points_de_calcul("zones"), _reglages(choix), _chemin_des_champs(modeles, variable, choix)
+    c, calcul, reglages, chemin = charger_config(), points_de_calcul("zones"), _reglages(choix), chemin_des_champs(modeles, variable, choix)
     series, champs = [calculer_indices(m, variable, choix["methode"], reglages, etendue="zones") for m in modeles], {}
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)   # points de mer : aucune valeur

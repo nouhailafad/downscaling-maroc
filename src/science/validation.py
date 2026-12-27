@@ -93,12 +93,16 @@ def _signal(modele: str, variable: str, methode: str, reglages: dict) -> tuple[f
     return pire, max(float(x.max()) for x in (r.passe, *r.futurs.values()))
 
 
+def chemin_validation(modele: str, variable: str, methode: str, reglages: dict | None = None):
+    cle = _cle(modele, variable, methode, reglages_moteur(None if methode == "BCSD" else reglages), points_de_calcul("zones"))
+    plan = json.dumps([VERSION_VALIDATION, [(d.nom, d.test) for d in decoupages()]])
+    return dossier_donnees() / "corrige" / f"validation_{modele}_{variable}_{methode}_{cle}_{hashlib.sha256(plan.encode()).hexdigest()[:6]}.json"
+
+
 def valider(modele: str, variable: str, methode: str, reglages: dict | None = None, cache: bool = True) -> dict:
     """Toutes les mesures d'un modèle avec une méthode : {"decoupages": {nom: erreurs}, "ecart_signal": ..., "maximum": ...}."""
     r = reglages_moteur(None if methode == "BCSD" else reglages)
-    cle = _cle(modele, variable, methode, r, points_de_calcul("zones"))
-    plan = json.dumps([VERSION_VALIDATION, [(d.nom, d.test) for d in decoupages()]])
-    chemin = dossier_donnees() / "corrige" / f"validation_{modele}_{variable}_{methode}_{cle}_{hashlib.sha256(plan.encode()).hexdigest()[:6]}.json"
+    chemin = chemin_validation(modele, variable, methode, reglages)
     if cache and chemin.exists():
         try:
             return json.loads(chemin.read_text(encoding="utf-8"))

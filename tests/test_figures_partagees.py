@@ -13,6 +13,12 @@ from test_rapport_complet import PRES, vrai_etat
 from src.rapport import cartes_du_rapport as cartes
 
 
+@pytest.fixture(autouse=True)
+def _vraies_cartes_livrees(monkeypatch):
+    """Les cartes de la démonstration : ces tests marchent aussi dans une copie neuve, sans les données."""
+    monkeypatch.setenv("MODE_DONNEES", "demo")
+
+
 @pytest.fixture(scope="module")
 def etat():
     return vrai_etat(("souss_massa",), ("tasmax",), (PRES,))[0]

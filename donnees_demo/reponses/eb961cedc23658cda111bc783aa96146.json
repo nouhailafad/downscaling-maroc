@@ -1,0 +1,21 @@
+{
+ "agent": "redacteur",
+ "modele": "gemini-3.5-flash-lite",
+ "date": "2026-12-27",
+ "reponse": {
+  "titre_section": "Incertitudes",
+  "paragraphes": [
+   "Dans la zone Rif et Nord, la température maximale moyenne augmente de {{F001}} sous SSP2-4.5 et de {{F002}} sous SSP5-8.5 en 2081-2100. Les modèles s'accordent sur ces changements.",
+   "Pour la plus forte pluie en un jour en 2081-2100, les simulations montrent {{F055}} sous SSP2-4.5 dans la zone Rif et Nord. La plupart des modèles indiquent ce changement. Les simulations montrent {{F056}} sous SSP5-8.5 dans la même zone. Les modèles ne s'accordent pas sur ce changement.",
+   "Dans la zone Casablanca-Settat, les simulations montrent {{F063}} sous SSP2-4.5 et {{F064}} sous SSP5-8.5 pour la plus forte pluie en un jour en 2081-2100. Les modèles ne s'accordent pas sur ce changement sous les deux scénarios."
+  ],
+  "faits_utilises": [
+   "F001",
+   "F002",
+   "F055",
+   "F056",
+   "F063",
+   "F064"
+  ]
+ }
+}

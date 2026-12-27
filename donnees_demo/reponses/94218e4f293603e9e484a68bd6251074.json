@@ -1,0 +1,20 @@
+{
+ "agent": "redacteur",
+ "modele": "gemini-3.5-flash-lite",
+ "date": "2026-12-26",
+ "reponse": {
+  "titre_section": "Incertitudes",
+  "paragraphes": [
+   "Dans la zone Oriental, pour la période 2041-2060, la pluie totale de l'année diminue de {{F001}} sous SSP2-4.5 et de {{F002}} sous SSP5-8.5. Les modèles s'accordent sur ce changement.",
+   "Pour la plus forte pluie en un jour, en 2041-2060, les simulations montrent {{F013}} sous SSP2-4.5 et la plupart des modèles indiquent ce changement. Les simulations montrent {{F014}} sous SSP5-8.5 et les modèles ne s'accordent pas sur ce changement. En 2081-2100, les simulations montrent {{F015}} sous SSP2-4.5 et {{F016}} sous SSP5-8.5. Les modèles ne s'accordent pas sur ces changements."
+  ],
+  "faits_utilises": [
+   "F001",
+   "F002",
+   "F013",
+   "F014",
+   "F015",
+   "F016"
+  ]
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "agent": "evaluateur",
+ "modele": "gemini-3.5-flash-lite",
+ "date": "2026-12-26",
+ "reponse": {
+  "sources": [
+   {
+    "variable": "tasmax",
+    "periode": "2081-2100",
+    "source_dominante": "scenario",
+    "explication": "Pour la température maximale moyenne, le scénario est la source d'incertitude la plus importante pour la période."
+   },
+   {
+    "variable": "pr",
+    "periode": "2081-2100",
+    "source_dominante": "modele",
+    "explication": "Pour la pluie, le modèle est la source d'incertitude la plus importante pour la période."
+   }
+  ],
+  "messages_solides": [
+   {
+    "faits": [
+     "F001",
+     "F002"
+    ],
+    "message": "La température maximale moyenne augmente dans la zone Rif et Nord en 2081-2100, sous les deux scénarios."
+   },
+   {
+    "faits": [
+     "F057",
+     "F058"
+    ],
+    "message": "La pluie totale de l'année diminue dans la zone Casablanca-Settat en 2081-2100, sous les deux scénarios."
+   },
+   {
+    "faits": [
+     "F093"
+    ],
+    "message": "Les jours de pluie diminuent dans la zone Sud saharien en 2081-2100, sous le scénario SSP2-4.5."
+   }
+  ],
+  "messages_fragiles": [
+   {
+    "faits": [
+     "F055",
+     "F056"
+    ],
+    "message": "Le sens du changement n'est pas établi pour la plus forte pluie en un jour, dans la zone Rif et Nord en 2081-2100.",
+    "pourquoi": "La plupart des modèles indiquent ce changement pour le premier scénario et les modèles ne s'accordent pas pour le second."
+   },
+   {
+    "faits": [
+     "F063",
+     "F064"
+    ],
+    "message": "Le sens du changement n'est pas établi pour la plus forte pluie en un jour, dans la zone Casablanca-Settat en 2081-2100.",
+    "pourquoi": "Les modèles ne s'accordent pas sur ce changement sous les deux scénarios."
+   }
+  ],
+  "avertissements": [
+   "Dans la zone Sud saharien, qui est une zone très sèche, la pluie est donnée en mm, car un pourcentage n'aurait pas de sens."
+  ]
+ }
+}

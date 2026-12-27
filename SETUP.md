@@ -1,4 +1,6 @@
-# SETUP : installer le projet
+# SETUP : installer le projet complet
+
+Pour voir seulement la démonstration, les cinq commandes du `README.md` suffisent. Ce fichier est pour refaire les calculs avec les vraies données.
 
 Durée : 2 à 3 heures, dont beaucoup d'attente. Coche au fur et à mesure.
 
@@ -59,7 +61,7 @@ pip install -r requirements.txt
 ```bash
 python -m pytest
 ```
-- [ ] Résultat attendu : `50 passed` ou plus. Un avertissement (`warning`) n'est pas une erreur.
+- [ ] Résultat attendu : `passed` à la fin, et aucun `failed`. Un avertissement (`warning`) n'est pas une erreur.
 
 Fabrique ensuite les fausses données (environ 150 Mo) et lance un essai complet :
 
@@ -99,7 +101,7 @@ Suis `DATASETS.md`. À la fin de cette partie :
 - [ ] L'essai ERA5 affiche `OK` et le téléchargement complet tourne.
 - [ ] Le notebook Colab a réussi l'essai de la cellule 4 et extrait IPSL-CM6A-LR.
 
-Il n'est pas nécessaire d'attendre la fin : les données synthétiques suffisent pour les tests.
+Il n'est pas nécessaire d'attendre la fin : les tests et la démonstration marchent sans ces données.
 
 ## 7. Créer le dépôt GitHub (10 min)
 

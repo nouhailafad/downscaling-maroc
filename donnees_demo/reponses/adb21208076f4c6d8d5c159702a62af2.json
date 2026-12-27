@@ -1,0 +1,15 @@
+{
+ "agent": "redacteur",
+ "modele": "gemini-3.5-flash-lite",
+ "date": "2026-12-26",
+ "reponse": {
+  "titre_section": "Incertitudes",
+  "paragraphes": [
+   "Dans la zone Souss-Massa, en 2041-2060, le nombre de jours de vague de chaleur augmente de {{F005}} sous SSP2-4.5 et de {{F006}} sous SSP5-8.5. Les simulations indiquent un résultat solide pour cet indicateur, et les modèles s'accordent sur ce changement."
+  ],
+  "faits_utilises": [
+   "F005",
+   "F006"
+  ]
+ }
+}

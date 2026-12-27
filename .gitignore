@@ -11,6 +11,7 @@ donnees_synthetiques/
 executions/*
 !executions/.gitkeep
 *.nc
+!donnees_demo/**/*.nc
 *.zarr/
 *.sqlite
 

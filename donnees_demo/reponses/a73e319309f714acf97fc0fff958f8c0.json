@@ -1,0 +1,27 @@
+{
+ "agent": "redacteur",
+ "modele": "gemini-3.5-flash-lite",
+ "date": "2026-12-26",
+ "reponse": {
+  "titre_section": "Température",
+  "paragraphes": [
+   "La température maximale moyenne augmente de {{F009}} sous SSP2-4.5 et de {{F010}} sous SSP5-8.5 à Casablanca-Settat en 2081-2100. La température maximale moyenne augmente de {{F033}} sous SSP2-4.5 et de {{F034}} sous SSP5-8.5 dans l'Oriental en 2081-2100. Les modèles s'accordent sur ces changements.",
+   "Le nombre de jours au-dessus de 35 °C augmente de {{F011}} sous SSP2-4.5 et de {{F012}} sous SSP5-8.5 à Casablanca-Settat en 2081-2100. Le nombre de jours au-dessus de 35 °C augmente de {{F035}} sous SSP2-4.5 et de {{F036}} sous SSP5-8.5 dans l'Oriental en 2081-2100. Les modèles s'accordent sur ces changements.",
+   "Le nombre de jours de vague de chaleur augmente de {{F037}} sous SSP2-4.5 et de {{F038}} sous SSP5-8.5 dans l'Oriental en 2081-2100. Le nombre de jours de vague de chaleur augmente de {{F045}} sous SSP2-4.5 et de {{F046}} sous SSP5-8.5 dans le Sud saharien en 2081-2100. Les modèles s'accordent sur ces changements."
+  ],
+  "faits_utilises": [
+   "F009",
+   "F010",
+   "F033",
+   "F034",
+   "F011",
+   "F012",
+   "F035",
+   "F036",
+   "F037",
+   "F038",
+   "F045",
+   "F046"
+  ]
+ }
+}

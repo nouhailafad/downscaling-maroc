@@ -583,3 +583,24 @@
     - "evaluation/resultats/experiences_textes.md : au début, la liste des nombres non conformes. Lire les phrases et dire si le contrôle a raison"
   a_renvoyer:
     - "evaluation/resultats/experiences_textes.md"
+
+"8.2":
+  titre: Un dépôt propre, que quelqu'un d'autre peut installer
+  controles:
+    - nom: Tests
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      limite_s: 1800
+      montrer: 2
+    - nom: La démonstration, sans clé et sans réseau
+      commande: [python, scripts/demo.py, --essai]
+      attendu: "DÉMONSTRATION : 3 exemple\\(s\\) sur 3"
+      limite_s: 900
+      montrer: 10
+    - nom: Tout l'historique de Git, puis une copie neuve
+      commande: [python, scripts/verifier_depot.py]
+      attendu: "DÉPÔT PRÊT"
+      limite_s: 1800
+      montrer: 30
+  a_regarder:
+    - "python scripts/demo.py, puis lancer un des trois exemples"

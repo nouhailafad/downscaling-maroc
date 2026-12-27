@@ -49,11 +49,10 @@ def test_etape_inconnue(monkeypatch, capsys):
     assert "Étape inconnue" in capsys.readouterr().out
 
 
-def test_les_etapes_existent_dans_le_plan_et_leurs_scripts_aussi():
-    plan = re.findall(r"^## Étape (\d\.\d)", (RACINE / "PLAN.md").read_text(encoding="utf-8"), re.M)
-    assert len(plan) == 28
+def test_les_etapes_existent_dans_le_suivi_et_leurs_scripts_aussi():
+    suivi = re.findall(r"^\| (\d\.\d) \|", (RACINE / "PROGRESS.md").read_text(encoding="utf-8"), re.M)
     for numero, etape in ETAPES.items():
-        assert numero in plan
+        assert numero in suivi
         for c in etape["controles"]:
             for mot in c["commande"]:
                 if str(mot).startswith("scripts/"):

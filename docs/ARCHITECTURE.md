@@ -118,20 +118,22 @@ clic ─► lanceur.demarrer ─► fil séparé ─► graphe ─► SQLite + t
 ## 7. Cache des calculs
 Avant un calcul, le code fabrique une empreinte : modèle, variable, scénario, période, méthode, réglages, version du code, mode de données. Même empreinte : résultat réutilisé. Les résultats synthétiques et réels ne se mélangent jamais.
 
-## 8. Dépôt à la fin du projet
+**Démonstration.** Avec `MODE_DONNEES=demo`, les séries quotidiennes sont absentes : l'empreinte ne dépend plus que de la configuration et des versions, donc elle est la même sur tous les ordinateurs. L'application lit les résultats livrés dans `donnees_demo/` et refuse tout nouveau calcul.
+
+## 8. Dépôt
 
 ```text
 src/
   config.py  journal.py
   donnees/   unites  grilles  chargement  qualite  manifeste  masques  preparation  notation
   science/   methodes  qdm_manuel  metriques  execution  validation  bcsd  indices  gel  incertitude
-  llm/       fournisseur  client  prompts/
-  agents/    contrats  controles  etat  demandes  regles  graphe  lancement  lanceur  superviseur  collecteur  downscaler  evaluateur  redacteur  verificateur
+  llm/       fournisseur  client  compteur  enregistrement  prompts/
+  agents/    contrats  controles  etat  demandes  regles  graphe  lancement  lanceur  superviseur  collecteur  downscaler  evaluateur  redacteur  verificateur  publication  registre
   rapport/   faits  controle  trous  limites  methode  assemblage  style  cartes_du_rapport  pdf  cartes  figures
   interface/ accueil  suivi  resultats  rapport  historique  recit  style
-  mcp_serveur.py
 static/                   polices et photo de la page, lues sans Internet
 app.py                    interface Streamlit
 scripts/  tests/  evaluation/  notebooks/  bcsd_env/
+donnees_demo/             vrais résultats et réponses gardées, moins de 1 Mo
 donnees/  executions/     ignorés par Git
 ```

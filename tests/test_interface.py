@@ -234,7 +234,7 @@ def test_un_exemple_de_l_accueil_ouvre_toujours_une_carte():
 
 def test_la_page_ne_calcule_jamais_une_carte(monkeypatch, tmp_path):
     from src.rapport import cartes_du_rapport as c
-    monkeypatch.setattr(c, "_chemin_des_champs", lambda *a: tmp_path / "absent.nc")
+    monkeypatch.setattr(c, "chemin_des_champs", lambda *a: tmp_path / "absent.nc")
     monkeypatch.setattr(c, "calculer_indices", lambda *a, **k: pytest.fail("un calcul a été lancé"))
     assert c.champs_gardes(["IPSL-CM6A-LR"], "tasmax", {"methode": "QDM", "reglages": {}}) is None
 

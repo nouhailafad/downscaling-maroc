@@ -1,0 +1,44 @@
+{
+ "agent": "verificateur",
+ "modele": "gemini-3.5-flash-lite",
+ "date": "2026-12-26",
+ "reponse": {
+  "grille": {
+   "pluie": {
+    "scenario_nomme": 1,
+    "periode_et_zone": 1,
+    "incertitude_dite": 0,
+    "pas_de_certitude": 1,
+    "pas_de_cause_inventee": 1,
+    "termes_expliques": 1,
+    "langue_claire": 1
+   },
+   "incertitude": {
+    "scenario_nomme": 1,
+    "periode_et_zone": 1,
+    "incertitude_dite": 1,
+    "pas_de_certitude": 1,
+    "pas_de_cause_inventee": 1,
+    "termes_expliques": 1,
+    "langue_claire": 1
+   },
+   "resume": {
+    "scenario_nomme": 1,
+    "periode_et_zone": 1,
+    "incertitude_dite": 1,
+    "pas_de_certitude": 1,
+    "pas_de_cause_inventee": 1,
+    "termes_expliques": 1,
+    "langue_claire": 1
+   }
+  },
+  "erreurs": [
+   {
+    "section": "pluie",
+    "critere": "incertitude_dite",
+    "phrase": "Les modèles s'accordent sur tous ces changements.",
+    "correction": "Les modèles s'accordent sur certains de ces changements, mais certains résultats sont incertains."
+   }
+  ]
+ }
+}

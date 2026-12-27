@@ -1,0 +1,27 @@
+{
+ "agent": "redacteur",
+ "modele": "gemini-3.5-flash-lite",
+ "date": "2026-12-26",
+ "reponse": {
+  "titre_section": "Précipitations",
+  "paragraphes": [
+   "Dans la zone Casablanca-Settat, pour la période 2081-2100, la pluie totale de l'année diminue de {{F057}} sous SSP2-4.5 et de {{F058}} sous SSP5-8.5. Dans la zone Marrakech-Haut Atlas, la pluie totale de l'année diminue de {{F065}} sous SSP2-4.5 et de {{F066}} sous SSP5-8.5. Les modèles s'accordent sur ces changements.",
+   "Dans la zone Rif et Nord, pour la période 2081-2100, les jours de pluie diminuent de {{F053}} sous SSP2-4.5 et de {{F054}} sous SSP5-8.5. Dans la zone Sud saharien, les jours de pluie diminuent de {{F093}} sous SSP2-4.5, tandis que sous SSP5-8.5 les simulations montrent {{F094}}. Les modèles ne s'accordent pas sur ce dernier changement.",
+   "Dans la zone Oriental, pour la période 2081-2100, la plus longue série de jours secs augmente de {{F083}} sous SSP2-4.5 et de {{F084}} sous SSP5-8.5. Dans la zone Sud saharien, les simulations montrent {{F091}} sous SSP2-4.5 et {{F092}} sous SSP5-8.5. La plupart des modèles indiquent ces changements."
+  ],
+  "faits_utilises": [
+   "F057",
+   "F058",
+   "F065",
+   "F066",
+   "F053",
+   "F054",
+   "F093",
+   "F094",
+   "F083",
+   "F084",
+   "F091",
+   "F092"
+  ]
+ }
+}

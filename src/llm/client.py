@@ -22,6 +22,7 @@ from src.llm.fournisseur import FournisseurIndisponible, Reponse
 
 T = TypeVar("T", bound=BaseModel)
 DOSSIER_CACHE = RACINE / "executions" / "cache_llm"
+REPONSES_LIVREES = RACINE / "donnees_demo" / "reponses"              # les réponses aux trois exemples, livrées avec le code
 
 
 class BudgetEpuise(RuntimeError):
@@ -94,10 +95,11 @@ def expliquer(erreur: ValueError) -> str:
 
 class ClientLLM:
     def __init__(self, fournisseur: FournisseurTexte, budget: Budget, dossier_cache: Path | None = DOSSIER_CACHE,
-                 journal: Journal | None = None):
+                 journal: Journal | None = None, dossier_livre: Path | None = None):
         self.fournisseur = fournisseur
         self.budget = budget
         self.dossier_cache = dossier_cache          # None : pas de cache
+        self.dossier_livre = dossier_livre          # lu en second, jamais écrit
         self.journal = journal
 
     def appeler(self, agent: str, systeme: str, utilisateur: str, schema: type[T], temperature: float | None = None) -> T:
@@ -108,6 +110,8 @@ class ClientLLM:
         temperature = charger_config()["llm"]["temperature"] if temperature is None else temperature
         chemin = self._chemin_cache(systeme, utilisateur, schema, temperature)
         objet = self._lire_cache(chemin, schema)
+        if objet is None and chemin is not None and self.dossier_livre is not None:
+            objet = self._lire_cache(self.dossier_livre / chemin.name, schema)
         if objet is not None:
             self._noter(agent, "llm", utilisateur, objet, duree_s=0.0, tokens=0, cache=True)
             return objet

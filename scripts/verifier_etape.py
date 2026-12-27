@@ -24,7 +24,7 @@ from src.journal import masquer, valeurs_secretes
 
 RACINE = Path(__file__).resolve().parents[1]
 LIGNES_MAX = 400          # un compte rendu doit rester lisible
-_INTERDITS = re.compile(r"(^|/)\.env$|\.nc$|\.sqlite$|\.cdsapirc$|(^|/)\.?venv/|^donnees(_synthetiques)?/(?!\.gitkeep$)")
+_INTERDITS = re.compile(r"(^|/)\.env$|^(?!donnees_demo/).*\.nc$|\.sqlite$|\.cdsapirc$|(^|/)\.?venv/|^donnees(_synthetiques)?/(?!\.gitkeep$)")
 
 
 def fichiers_interdits(suivis: list[str]) -> list[str]:

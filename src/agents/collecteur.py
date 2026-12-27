@@ -18,7 +18,7 @@ from src.agents.contrats import SelectionModeles
 from src.agents.controles import TOLERANCE, nombres_absents, nombres_du_texte
 from src.agents.demandes import simplifier
 from src.agents.etat import MODELES_MINIMUM, Etat
-from src.config import RACINE, charger_config
+from src.config import RACINE, charger_config, mode_demo
 from src.donnees.manifeste import lire_manifeste
 from src.donnees.notation import COLONNES_COLLECTEUR, lire_notation
 from src.donnees.preparation import chemin_prepare
@@ -41,7 +41,9 @@ def _periodes() -> list[tuple[str, int, int]]:
 
 
 def fichiers_absents(modele: str) -> list[dict]:
-    """Séries préparées qui manquent sur le disque, écrites comme une demande d'extraction pour Colab."""
+    """Séries préparées qui manquent sur le disque, écrites comme une demande d'extraction pour Colab. En démonstration, leurs résultats suffisent."""
+    if mode_demo():
+        return []
     return [{"modele": modele, "variable": v, "experience": e, "debut": a, "fin": b}
             for v in charger_config()["variables"] for e, a, b in _periodes() if not chemin_prepare(modele, v, e, a, b).exists()]
 

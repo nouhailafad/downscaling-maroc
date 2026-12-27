@@ -1,0 +1,47 @@
+{
+ "agent": "evaluateur",
+ "modele": "gemini-3.5-flash-lite",
+ "date": "2026-12-26",
+ "reponse": {
+  "sources": [
+   {
+    "variable": "tasmax",
+    "periode": "2041-2060",
+    "source_dominante": "modele",
+    "explication": "Pour la température maximale moyenne, le choix du modèle est la source principale de variation, ce qui signifie que l'incertitude provient principalement des outils de simulation utilisés."
+   }
+  ],
+  "messages_solides": [
+   {
+    "faits": [
+     "F005",
+     "F006"
+    ],
+    "message": "Le nombre de jours de vague de chaleur augmente dans la zone Souss-Massa en 2041-2060, sous les deux scénarios."
+   },
+   {
+    "faits": [
+     "F003",
+     "F004"
+    ],
+    "message": "Le nombre de jours au-dessus de 35 °C augmente dans la zone Souss-Massa en 2041-2060, sous les deux scénarios."
+   },
+   {
+    "faits": [
+     "F001",
+     "F002"
+    ],
+    "message": "La température maximale moyenne augmente dans la zone Souss-Massa en 2041-2060, sous les deux scénarios."
+   },
+   {
+    "faits": [
+     "F007",
+     "F008"
+    ],
+    "message": "Le jour le plus chaud de l'année augmente dans la zone Souss-Massa en 2041-2060, sous les deux scénarios."
+   }
+  ],
+  "messages_fragiles": [],
+  "avertissements": []
+ }
+}

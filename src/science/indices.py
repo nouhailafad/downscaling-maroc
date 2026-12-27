@@ -166,14 +166,19 @@ def changement(passe: xr.Dataset, futur: xr.Dataset, code: str, zone: str, masqu
     return Changement(code, zone, a, b, b - a, UNITES[code], seche)
 
 
+def chemin_des_changements(modele: str, variable: str, methode: str, reglages: dict | None = None):
+    c = charger_config()
+    cle = [_cle(modele, variable, methode, reglages or {}, points_de_calcul("zones")), VERSION_MOTEUR, VERSION_BCSD, c["zones"], c["pluie_seche_mm_an"]]
+    return _chemin(f"{modele}_{variable}_{methode}_zones", cle).with_suffix(".json")
+
+
 def changements_par_zone(modele: str, variable: str, methode: str, reglages: dict | None = None) -> dict[tuple[str, str, str, str], tuple[float, str]]:
     """(indicateur, zone, période, scénario) → (changement, unité), pour les six zones.
 
     Le résultat tient dans un petit fichier : une question relit 30 petits fichiers au lieu de 30 fichiers d'indicateurs.
     """
     c, calcul = charger_config(), points_de_calcul("zones")
-    cle = [_cle(modele, variable, methode, reglages or {}, calcul), VERSION_MOTEUR, VERSION_BCSD, c["zones"], c["pluie_seche_mm_an"]]
-    chemin = _chemin(f"{modele}_{variable}_{methode}_zones", cle).with_suffix(".json")
+    chemin = chemin_des_changements(modele, variable, methode, reglages)
     if chemin.exists():
         try:
             return {tuple(k.split("|")): (float(v), u) for k, (v, u) in json.loads(chemin.read_text(encoding="utf-8")).items()}

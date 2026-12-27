@@ -98,6 +98,10 @@
 | D92 | Si Gemini manque pendant une étude, elle ne compte pas comme une étude d'agents | Les règles auraient pris le relais en silence, et le résultat serait faux | Il faut relancer la commande |
 | D93 | Le gardien refuse un nom de zone abîmé | « Casablanca-Trader » est passé dans un rapport : seuls les nombres étaient contrôlés | Une vraie région hors des six serait aussi refusée, ce qui est voulu |
 | D94 | Le contrôle des nombres a été corrigé après la première mesure, puis appliqué à tous les textes, et les deux résultats sont gardés | Il était injuste avec les systèmes concurrents | Il faut l'expliquer |
+| D95 | La démonstration contient les vrais résultats, pas des données inventées | Une personne qui découvre le projet voit les mêmes nombres que nous | Aucun nouveau calcul possible sans les données complètes |
+| D96 | Les réponses de Gemini aux trois exemples sont livrées, et relues avant de demander à Gemini | La démonstration marche sans clé et sans Internet, sur tout ordinateur | Un exemple ne change plus, sauf avec `--neuf` |
+| D97 | Le plan de travail et le modèle de fiche sont retirés du dépôt | Ils servaient à construire, pas à comprendre | Ils restent dans l'historique de Git |
+| D98 | L'historique entier est relu avant de montrer le dépôt | Une clé effacée d'un fichier reste dans les anciens commits | Une à trois minutes |
 
 ## À décider
 

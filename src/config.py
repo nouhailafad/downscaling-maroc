@@ -8,6 +8,7 @@ from pathlib import Path
 import yaml
 
 RACINE = Path(__file__).resolve().parents[1]
+DOSSIERS = {"reelles": "donnees", "synthetiques": "donnees_synthetiques", "demo": "donnees_demo"}      # valeurs de MODE_DONNEES
 
 
 @lru_cache(maxsize=1)
@@ -24,15 +25,22 @@ def dossier_donnees() -> Path:
     MODE_DONNEES=synthetiques, vaut `donnees_synthetiques/` : on peut alors coder
     et tester sans attendre la fin des téléchargements.
 
+    MODE_DONNEES=demo vaut `donnees_demo/` : les vrais résultats, déjà calculés, livrés avec le code.
+
     La variable COPIE_DONNEES donne un autre dossier : les pannes de l'étape 7.3 y sont provoquées,
     jamais dans les vraies données.
     """
     if copie := os.environ.get("COPIE_DONNEES"):
         return Path(copie)
     mode = os.environ.get("MODE_DONNEES", "reelles")
-    if mode not in ("reelles", "synthetiques"):
-        raise ValueError(f"MODE_DONNEES vaut « {mode} » : utilise « reelles » ou « synthetiques ».")
-    return RACINE / ("donnees_synthetiques" if mode == "synthetiques" else "donnees")
+    if mode not in DOSSIERS:
+        raise ValueError(f"MODE_DONNEES vaut « {mode} » : utilise {', '.join(f'« {m} »' for m in DOSSIERS)}.")
+    return RACINE / DOSSIERS[mode]
+
+
+def mode_demo() -> bool:
+    """Démonstration : les résultats sont là, pas les séries quotidiennes. Rien ne peut être recalculé."""
+    return dossier_donnees() == RACINE / DOSSIERS["demo"]
 
 
 def chemin_gcm(modele: str, variable: str, experience: str, debut: int, fin: int) -> Path:

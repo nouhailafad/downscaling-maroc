@@ -30,7 +30,7 @@ def chemin_manifeste() -> Path:
 def lire_manifeste() -> pd.DataFrame:
     chemin = chemin_manifeste()
     if not chemin.exists():
-        raise FileNotFoundError("Manifeste absent. Lance : python scripts/preparer_donnees.py")
+        raise FileNotFoundError("Manifeste absent. Lance : python scripts/preparer_donnees.py. Sans les données : python scripts/demo.py")
     m = pd.read_csv(chemin, keep_default_na=False, na_values={c: [""] for c in ("min", "max", "max_utile", "moyenne_utile")})
     m["exploitable"] = m["exploitable"].astype(str) == "True"
     return m

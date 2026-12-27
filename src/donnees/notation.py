@@ -135,5 +135,5 @@ def noter_modeles() -> pd.DataFrame:
 
 def lire_notation() -> pd.DataFrame:
     if not chemin_notation().exists():
-        raise FileNotFoundError("Notation absente. Lance : python scripts/noter_modeles.py")
+        raise FileNotFoundError("Notation absente. Lance : python scripts/noter_modeles.py. Sans les données : python scripts/demo.py")
     return pd.read_csv(chemin_notation(), keep_default_na=False, na_values={"score_global": [""]})

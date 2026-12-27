@@ -5,7 +5,7 @@ import streamlit as st
 
 from src.agents import lanceur
 from src.agents.demandes import LONGUEUR_MAX
-from src.config import charger_config
+from src.config import charger_config, mode_demo
 from src.interface import style
 from src.llm.compteur import en_clair
 from src.llm.fournisseur import FournisseurIndisponible, compteur_du_projet
@@ -24,7 +24,7 @@ def _choisir(exemple: str) -> None:
 def _lancer() -> None:
     """Appelé une fois par clic, avant que la page soit rejouée."""
     try:
-        identifiant = lanceur.demarrer(st.session_state.get("question", ""), MODES[st.session_state.get("mode", "en_ligne")][1])
+        identifiant = lanceur.demarrer(st.session_state.get("question", ""), MODES[st.session_state.get("mode", "hors_ligne" if mode_demo() else "en_ligne")][1])
     except lanceur.LancementRefuse as e:
         st.session_state.refus = str(e)
         return
@@ -62,7 +62,9 @@ def afficher() -> None:
             with st.container(horizontal=True, key="champ", gap="small"):
                 st.text_input("Question", key="question", max_chars=LONGUEUR_MAX, placeholder="Une région, un sujet et un horizon", label_visibility="collapsed", width="stretch")
                 st.form_submit_button("Lancer l'étude", type="primary", on_click=_lancer)
-            st.radio("Modèle de langage", list(MODES), key="mode", format_func=lambda m: MODES[m][0], horizontal=True)
+            st.radio("Modèle de langage", list(MODES), index=list(MODES).index("hors_ligne" if mode_demo() else "en_ligne"), key="mode", format_func=lambda m: MODES[m][0], horizontal=True)
+        if mode_demo():
+            style.bloc(style.avis("Démonstration : les vrais résultats sont livrés avec le projet, sans clé ni téléchargement. Les textes des agents sont gardés pour les trois questions ci-dessous."))
         if limite := _limite_du_jour():
             style.bloc(style.avis(limite))
         if refus := st.session_state.get("refus"):

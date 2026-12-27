@@ -1,0 +1,18 @@
+{
+ "agent": "redacteur",
+ "modele": "gemini-3.5-flash-lite",
+ "date": "2026-12-26",
+ "reponse": {
+  "titre_section": "Résumé",
+  "paragraphes": [
+   "Dans l'Oriental, pour la période 2081-2100, la plus longue série de jours secs augmente de {{F007}} sous SSP2-4.5 et de {{F008}} sous SSP5-8.5. Les modèles s'accordent sur ce changement.",
+   "La pluie totale de l'année diminue de {{F003}} sous SSP2-4.5 et de {{F004}} sous SSP5-8.5."
+  ],
+  "faits_utilises": [
+   "F007",
+   "F008",
+   "F003",
+   "F004"
+  ]
+ }
+}
