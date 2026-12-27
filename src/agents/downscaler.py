@@ -153,7 +153,7 @@ def decider(services: Services, t: pd.DataFrame, variable: str, n_modeles: int, 
             if choix is None:
                 alertes.append(f"{variable} : règle par défaut, la décision du modèle de langage a été refusée deux fois.")
         except ERREURS_LLM as e:
-            alertes.append(f"{variable} : règle par défaut, sans modèle de langage ({type(e).__name__}).")
+            alertes.append(f"{variable} : règle par défaut, sans modèle de langage ({e.raison}).")
     if accepte:
         return choix or choisir_par_regle(t, variable), None, alertes
     return None, choix.reglage if choix else restants[0], alertes

@@ -23,13 +23,25 @@ ATTENTE_MAX_S = 65
 class FournisseurIndisponible(RuntimeError):
     """Aucun modèle n'a répondu. L'agent applique alors sa règle par défaut."""
 
+    raison = "service injoignable"                       # ce que lit l'utilisateur, dans les alertes
+
 
 class QuotaDuJourEpuise(FournisseurIndisponible):
     """Limite quotidienne atteinte : attendre quelques secondes ne sert à rien."""
 
+    raison = "limite de requêtes du jour atteinte"
+
 
 class CleRefusee(FournisseurIndisponible):
     """Clé absente, fausse ou sans autorisation."""
+
+    raison = "clé refusée"
+
+
+class HorsLigne(FournisseurIndisponible):
+    """Mode hors ligne, et la réponse n'a jamais été gardée."""
+
+    raison = "hors ligne, réponse jamais gardée"
 
 
 @dataclass(frozen=True)
@@ -200,6 +212,21 @@ def _client_openai():
 def lister_modeles() -> list[str]:
     """Modèles autorisés par la clé."""
     return sorted(m.id.removeprefix("models/") for m in _client_openai().models.list())
+
+
+class FournisseurHorsLigne:
+    """Aucun réseau et aucune clé : seules les réponses déjà gardées peuvent servir.
+
+    Le client cherche d'abord dans le cache. S'il arrive ici, la question est donc nouvelle.
+    Les noms des modèles sont ceux du vrai fournisseur, car ils entrent dans la clé du cache.
+    """
+
+    def __init__(self):
+        c = charger_config()["llm"]
+        self.modeles = [c["modele"], *c["modeles_secours"]]
+
+    def completer(self, systeme: str, utilisateur: str, temperature: float = 0.2, **options) -> Reponse:
+        raise HorsLigne("Mode hors ligne : aucune réponse gardée pour cette question")
 
 
 def fournisseur_reel() -> Fournisseur:

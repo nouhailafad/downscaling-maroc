@@ -238,7 +238,7 @@ def evaluer(etat: Etat, services: Services) -> dict:
             if bilan is None:
                 alertes.append("Bilan d'incertitude écrit par les règles par défaut : la proposition du modèle de langage a été refusée deux fois.")
         except ERREURS_LLM as e:
-            alertes.append(f"Bilan d'incertitude écrit par les règles par défaut, sans modèle de langage ({type(e).__name__}).")
+            alertes.append(f"Bilan d'incertitude écrit par les règles par défaut, sans modèle de langage ({e.raison}).")
     bilan = bilan or bilan_par_regles(faits, incertitude, etat["demande"])
     return {"bilan": {**bilan.model_dump(), "auteur": auteur}, "alertes": alertes}
 

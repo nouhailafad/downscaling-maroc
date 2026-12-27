@@ -323,7 +323,7 @@ def collecter(etat: Etat, services: Services) -> dict:
             if selection is None:
                 alertes.append("Modèles choisis par la règle par défaut : la proposition du modèle de langage a été refusée deux fois.")
         except ERREURS_LLM as e:
-            alertes.append(f"Modèles choisis par la règle par défaut, sans modèle de langage ({type(e).__name__}).")
+            alertes.append(f"Modèles choisis par la règle par défaut, sans modèle de langage ({e.raison}).")
     if selection is None:
         selection, alertes = defaut, [*alertes, *alertes_defaut]
     suspects = [m.modele for m in selection.retenus if m.modele in set(t[t.statut == "suspect"].modele)]

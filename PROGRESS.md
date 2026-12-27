@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 7.1, livrée, à vérifier sous Windows
-- **Dernière étape validée :** 6.3, rapport complet et nouvelle forme
+- **Étape en cours :** 7.2, corrigée, à vérifier de nouveau sous Windows
+- **Dernière étape validée :** 7.1, application : question et suivi
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** `python scripts/verifier_etape.py 7.1`
+- **Prochaine action :** `python scripts/verifier_etape.py 7.2`
 
 ## Données
 
@@ -43,8 +43,8 @@
 | 6.1 | Choix, gel, calcul complet | validée | 2026-12-26 | 576 réussis | vérifiée sous Windows : 4 032 valeurs identiques |
 | 6.2 | Incertitude et Évaluateur | validée | 2026-12-26 | 624 réussis | vérifiée sous Windows, deuxième version |
 | 6.3 | Rapport complet, **cible** | validée | 2026-12-26 | 670 réussis | vérifiée sous Windows : 3 PDF conformes sur 3 |
-| 7.1 | Question et suivi | livrée | 2026-12-26 | 715 réussis | |
-| 7.2 | Résultats, approbation, hors ligne | à faire |  |  | |
+| 7.1 | Question et suivi | validée | 2026-12-27 | 715 réussis | vérifiée sous Windows, 2 captures relues |
+| 7.2 | Résultats, approbation, hors ligne | livrée | 2026-12-27 | 738 réussis | |
 | 7.3 | Six pannes | à faire |  |  | |
 | 8.1 | Expériences | à faire |  |  | |
 | 8.2 | Dépôt propre | à faire |  |  | |
@@ -55,6 +55,17 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 7.2, corrections après la première vérification sous Windows
+- Une carte du rapport était abîmée : Streamlit fermait la figure pendant que l'agent la dessinait. Les figures ne passent plus par `pyplot`.
+- L'essai sans réseau s'arrêtait sous Windows : il bloquait aussi les connexions de l'ordinateur vers lui-même. Il ne bloque plus que l'extérieur.
+
+### Étape 7.2, résultats, réponse et hors ligne
+- Onglet « Résultats » : indicateur, région, période, scénario ; valeur, carte, tableau, parts d'incertitude. Tout est lu, rien n'est calculé.
+- Onglet « Rapport » : aperçu au contenu identique au PDF, puis approuver, corriger une fois ou refuser. Un nom est demandé pour approuver.
+- Page « Études précédentes » : rouvrir, répondre, reprendre.
+- Mode hors ligne : réponses déjà gardées seulement, aucun appel réseau. La page le dit quand la question est nouvelle.
+- Les avertissements disent la vraie raison (« limite de requêtes du jour atteinte ») au lieu d'un nom d'erreur Python.
 
 ### Étape 7.1, l'application : question et suivi
 - Une page pour poser une question, une page pour suivre les agents en direct : étapes, retours en arrière, décisions, alertes, nombre de requêtes.

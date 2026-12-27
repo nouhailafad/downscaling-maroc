@@ -264,10 +264,10 @@ def rediger(etat: Etat, services: Services) -> dict:
             section, erreurs, auteur = ecrire_section(nom, etat, services, brouillon, siens)
         except ERREURS_LLM as e:
             if ancienne is not None and not controler_section(nom, Section.model_validate(ancienne), faits, autorises, n, sources_attendues(etat)):
-                alertes.append(f"Section « {TITRES[nom]} » non corrigée, le modèle de langage ne répond pas ({type(e).__name__}).")
+                alertes.append(f"Section « {TITRES[nom]} » non corrigée, le modèle de langage ne répond pas ({e.raison}).")
                 continue
             section, erreurs, auteur = _par_le_code(nom, etat, autorises), [], "code"
-            alertes.append(f"Section « {TITRES[nom]} » écrite par le code, sans modèle de langage ({type(e).__name__}).")
+            alertes.append(f"Section « {TITRES[nom]} » écrite par le code, sans modèle de langage ({e.raison}).")
         if erreurs and ancienne is not None and not controler_section(nom, Section.model_validate(ancienne), faits, autorises, n, sources_attendues(etat)):
             continue                                     # l'ancienne version n'avait que des défauts de style : elle reste
         if erreurs and dernier_passage:

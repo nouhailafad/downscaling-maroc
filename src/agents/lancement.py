@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import contextlib
 import datetime
 import secrets
 from collections.abc import Callable
@@ -23,7 +24,7 @@ from src.agents.superviseur import Services
 from src.config import charger_config
 from src.journal import Journal, chemin_trace
 from src.llm.client import DOSSIER_CACHE, Budget, ClientLLM
-from src.llm.fournisseur import FournisseurIndisponible, fournisseur_reel
+from src.llm.fournisseur import FournisseurHorsLigne, FournisseurIndisponible, fournisseur_reel
 from src.rapport.faits import noeud_faits
 
 # Les vrais agents remplacent peu à peu les règles par défaut
@@ -62,13 +63,14 @@ def derniere(chemin_memoire: Path = MEMOIRE) -> str:
     raise ReponseImpossible("Aucune exécution enregistrée.")
 
 
-def preparer_services(id_execution: str, sans_llm: bool, appels: int = 0, dossier: Path | None = None, neuf: bool = False) -> tuple[Services, list[str]]:
+def preparer_services(id_execution: str, sans_llm: bool, appels: int = 0, dossier: Path | None = None, neuf: bool = False,
+                      hors_ligne: bool = False) -> tuple[Services, list[str]]:
     """Journal, budget déjà consommé, connexion au LLM. Sans clé, on continue avec les règles par défaut."""
     journal, budget = Journal(id_execution, dossier), Budget(charger_config()["limites"]["appels_llm"], appels)
     client, alertes = None, []
     if not sans_llm:
         try:
-            client = ClientLLM(fournisseur_reel(), budget, None if neuf else DOSSIER_CACHE, journal)
+            client = ClientLLM(FournisseurHorsLigne() if hors_ligne else fournisseur_reel(), budget, None if neuf else DOSSIER_CACHE, journal)
         except FournisseurIndisponible as e:
             alertes = [f"Modèle de langage indisponible, règles par défaut partout : {e}"]
             journal.ecrire("superviseur", "alerte", "", alertes[0])
@@ -111,9 +113,23 @@ def lire(id_execution: str, chemin_memoire: Path = MEMOIRE) -> Situation:
         return _situation(construire_graphe(Services(None, {}), memoire), id_execution)
 
 
+def lire_plusieurs(identifiants: list[str], chemin_memoire: Path = MEMOIRE) -> dict[str, Situation]:
+    """Plusieurs exécutions avec une seule ouverture du fichier. Celles qui n'existent pas sont absentes du résultat."""
+    trouvees: dict[str, Situation] = {}
+    if chemin_memoire.exists():
+        with ouvrir_memoire(chemin_memoire) as memoire:
+            graphe = construire_graphe(Services(None, {}), memoire)
+            for i in identifiants:
+                with contextlib.suppress(ReponseImpossible):
+                    trouvees[i] = _situation(graphe, i)
+    return trouvees
+
+
 def demarrer(demande: str, *, id_execution: str | None = None, sans_llm: bool = False, modeles: list[str] | None = None, neuf: bool = False, rechoisir: bool = False,
-             suivre: Suivi = lambda *_: None, services: Services | None = None, chemin_memoire: Path = MEMOIRE) -> Situation:
+             hors_ligne: bool = False, suivre: Suivi = lambda *_: None, services: Services | None = None, chemin_memoire: Path = MEMOIRE) -> Situation:
     id_execution = id_execution or nouvel_identifiant()
+    if hors_ligne and neuf:
+        raise ReponseImpossible("Hors ligne, les réponses gardées sont les seules possibles : retire « neuf ».")
     chemin_trace(id_execution)                                          # refuse un identifiant bizarre
     inconnus = [m for m in modeles or [] if m not in charger_config()["modeles_candidats"]]
     if inconnus:
@@ -123,10 +139,10 @@ def demarrer(demande: str, *, id_execution: str | None = None, sans_llm: bool = 
             raise ReponseImpossible(f"L'exécution « {id_execution} » existe déjà. Reprends-la, ou choisis un autre nom.")
         alertes: list[str] = []
         if services is None:
-            services, alertes = preparer_services(id_execution, sans_llm, neuf=neuf)
+            services, alertes = preparer_services(id_execution, sans_llm, neuf=neuf, hors_ligne=hors_ligne)
         services.journal.ecrire("humain", "decision", "demande", demande)
         depart = {"id_execution": id_execution, "demande": demande, "statut": "en_cours", "appels_llm": 0, "alertes": alertes,
-                  "options": {"sans_llm": sans_llm, "neuf": neuf, "rechoisir": rechoisir, "modeles": list(dict.fromkeys(modeles or []))}}
+                  "options": {"sans_llm": sans_llm, "hors_ligne": hors_ligne, "neuf": neuf, "rechoisir": rechoisir, "modeles": list(dict.fromkeys(modeles or []))}}
         return _avancer(services, memoire, id_execution, depart, suivre)
 
 
@@ -143,7 +159,8 @@ def reprendre(id_execution: str, decision: str | None = None, commentaire: str =
     if decision is not None and decision not in s.reponses:
         raise ReponseImpossible(f"Réponse impossible : « {decision} ». Possibles : {', '.join(s.reponses)}.")
     if services is None:
-        services, _ = preparer_services(id_execution, s.etat["options"]["sans_llm"], s.etat.get("appels_llm", 0), neuf=s.etat["options"].get("neuf", False))
+        services, _ = preparer_services(id_execution, s.etat["options"]["sans_llm"], s.etat.get("appels_llm", 0), neuf=s.etat["options"].get("neuf", False),
+                                         hors_ligne=s.etat["options"].get("hors_ligne", False))
     services.journal.ecrire("humain", "decision", "reprise", decision or "après un arrêt")
     entree = None if decision is None else Command(resume={"decision": decision, "commentaire": commentaire, "par": par.strip()[:80]})
     with ouvrir_memoire(chemin_memoire) as memoire:

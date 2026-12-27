@@ -40,7 +40,7 @@ python scripts/corriger.py                 # corrige un modèle avec EQM et QDM
 python scripts/valider.py                  # scores et barrières de chaque méthode
 python scripts/installer_bcsd.py           # environnement séparé de BCSD
 python scripts/calculer_changements.py     # indicateurs, changements futurs et cartes
-python scripts/lancer.py "ta question"      # lance les agents ; --sans-llm : règles seulement
+python scripts/lancer.py "ta question"      # lance les agents ; --sans-llm : règles seulement ; --hors-ligne : réponses gardées
 python scripts/tester_demandes.py          # le Superviseur comprend-il 12 demandes ?
 python scripts/tester_collecteur.py        # choix des 5 modèles, puis pannes simulées
 python scripts/tester_downscaler.py        # choix de la méthode de correction

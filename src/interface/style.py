@@ -8,13 +8,12 @@ import io
 import re
 from html import escape
 
-import matplotlib.pyplot as plt
 import streamlit as st
 from matplotlib.patches import PathPatch, Rectangle
 
 from src.config import boite_attendue, charger_config
 from src.rapport.cartes import trace_terre
-from src.rapport.style import ACCENT, GRIS, GRIS_CLAIR, NOIR, style_figure
+from src.rapport.style import ACCENT, GRIS, GRIS_CLAIR, NOIR, nouvelle_figure, style_figure
 
 CSS = f"""
 <style>
@@ -44,14 +43,33 @@ table.suivi tr.actuel td {{ border-top: 1.5px solid {ACCENT}; border-bottom: 1.5
 table.suivi tr.actuel small {{ color: {ACCENT}; }}
 table.suivi tr.retour td.a, table.suivi tr.echec td.a {{ color: {ACCENT}; }}
 table.suivi tr.futur td, table.suivi tr.futur td.a {{ color: #767676; font-weight: 400; }}
+.valeur {{ font-size: 1.9rem; line-height: 1.25; font-weight: 700; color: {ACCENT}; margin: 0 0 .2rem; }}
+.corps {{ font-size: 1.12rem; line-height: 1.5; max-width: 42em; margin: 0 0 .7rem; }}
+h2.grand {{ font-size: 1.6rem; margin-top: 0; }}
+table.t tr.groupe td {{ font-weight: 700; padding-top: .7rem; }}
+.large {{ overflow-x: auto; }}
+.large table.t {{ font-size: .9rem; }}
+.large table.t th, .large table.t td {{ padding-right: .55rem; }}
+table.t:not(.suivi) td:first-child {{ white-space: nowrap; }}
+.large table.t td:first-child {{ white-space: normal; }}
+.parts {{ display: flex; height: 1.5rem; gap: 2px; margin: .4rem 0; }}
+.parts span {{ display: block; }}
+ul.parts-legende {{ list-style: none; display: flex; flex-wrap: wrap; gap: .1rem 1.4rem; padding: 0; margin: 0; font-size: 1rem; }}
+ul.parts-legende li {{ margin: 0; }}
+ul.parts-legende i {{ display: inline-block; width: .8em; height: .8em; margin-right: .4em; border: .5px solid {NOIR}; }}
+[data-testid="stTab"] p, [data-testid="stRadio"] label p, [data-testid="stExpander"] summary p {{ font-size: 1.1rem !important; }}
+[data-testid="stSelectbox"] [data-baseweb="select"] *, [data-testid="stSelectbox"] input, .stTextArea textarea {{ font-size: 1.05rem !important; }}
+table.etudes {{ table-layout: fixed; }}
+table.etudes th:nth-child(1) {{ width: 11rem; }}
+table.etudes th:nth-child(3) {{ width: 10rem; }}
+table.etudes th:nth-child(4) {{ width: 12rem; }}
 .nb {{ white-space: nowrap; }}
-[data-testid="stWidgetLabel"] p, [data-testid="stCheckbox"] p, [data-testid="stBaseButton-primaryFormSubmit"] p, [data-testid="stBaseButton-primary"] p, [data-testid="stBaseButton-secondary"] p, [data-testid="stBaseButton-tertiary"] p, .stTextInput input {{ font-size: 1.08rem !important; }}
+[data-testid="stWidgetLabel"] p, [data-testid="stCheckbox"] p, [data-testid="stBaseButton-primaryFormSubmit"] p, [data-testid="stBaseButton-primary"] p, [data-testid="stBaseButton-secondary"] p, [data-testid="stBaseButton-secondaryFormSubmit"] p, [data-testid="stBaseButton-tertiary"] p, .stTextInput input {{ font-size: 1.08rem !important; }}
 [data-testid="stBaseButton-tertiary"] p {{ text-decoration: underline; text-decoration-color: {ACCENT}; text-underline-offset: .22em; text-align: left; }}
 [data-testid="stBaseButton-tertiary"] {{ padding-top: .15rem; padding-bottom: .15rem; min-height: 0; }}
 table.plan {{ border: 0; font-size: 1.05rem; line-height: 1.4; }}
 table.plan td {{ padding: .12rem .8rem .12rem 0; }}
 table.plan td:first-child {{ color: {GRIS}; width: 7.5rem; }}
-table.t:not(.suivi) td:first-child {{ white-space: nowrap; }}
 .note {{ font-size: 1rem; line-height: 1.45; color: {GRIS}; margin: .35rem 0 0; }}
 .avis {{ border-left: 3px solid {ACCENT}; padding: .15rem 0 .15rem .9rem; margin: .3rem 0; font-size: 1.1rem; line-height: 1.45; max-width: 44em; }}
 @media (max-width: 640px) {{ .question {{ font-size: 1.6rem; }} table.suivi td.a {{ width: 8rem; }} .block-container {{ padding: 1.6rem 1rem 3rem; }} }}
@@ -81,9 +99,9 @@ def avis(message: str) -> str:
 
 
 def tableau(entetes: list[str], lignes: list[tuple[str, ...]], nombres: tuple[int, ...] = (), choisie: int | None = None) -> str:
-    """Un tableau à trois filets, comme dans le rapport. `nombres` : colonnes alignées à droite."""
+    """Un tableau à trois filets, comme dans le rapport. `nombres` : colonnes alignées à droite. Un retour à la ligne est gardé."""
     def rangee(balise: str, cellules: tuple[str, ...] | list[str]) -> str:
-        return "".join(f"<{balise}{' class=' + chr(34) + 'n' + chr(34) if i in nombres else ''}>{texte(c)}</{balise}>" for i, c in enumerate(cellules))
+        return "".join(f"<{balise}{' class=' + chr(34) + 'n' + chr(34) if i in nombres else ''}>{texte(c).replace(chr(10), '<br>')}</{balise}>" for i, c in enumerate(cellules))
     corps = "".join(f"<tr{' class=' + chr(34) + 'choisi' + chr(34) if i == choisie else ''}>{rangee('td', x)}</tr>" for i, x in enumerate(lignes))
     return f'<table class="t"><thead><tr>{rangee("th", entetes)}</tr></thead><tbody>{corps}</tbody></table>'
 
@@ -96,20 +114,18 @@ def carte_des_regions() -> bytes:
     places = {"rif_nord": (-6.4, 35.35, "right"), "casablanca_settat": (-8.8, 33.2, "right"), "marrakech_haut_atlas": (-10.05, 31.4, "right"),
               "souss_massa": (-10.1, 30.1, "right"), "oriental": (-2.65, 32.1, "center"), "sud_saharien": (-11.8, 25.5, "left")}
     with style_figure():
-        fig, ax = plt.subplots(figsize=(4.6, 4.9))
-        try:
-            ax.add_patch(PathPatch(trace_terre(), facecolor="#f1f1f1", edgecolor=NOIR, lw=0.7, zorder=1))
-            for z, d in charger_config()["zones"].items():
-                a, b, o1, o2 = d["boite"]
-                case = ax.add_patch(Rectangle((o1, a), o2 - o1, b - a, facecolor=ACCENT, alpha=0.85, edgecolor="none", zorder=2))
-                case.set_clip_path(trace_terre(), ax.transData)
-                x, y, cote = places.get(z, ((o1 + o2) / 2, b + 0.3, "center"))
-                ax.text(x, y, d["nom"], ha=cote, va="center", fontsize=12, zorder=3)
-            ax.set(xlim=(lon0, lon1), ylim=(lat0 + 1.5, lat1 + 0.2))
-            ax.set_aspect(1.15)
-            ax.axis("off")
-            sortie = io.BytesIO()
-            fig.savefig(sortie, format="svg", bbox_inches="tight", pad_inches=0.02, transparent=True)
-        finally:
-            plt.close(fig)
+        fig, axes = nouvelle_figure(figsize=(4.6, 4.9))
+        ax = axes[0][0]
+        ax.add_patch(PathPatch(trace_terre(), facecolor="#f1f1f1", edgecolor=NOIR, lw=0.7, zorder=1))
+        for z, d in charger_config()["zones"].items():
+            a, b, o1, o2 = d["boite"]
+            case = ax.add_patch(Rectangle((o1, a), o2 - o1, b - a, facecolor=ACCENT, alpha=0.85, edgecolor="none", zorder=2))
+            case.set_clip_path(trace_terre(), ax.transData)
+            x, y, cote = places.get(z, ((o1 + o2) / 2, b + 0.3, "center"))
+            ax.text(x, y, d["nom"], ha=cote, va="center", fontsize=12, zorder=3)
+        ax.set(xlim=(lon0, lon1), ylim=(lat0 + 1.5, lat1 + 0.2))
+        ax.set_aspect(1.15)
+        ax.axis("off")
+        sortie = io.BytesIO()
+        fig.savefig(sortie, format="svg", bbox_inches="tight", pad_inches=0.02, transparent=True)
     return sortie.getvalue()

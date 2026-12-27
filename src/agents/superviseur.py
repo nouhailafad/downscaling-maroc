@@ -67,7 +67,7 @@ def planifier(demande: str, client: ClientLLM | None) -> tuple[Plan, list[str]]:
     try:
         return controler_plan(demander_plan(client, demande), demande)
     except ERREURS_LLM as e:
-        return plan_par_regles(demande), [f"Plan fait par les règles par défaut, sans modèle de langage ({type(e).__name__})."]
+        return plan_par_regles(demande), [f"Plan fait par les règles par défaut, sans modèle de langage ({e.raison})."]
 
 
 # ---------------------------------------------------------------- le routage
@@ -171,7 +171,7 @@ def traiter_imprevu(etat: Etat, services: Services) -> Decision:
                 remplir("superviseur_imprevu_utilisateur", etape=etape, probleme=f"{erreur['type']} : {erreur['message']}",
                         essais_restants=restants, secours="oui" if secours else "non"), DecisionImprevu)
         except ERREURS_LLM as e:
-            alertes.append(f"Imprévu traité par les règles par défaut ({type(e).__name__}).")
+            alertes.append(f"Imprévu traité par les règles par défaut ({e.raison}).")
     if decision is None:                              # règle par défaut : réessayer, puis secours, puis arrêt
         action = "reessayer_etape" if restants > 0 else "continuer_avec_alerte" if secours else "arreter"
         decision = DecisionImprevu(action=action, raison="règle par défaut",

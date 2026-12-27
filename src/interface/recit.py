@@ -29,6 +29,20 @@ def liste(mots: list[str]) -> str:
     return " et ".join([", ".join(mots[:-1]), mots[-1]] if len(mots) > 1 else mots)
 
 
+def regrouper_alertes(alertes: list[str]) -> list[str]:
+    """Une seule phrase quand le modèle de langage a manqué à plusieurs étapes pour la même raison."""
+    motif = re.compile(r"modèle de langage \((.+)\)\.$")
+    raisons = Counter(m[1] for a in alertes if (m := motif.search(a)))
+    sortie = []
+    for a in alertes:
+        m = motif.search(a)
+        if not m or raisons[m[1]] < 2:
+            sortie.append(a)
+        elif not any(m[1] in x for x in sortie):
+            sortie.append(f"Le modèle de langage n'a pas servi à {raisons[m[1]]} étapes ({m[1]}). Les règles du programme les ont faites.")
+    return sortie
+
+
 def accorder(n: int, mot: str) -> str:
     return f"{n} {mot if n < 2 else ' '.join(m + 's' for m in mot.split())}"
 

@@ -33,7 +33,8 @@ from src.config import RACINE, charger_config
 from src.journal import Journal, chemin_trace, lire_trace, masquer, valeurs_secretes
 
 DOSSIER = RACINE / "executions"
-OPTIONS = {"sans_llm": bool, "neuf": bool}
+OPTIONS = {"sans_llm": bool, "hors_ligne": bool, "neuf": bool}
+NOM_MAX, COMMENTAIRE_MAX = 80, 600
 DOUBLE_CLIC_S = 3.0                                      # même question deux fois en trois secondes : un double clic
 SILENCE_S = 90.0                                         # sans signe de vie depuis ce temps : l'exécution est coupée
 
@@ -150,7 +151,14 @@ def _relancer(id_execution: str, **reponse) -> None:
 
 
 def repondre(id_execution: str, decision: str, commentaire: str = "", par: str = "") -> None:
-    """Approuver, corriger ou refuser le brouillon."""
+    """Approuver, corriger ou refuser le brouillon. Approuver demande un nom, corriger demande une explication."""
+    commentaire, par = " ".join(commentaire.split()), " ".join(par.split())
+    if decision == "approuver" and not par:
+        raise LancementRefuse("Écris ton nom pour approuver : il est noté dans le rapport.")
+    if decision == "corriger" and not commentaire:
+        raise LancementRefuse("Écris ce qu'il faut corriger.")
+    if len(par) > NOM_MAX or len(commentaire) > COMMENTAIRE_MAX:
+        raise LancementRefuse(f"Texte trop long : {NOM_MAX} caractères au plus pour le nom, {COMMENTAIRE_MAX} pour la correction.")
     _relancer(id_execution, decision=decision, commentaire=commentaire, par=par)
 
 
@@ -232,6 +240,43 @@ def _vivante_ailleurs(id_execution: str, chemin: Path) -> bool:
     return chemin.exists() and time.time() - chemin.stat().st_mtime < SILENCE_S
 
 
+def _situation(id_execution: str, actif: bool, statut: str, finie: bool, attend: bool) -> str:
+    travail = _TRAVAUX.get(id_execution)
+    if actif:
+        return "en_cours"
+    if finie:
+        return statut
+    if attend:
+        return "attente"
+    if travail and travail.erreur:
+        return "erreur"
+    if travail is None and _vivante_ailleurs(id_execution, chemin_trace(id_execution, DOSSIER)):
+        return "en_cours"
+    return "interrompue"
+
+
+def historique(maximum: int = 40) -> list[dict]:
+    """Les dernières études, la plus récente d'abord : {"id", "date", "demande", "situation", "par", "commentaire"}."""
+    dossiers = sorted((d for d in DOSSIER.glob("*") if (d / "trace.jsonl").exists()), key=lambda d: d.name, reverse=True) if DOSSIER.exists() else []
+    actifs = {i for i, t in list(_TRAVAUX.items()) if t.actif}
+    lignes = []
+    # les essais des scripts ont aussi une trace, mais pas de mémoire : on lit un peu plus de dossiers que nécessaire
+    noms = [d.name for d in dossiers if d.name[:8].isdigit()][:maximum + 20]
+    for i, s in lancement.lire_plusieurs(noms).items():
+        e = s.etat
+        lignes.append({"id": i, "date": _date(i), "demande": e.get("demande", ""), "situation": _situation(i, i in actifs, e.get("statut", ""), s.finie, s.attend_humain),
+                       "par": e.get("valide_par") or "", "commentaire": e.get("commentaire_humain") or ""})
+    return lignes[:maximum]
+
+
+def _date(id_execution: str) -> str:
+    """« 20261227_093512_a1b2 » → « 27/12/2026 09:35 »."""
+    try:
+        return f"{datetime.datetime.strptime(id_execution[:15], '%Y%m%d_%H%M%S'):%d/%m/%Y %H:%M}"
+    except ValueError:
+        return ""
+
+
 def etat(id_execution: str) -> dict:
     """Tout ce que la page affiche. Lève ReponseImpossible si l'exécution n'existe pas.
 
@@ -252,18 +297,7 @@ def etat(id_execution: str) -> dict:
         donnees, attend, reponses, finie = {"id_execution": id_execution, "demande": travail.demande}, False, [], False
     evenements = _evenements(id_execution)
     etapes, actuelle = deroulement(evenements)
-    if actif:
-        situation = "en_cours"
-    elif finie:
-        situation = donnees["statut"]
-    elif attend:
-        situation = "attente"
-    elif travail and travail.erreur:
-        situation = "erreur"
-    elif travail is None and _vivante_ailleurs(id_execution, chemin):
-        situation = "en_cours"
-    else:
-        situation = "interrompue"
+    situation = _situation(id_execution, actif, donnees.get("statut", ""), finie, attend)
     maintenant = datetime.datetime.now().astimezone()
     if actuelle and situation == "en_cours":
         actuelle = {"agent": actuelle["agent"], "depuis_s": max(0.0, (maintenant - actuelle["depuis"]).total_seconds())}

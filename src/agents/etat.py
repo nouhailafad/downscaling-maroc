@@ -26,7 +26,7 @@ class Etat(TypedDict, total=False):
 
     id_execution: str
     demande: str
-    options: dict                                    # {"sans_llm": bool, "modeles": [str]}
+    options: dict                                    # {"sans_llm": bool, "hors_ligne": bool, "modeles": [str]}
     statut: str                                      # en_cours, attente, ou l'un des STATUTS_FINAUX
     message: str                                     # phrase affichée à la fin
     plan: dict | None                                # contrat Plan

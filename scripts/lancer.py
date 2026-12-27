@@ -2,6 +2,7 @@
 
 python scripts/lancer.py "Comment vont évoluer les canicules à Agadir vers 2050 ?"
 python scripts/lancer.py "..." --sans-llm                    règles par défaut seulement
+python scripts/lancer.py "..." --hors-ligne                  réponses déjà gardées seulement
 python scripts/lancer.py "..." --modeles IPSL-CM6A-LR        modèles imposés
 python scripts/lancer.py --reprendre ID                      après un arrêt du programme
 python scripts/lancer.py --reprendre ID --decision approuver     répond à la pause (ou corriger, refuser)
@@ -97,6 +98,7 @@ def main() -> int:
     p = argparse.ArgumentParser(description="Lance ou reprend les agents.")
     p.add_argument("demande", nargs="?")
     p.add_argument("--sans-llm", action="store_true")
+    p.add_argument("--hors-ligne", action="store_true", help="réponses déjà gardées seulement, aucun appel réseau")
     p.add_argument("--modeles", nargs="+", metavar="MODELE")
     p.add_argument("--rechoisir", action="store_true", help="l'agent choisit de nouveau les modèles, au lieu du choix final enregistré")
     p.add_argument("--reprendre", metavar="ID")
@@ -109,7 +111,7 @@ def main() -> int:
         p.error("donne une demande entre guillemets, ou --reprendre ID.")
     if a.decision and not a.reprendre:
         p.error("--decision va avec --reprendre ID.")
-    if a.reprendre and (a.sans_llm or a.modeles or a.neuf or a.rechoisir):
+    if a.reprendre and (a.sans_llm or a.hors_ligne or a.modeles or a.neuf or a.rechoisir):
         p.error("--sans-llm et --modeles sont fixés au départ. Une reprise garde les mêmes options.")
     try:
         if a.reprendre:
@@ -119,7 +121,7 @@ def main() -> int:
         else:
             identifiant = lancement.nouvel_identifiant()
             print(f"Exécution {identifiant}\nDemande : {a.demande}\n")
-            s = lancement.demarrer(a.demande, id_execution=identifiant, sans_llm=a.sans_llm, modeles=a.modeles, neuf=a.neuf, rechoisir=a.rechoisir, suivre=_suiveur())
+            s = lancement.demarrer(a.demande, id_execution=identifiant, sans_llm=a.sans_llm, modeles=a.modeles, neuf=a.neuf, rechoisir=a.rechoisir, hors_ligne=a.hors_ligne, suivre=_suiveur())
     except ValueError as e:
         print(f"[ERREUR] {e}")
         return 1

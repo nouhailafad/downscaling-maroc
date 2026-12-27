@@ -523,3 +523,26 @@
     - "python -m streamlit run app.py, puis poser une question"
   a_renvoyer:
     - "2 captures d'écran : la première page, et une étude"
+
+"7.2":
+  titre: Explorer les résultats, répondre au brouillon, travailler hors ligne
+  controles:
+    - nom: Tests
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      limite_s: 1800
+      montrer: 2
+    - nom: L'application, avec les règles du programme
+      commande: [python, scripts/verifier_interface.py, --sans-llm]
+      attendu: "INTERFACE PRÊTE : 7 contrôles sur 7"
+      limite_s: 1200
+      montrer: 11
+    - nom: L'application, avec Gemini, puis sans réseau
+      commande: [python, scripts/verifier_interface.py]
+      attendu: "INTERFACE PRÊTE : 7 contrôles sur 7"
+      limite_s: 1200
+      montrer: 11
+  a_regarder:
+    - "python -m streamlit run app.py ; Wi-Fi coupé, choisir « Hors ligne » et rejouer un exemple"
+  a_renvoyer:
+    - "3 captures d'écran : l'onglet Rapport, l'onglet Résultats, la page Études précédentes"

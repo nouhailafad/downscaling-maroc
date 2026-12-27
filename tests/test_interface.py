@@ -1,14 +1,21 @@
 """La page : elle montre ce que les agents ont fait, elle ne relance rien, elle parle français."""
 import re
+import socket
+import sys
+import tempfile
 from html import unescape
+from pathlib import Path
 
 import pytest
 from streamlit.testing.v1 import AppTest
 from test_lanceur import DEMANDE, monde  # noqa: F401
+from test_rapport_complet import LOIN, PRES, ecrire, vrai_etat
 
 from src.agents import lanceur
+from src.agents.superviseur import Services
 from src.config import RACINE, charger_config
-from src.interface import accueil, recit, style, suivi
+from src.interface import accueil, historique, rapport, recit, resultats, style, suivi
+from src.journal import Journal
 
 APP = str(RACINE / "app.py")
 
@@ -32,7 +39,7 @@ def bouton(at, libelle):
 
 def test_accueil_question_et_trois_exemples(monde):  # noqa: F811
     at = page()
-    assert not at.exception and at.text_input[0].label == "Question" and [b.label for b in at.button][-3:] == list(accueil.EXEMPLES)
+    assert not at.exception and at.text_input[0].label == "Question" and [b.label for b in at.button][1:4] == list(accueil.EXEMPLES)
     bouton(at, accueil.EXEMPLES[0]).click().run()
     assert at.text_input[0].value == accueil.EXEMPLES[0] and monde.departs == []          # un exemple remplit le champ, sans lancer
 
@@ -40,7 +47,7 @@ def test_accueil_question_et_trois_exemples(monde):  # noqa: F811
 def test_lancer_puis_suivre_puis_recharger(monde):  # noqa: F811
     at = page()
     at.text_input[0].set_value(DEMANDE)
-    at.checkbox[0].check()
+    at.radio[0].set_value("sans_llm")
     bouton(at, "Lancer l'étude").click().run()
     identifiant = at.query_params["execution"][0] if isinstance(at.query_params["execution"], list) else at.query_params["execution"]
     monde.attendre(identifiant)
@@ -144,3 +151,132 @@ def test_reglages_de_la_page():
 def test_carte_nomme_les_six_regions():
     svg = style.carte_des_regions().decode("utf-8")
     assert all(f"<!-- {z['nom']} -->" in svg for z in charger_config()["zones"].values())
+
+
+# --- étape 7.2 : résultats, réponse, historique, hors ligne
+
+@pytest.fixture(scope="module")
+def etude():
+    """Une vraie étude, avec de vraies valeurs : l'état que la page reçoit."""
+    e, _ = vrai_etat(("oriental", "souss_massa"), periodes=(PRES, LOIN), demande="Comment vont évoluer les canicules à Agadir et dans l'Oriental ?")
+    return e
+
+
+def info_de(etat, **suite):
+    return {"id": "x", "demande": etat["demande"], "situation": "attente", "en_cours": False, "reponses": ["approuver", "corriger", "refuser"], "message": "", "etapes": [], "actuelle": None,
+            "duree_s": 1.0, "appels_llm": 0, "limite_llm": 25, "etat": etat, **suite}
+
+
+def test_la_valeur_affichee_est_celle_du_fait(etude):
+    faits = resultats.faits_de(etude)
+    f = next(x for x in faits if x.etiquette == "solide" and x.accord)
+    fiche = unescape(resultats.fiche(f))
+    from src.rapport.assemblage import valeur_signee
+    assert valeur_signee(f) in fiche and f.id in fiche and "modèles sur" in fiche
+    t = unescape(resultats.tableau_des_regions(faits, f.indicateur, f.zone))
+    assert t.count("<tr") == 3 and re.search(r'class="choisi"><td>' + resultats.nom_zone(f.zone), t)
+
+
+def test_parts_d_incertitude_font_cent():
+    x = {"variable": "pr", "periode": "2041-2060", "parts": {"modele": 0.661, "scenario": 0.052, "methode": 0.021, "combinaisons": 0.266}, "dominante": "modele"}
+    h = resultats.parts([x], "pr", "2041-2060")
+    assert sum(int(n) for n in re.findall(r"width:(\d+)%", h)) == 100 and h.count(style.ACCENT) == 2 and resultats.parts([x], "pr", "2081-2100") == ""
+
+
+def test_la_page_ne_calcule_jamais_une_carte(monkeypatch, tmp_path):
+    from src.rapport import cartes_du_rapport as c
+    monkeypatch.setattr(c, "_chemin_des_champs", lambda *a: tmp_path / "absent.nc")
+    monkeypatch.setattr(c, "calculer_indices", lambda *a, **k: pytest.fail("un calcul a été lancé"))
+    assert c.champs_gardes(["IPSL-CM6A-LR"], "tasmax", {"methode": "QDM", "reglages": {}}) is None
+
+
+def test_onglets_resultats_et_rapport(monde, monkeypatch, etude):  # noqa: F811
+    monkeypatch.setattr(lanceur, "etat", lambda i: info_de({**etude, "brouillon": brouillon_de(etude)}))
+    at = page(execution="x")
+    assert not at.exception and [t.label for t in at.tabs] == ["Rapport", "Résultats", "Travail des agents"]
+    assert at.selectbox[0].value == "VCJ" and [s.label for s in at.selectbox] == ["Indicateur", "Région", "Période", "Scénario"]
+    at.selectbox[1].set_value("souss_massa").run()
+    assert not at.exception and "Jours de vague de chaleur, Souss-Massa" in re.sub("<[^>]+>", "", html(at))
+    at.selectbox[0].set_value("TXx").run()
+    assert "Pas de carte pour cet indicateur" in html(at)
+
+
+def brouillon_de(etat):
+    """Les quatre sections, écrites par le programme."""
+    with tempfile.TemporaryDirectory() as d:
+        return ecrire(etat, Services(Journal("x", Path(d)), {}, None))["brouillon"]
+
+
+def test_reponse_dans_la_page(monde, monkeypatch, etude):  # noqa: F811
+    recues = []
+    monkeypatch.setattr(lanceur, "etat", lambda i: info_de({**etude, "brouillon": brouillon_de(etude)}))
+    monkeypatch.setattr(lanceur, "_relancer", lambda i, **r: recues.append(r))
+    at = page(execution="x")
+    bouton(at, "Approuver et publier").click().run()
+    assert recues == [] and "Écris ton nom" in html(at)
+    next(t for t in at.text_input if t.label == "Ton nom").set_value("Amina")
+    bouton(at, "Approuver et publier").click().run()
+    assert recues == [{"decision": "approuver", "commentaire": "", "par": "Amina"}] and "Écris ton nom" not in html(at)
+    at.text_area[0].set_value("Résumé plus court")
+    bouton(at, "Demander une correction").click().run()
+    bouton(at, "Refuser le rapport").click().run()
+    assert [r["decision"] for r in recues] == ["approuver", "corriger", "refuser"] and recues[1]["commentaire"] == "Résumé plus court"
+
+
+def test_plus_de_correction_apres_la_premiere(monde, monkeypatch, etude):  # noqa: F811
+    monkeypatch.setattr(lanceur, "etat", lambda i: info_de({**etude, "brouillon": brouillon_de(etude)}, reponses=["approuver", "refuser"]))
+    at = page(execution="x")
+    assert "Demander une correction" not in [b.label for b in at.button] and "déjà été utilisée" in html(at)
+
+
+def test_apercu_et_pdf_ont_le_meme_contenu(monde, monkeypatch, etude):  # noqa: F811
+    """La personne approuve ce qu'elle a lu : chaque paragraphe du PDF est dans la page."""
+    from src.rapport.assemblage import contenu
+    e = {**etude, "brouillon": brouillon_de(etude)}
+    monkeypatch.setattr(lanceur, "etat", lambda i: info_de(e))
+    lu, c = re.sub("<[^>]+>", "", html(page(execution="x"))), contenu(e)
+    assert all(p in lu for _, x in c.sections for p in x) and all(ligne[5] in lu for ligne in c.annexe) and all(x in lu for x in c.limites)
+
+
+def test_historique_liens_et_texte_sur(monde):  # noqa: F811
+    monde.attendre(lanceur.demarrer("La chaleur à Agadir <b>en 2050</b>"))
+    at = page(page="historique")
+    brut = "".join(x.proto.body for x in at.get("html"))
+    assert not at.exception and "à valider" in brut and "?execution=2" in brut and "<b>en 2050</b>" not in brut
+    assert set(historique.SITUATIONS) == set(suivi.SITUATIONS)
+
+
+def test_historique_vide(monde):  # noqa: F811
+    assert "Aucune étude" in html(page(page="historique"))
+
+
+def test_hors_ligne_dit_a_l_ecran(monde, etude):  # noqa: F811
+    e = {**etude, "options": {"hors_ligne": True}}
+    assert "Hors ligne : réponses déjà gardées seulement" in suivi._entete(info_de(e))
+    alertes = [f"Section « {s} » écrite par le code, sans modèle de langage (hors ligne, réponse jamais gardée)." for s in "abc"]
+    assert recit.regrouper_alertes(["Zone sèche.", *alertes]) == ["Zone sèche.", "Le modèle de langage n'a pas servi à 3 étapes (hors ligne, réponse jamais gardée). Les règles du programme les ont faites."]
+    assert recit.regrouper_alertes(alertes[:1]) == alertes[:1]
+
+
+def test_etude_ancienne_reste_ouvrable(monde, monkeypatch, etude):  # noqa: F811
+    vieille = {k: v for k, v in etude.items() if k not in ("selection", "choix_methodes")} | {"brouillon": {"resume": {}}}
+    monkeypatch.setattr(rapport, "contenu", lambda e: {}["methode"])
+    monkeypatch.setattr(lanceur, "etat", lambda i: info_de(vieille))
+    assert "trop ancienne" in html(page(execution="x"))
+
+
+def test_l_essai_hors_ligne_marche_aussi_sous_windows():
+    """Sous Windows, une boucle asyncio ouvre une connexion de l'ordinateur vers lui-même : elle ne doit pas compter comme du réseau."""
+    sys.path.insert(0, str(RACINE / "scripts"))
+    from verifier_interface import _reseau_coupe
+    with _reseau_coupe() as essais:
+        with socket.socket() as serveur, socket.socket() as client:                # ce que fait Python sous Windows
+            serveur.bind(("127.0.0.1", 0))
+            serveur.listen()
+            client.connect(serveur.getsockname())
+        assert essais == []
+        with pytest.raises(OSError, match="réseau coupé"):
+            socket.create_connection(("generativelanguage.googleapis.com", 443), timeout=2)
+        with socket.socket() as s, pytest.raises(OSError, match="réseau coupé"):
+            s.connect(("8.8.8.8", 443))
+        assert essais == ["generativelanguage.googleapis.com", "8.8.8.8"]

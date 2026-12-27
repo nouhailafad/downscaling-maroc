@@ -91,7 +91,7 @@ def verifier(etat: Etat, services: Services) -> dict:
             if ignorees:
                 services.journal.ecrire("verificateur", "decision", "remarques ignorées par le code", ignorees)
         except ERREURS_LLM as e:
-            alertes.append(f"Texte contrôlé par le code, mais non relu par un modèle de langage ({type(e).__name__}).")
+            alertes.append(f"Texte contrôlé par le code, mais non relu par un modèle de langage ({e.raison}).")
     for e in erreurs:
         services.journal.ecrire("verificateur", "boucle", f"{e['section']}, {e['critere']}", f"« {e['phrase']} » : {e['correction']}")
     notes = [n for s in grille.values() for n in s.values()]

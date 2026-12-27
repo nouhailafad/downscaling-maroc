@@ -78,6 +78,10 @@
 | D72 | Une seule étude à la fois. La même question deux fois en trois secondes est un double clic | Un ordinateur de 8 Go ne fait pas deux calculs confortablement | Une deuxième personne doit attendre |
 | D73 | L'identifiant de l'étude est dans l'adresse de la page | Recharger, ou ouvrir une autre fenêtre, retrouve la même étude | L'adresse marche seulement sur cet ordinateur |
 | D74 | La page a la même apparence que le rapport, avec la police STIX copiée dans `static/` | Un seul style pour tout le projet, et aucune connexion nécessaire pour la police | 860 Ko de polices dans le dépôt |
+| D75 | La page « Résultats » lit les faits et les cartes déjà calculés, sans jamais calculer | Un nombre affiché ne peut pas différer du rapport | Pas de carte pour les quatre indicateurs que le rapport ne dessine pas |
+| D76 | Approuver demande un nom ; la touche Entrée n'approuve pas | On sait qui a validé, et personne ne publie par accident | Un geste de plus |
+| D77 | Hors ligne, une question nouvelle est traitée par les règles du programme, et la page le dit | Une réponse honnête vaut mieux qu'un refus ou qu'une réponse inventée | Texte plus simple pour une question nouvelle |
+| D78 | Les figures sont créées avec `Figure(...)`, sans `pyplot`, dans tout ce que l'application utilise | Streamlit ferme les figures de `pyplot` après chaque affichage, même pendant qu'un agent dessine | Les scripts d'exploration gardent `pyplot` |
 
 ## À décider
 

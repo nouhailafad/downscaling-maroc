@@ -39,6 +39,8 @@
 | Action faite deux fois après approbation | Nœud rejoué à la reprise | Écrire dans le nœud suivant |
 | Streamlit relance tout | Normal : il rejoue le script à chaque clic | Déjà géré : les agents sont dans un fil séparé, l'identifiant est dans l'adresse |
 | `Port 8501 is not available` | Une autre application tourne déjà | La fermer avec `Ctrl+C`, ou ajouter `--server.port 8502` |
+| Pas d'Internet pendant une démonstration | Réseau absent | Choisir « Hors ligne, réponses déjà gardées » ; les exemples déjà joués marchent entièrement |
+| Une carte du rapport a des axes trop petits ou décalés | Étude faite avant la correction du 27 décembre : Streamlit fermait la figure pendant le dessin | Relancer la question |
 | La page dit « Étude interrompue » | Le terminal a été fermé pendant le calcul | Cliquer sur « Reprendre l'étude » |
 | Un changement du code ne se voit pas | La surveillance des fichiers est coupée | Arrêter avec `Ctrl+C`, relancer la commande |
 | Serveur MCP muet | Un `print` | Journal sur la sortie d'erreur |

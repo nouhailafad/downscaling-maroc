@@ -8,8 +8,8 @@ import streamlit as st
 
 from src.agents import lanceur
 from src.agents.lancement import ReponseImpossible
-from src.config import RACINE, charger_config
-from src.interface import recit, style
+from src.config import charger_config
+from src.interface import rapport, recit, resultats, style
 
 SITUATIONS = {"en_cours": "Étude en cours", "attente": "Brouillon prêt, à valider", "publie": "Rapport publié", "refuse": "Rapport refusé", "hors_perimetre": "Question hors du cadre de l'étude",
               "arrete": "Étude arrêtée", "erreur": "Étude arrêtée par une erreur", "interrompue": "Étude interrompue"}
@@ -18,8 +18,13 @@ UNITES_SIGNAL = {"tasmax": "°C", "pr": "points"}
 
 def _nouvelle() -> None:
     st.query_params.clear()
-    for cle in ("question", "refus"):
+    for cle in ("question", "refus", "refus_reponse"):
         st.session_state.pop(cle, None)
+
+
+def _historique() -> None:
+    _nouvelle()
+    st.query_params["page"] = "historique"
 
 
 # ---------------------------------------------------------------- le déroulement
@@ -53,8 +58,11 @@ def deroulement(info: dict) -> str:
 
 def _entete(info: dict) -> str:
     morceaux = [f"<strong>{SITUATIONS[info['situation']]}</strong>", f"<span>Durée de calcul : {recit.duree(info['duree_s'])}</span>"]
-    if (info["etat"].get("options") or {}).get("sans_llm"):
+    options = info["etat"].get("options") or {}
+    if options.get("sans_llm"):
         morceaux.append("<span>Sans modèle de langage</span>")
+    elif options.get("hors_ligne"):
+        morceaux.append("<span>Hors ligne : réponses déjà gardées seulement</span>")
     else:
         morceaux.append(f"<span>Requêtes au modèle de langage : {info['appels_llm']} sur {info['limite_llm']}</span>")
     return f'<h1 class="question">{escape(info["demande"])}</h1><p class="situation">{"".join(morceaux)}</p>'
@@ -98,7 +106,7 @@ def decisions(info: dict) -> str:
     if (plan := e.get("plan")) and not plan["hors_perimetre"]:
         html += _plan(plan)
     if e.get("alertes"):
-        html += style.titre("Alertes") + "".join(style.avis(a) for a in e["alertes"])
+        html += style.titre("Alertes") + "".join(style.avis(a) for a in recit.regrouper_alertes(e["alertes"]))
     if e.get("selection"):
         html += _modeles(e["selection"])
     if e.get("choix_methodes"):
@@ -117,7 +125,20 @@ def _contenu(info: dict) -> None:
         st.button("Reprendre l'étude", type="primary", on_click=_reprendre, args=(info["id"],))
     if refus := st.session_state.get("refus"):
         style.bloc(style.avis(refus))
-    fichiers(info)
+    if info["en_cours"] or not info["etat"].get("faits"):
+        _travail(info)                                   # rien à explorer pour le moment
+        return
+    noms = ["Rapport", "Résultats", "Travail des agents"]
+    a, b, c = st.tabs(noms, default=noms[0] if info["etat"].get("brouillon") else noms[2])
+    with a:
+        rapport.afficher(info)
+    with b:
+        resultats.afficher(info)
+    with c:
+        _travail(info)
+
+
+def _travail(info: dict) -> None:
     if html := decisions(info):
         gauche, droite = st.columns([1, 1.05], gap="large")
         with gauche:
@@ -136,18 +157,6 @@ def _reprendre(identifiant: str) -> None:
         st.session_state.refus = str(e)
 
 
-def fichiers(info: dict) -> None:
-    """Le PDF du moment : le brouillon pendant la pause, le rapport après l'accord."""
-    chemins = info["etat"].get("chemins") or {}
-    nom, libelle = {"attente": (chemins.get("brouillon"), "Télécharger le brouillon"), "publie": (chemins.get("rapport"), "Télécharger le rapport")}.get(info["situation"], (None, ""))
-    chemin = RACINE / "executions" / info["id"] / nom if nom else None
-    if chemin and chemin.exists():
-        st.download_button(libelle, chemin.read_bytes(), file_name=f"{chemin.stem}_{info['id']}.pdf", mime="application/pdf")
-    if info["situation"] == "attente":
-        style.bloc('<p class="note">Lis le brouillon, puis donne ta réponse dans le terminal :</p>')
-        st.code(f'python scripts/lancer.py --reprendre {info["id"]} --decision approuver --par "Ton nom"', language=None)
-
-
 @st.fragment(run_every=1.0)
 def _vivant(identifiant: str) -> None:
     """Se redessine seul chaque seconde, sans rejouer le reste de la page."""
@@ -161,7 +170,9 @@ def _vivant(identifiant: str) -> None:
 
 
 def afficher(identifiant: str) -> None:
-    st.button("Poser une autre question", on_click=_nouvelle, type="tertiary")
+    with st.container(horizontal=True, gap="medium"):
+        st.button("Poser une autre question", on_click=_nouvelle, type="tertiary")
+        st.button("Études précédentes", on_click=_historique, type="tertiary")
     try:
         info = lanceur.etat(identifiant)
     except ReponseImpossible as e:

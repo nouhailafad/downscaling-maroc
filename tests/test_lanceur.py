@@ -42,7 +42,8 @@ def monde(monkeypatch, tmp_path):
         departs.append((id_execution, reponse))
         return lancement.reprendre(id_execution, services=services(id_execution), chemin_memoire=memoire, **reponse)
     monkeypatch.setattr(lanceur, "lancement", SimpleNamespace(demarrer=demarrer, reprendre=reprendre, nouvel_identifiant=lancement.nouvel_identifiant,
-                                                               lire=functools.partial(lancement.lire, chemin_memoire=memoire)))
+                                                               lire=functools.partial(lancement.lire, chemin_memoire=memoire),
+                                                               lire_plusieurs=functools.partial(lancement.lire_plusieurs, chemin_memoire=memoire)))
     monkeypatch.setattr(lanceur, "DOSSIER", tmp_path)
     monkeypatch.setattr(lanceur, "_TRAVAUX", {})
     m.departs, m.dossier = departs, tmp_path
@@ -128,7 +129,7 @@ def test_repondre_une_fois(monde):
     e = monde.attendre(i)
     assert e["situation"] == "publie" and [x["agent"] for x in e["etapes"]][-2:] == ["humain", "publication"]
     with pytest.raises(lanceur.LancementRefuse, match="déjà terminée"):
-        lanceur.repondre(i, "approuver")
+        lanceur.repondre(i, "approuver", par="Amina")
     assert len(monde.departs) == 2
 
 
@@ -202,3 +203,62 @@ def test_programme_tue_ou_autre_programme(monde, numero, situation):
     if numero:
         lanceur._marque("coupee").write_text(numero)
     assert lanceur.etat("coupee")["situation"] == situation
+
+
+# --- répondre, et retrouver ses études
+
+@pytest.mark.parametrize("reponse, motif", [({"decision": "approuver", "par": "  "}, "Écris ton nom"), ({"decision": "corriger", "par": "Amina"}, "ce qu'il faut corriger"),
+                                            ({"decision": "corriger", "commentaire": "x" * 601}, "trop long")])
+def test_reponse_incomplete_expliquee(monde, reponse, motif):
+    i = lanceur.demarrer(DEMANDE)
+    monde.attendre(i)
+    with pytest.raises(lanceur.LancementRefuse, match=motif):
+        lanceur.repondre(i, **reponse)
+    assert len(monde.departs) == 1 and lanceur.etat(i)["situation"] == "attente"
+
+
+def test_corriger_une_seule_fois_meme_avec_deux_clics(monde):
+    i = lanceur.demarrer(DEMANDE)
+    monde.attendre(i)
+    clics = [threading.Thread(target=lambda: lanceur.repondre(i, "corriger", "plus court")) for _ in range(4)]
+    porte = threading.Event()
+    monde.remplaces = {"verificateur": lambda e: (porte.wait(20), {"verification": {"erreurs": []}})[1]}
+    for c in clics:
+        c.start()
+    for c in clics:
+        c.join()
+    porte.set()
+    e = monde.attendre(i)
+    assert len(monde.departs) == 2 and monde.appels.count("redacteur") == 1 and e["situation"] == "attente" and e["reponses"] == ["approuver", "refuser"]
+
+
+def test_refuser_garde_l_etude_sans_publier(monde):
+    i = lanceur.demarrer(DEMANDE)
+    monde.attendre(i)
+    lanceur.repondre(i, "refuser", par="Amina")
+    e = monde.attendre(i)
+    assert e["situation"] == "refuse" and "publication" not in [x["agent"] for x in e["etapes"]]
+    ligne = lanceur.historique()[0]
+    assert (ligne["id"], ligne["situation"], ligne["par"], ligne["demande"]) == (i, "refuse", "Amina", DEMANDE)
+
+
+def test_historique_le_plus_recent_d_abord(monde, monkeypatch):
+    assert lanceur.historique() == []
+    monkeypatch.setattr(lanceur, "DOUBLE_CLIC_S", 0.0)
+    noms = iter(["20261226_101500_aaaa", "20261227_091500_bbbb"])
+    monkeypatch.setattr(lanceur.lancement, "nouvel_identifiant", lambda: next(noms))
+    for _ in range(2):
+        monde.attendre(lanceur.demarrer(DEMANDE))
+    Journal("essai_downscaler_1", monde.dossier).ecrire("downscaler", "outil", "x", "y")           # un essai de script n'est pas une étude
+    assert [(x["id"][-4:], x["date"]) for x in lanceur.historique()] == [("bbbb", "27/12/2026 09:15"), ("aaaa", "26/12/2026 10:15")]
+    assert len(lanceur.historique(1)) == 1
+
+
+def test_hors_ligne_passe_jusqu_aux_agents(monkeypatch, tmp_path):
+    """L'option est gardée dans l'état : une reprise reste hors ligne."""
+    from src.llm.fournisseur import FournisseurHorsLigne
+    monkeypatch.setattr(lancement, "fournisseur_reel", leve(AssertionError("fournisseur réel appelé")))
+    services, alertes = lancement.preparer_services("x", False, dossier=tmp_path, hors_ligne=True)
+    assert isinstance(services.client.fournisseur, FournisseurHorsLigne) and alertes == []
+    with pytest.raises(ReponseImpossible, match="Hors ligne"):
+        lancement.demarrer(DEMANDE, neuf=True, hors_ligne=True)

@@ -27,9 +27,13 @@ DOSSIER_CACHE = RACINE / "executions" / "cache_llm"
 class BudgetEpuise(RuntimeError):
     """Le nombre maximal de requêtes de cette exécution est atteint."""
 
+    raison = "budget de requêtes épuisé"
+
 
 class SortieInvalide(ValueError):
     """La réponse ne respecte pas le contrat, même après une demande de correction."""
+
+    raison = "réponse invalide deux fois"
 
 
 # Les trois cas où un agent applique sa règle par défaut

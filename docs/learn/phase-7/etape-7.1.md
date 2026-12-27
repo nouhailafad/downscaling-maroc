@@ -111,7 +111,7 @@ Une vingtaine de lignes. Il choisit la page selon l'adresse. Si une erreur arriv
 
 - Fermer le terminal arrête l'étude. Le travail fait est gardé, et un bouton permet de reprendre.
 - Une seule étude à la fois : l'ordinateur n'a pas assez de mémoire pour deux calculs confortables.
-- La réponse au brouillon se donne encore dans le terminal. Les boutons arrivent à l'étape 7.2.
+- La réponse au brouillon se donnait dans le terminal ; les boutons sont arrivés à l'étape 7.2.
 
 ## 9. Questions qu'on peut te poser
 

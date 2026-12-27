@@ -186,3 +186,40 @@ def test_vraies_reponses_lues_sans_surprise(chemin):
         CONTRAT_DU_PROMPT[d["agent"]].model_validate(extraire_json(d["reponse"]))
     except ValueError:
         pass
+
+
+# --- hors ligne
+
+def test_hors_ligne_relit_le_cache_sans_reseau(tmp_path, monkeypatch):
+    """Même clé de cache que le vrai fournisseur : une réponse gardée en ligne sert hors ligne."""
+    import socket
+
+    from pydantic import BaseModel
+
+    from src.llm.client import Budget, ClientLLM
+    from src.llm.enregistrement import FauxFournisseur
+    from src.llm.fournisseur import FournisseurHorsLigne, HorsLigne
+
+    class R(BaseModel):
+        mot: str
+    en_ligne = FauxFournisseur(['{"mot": "pluie"}'])
+    en_ligne.modeles = FournisseurHorsLigne().modeles
+    assert ClientLLM(en_ligne, Budget(5), tmp_path).appeler("a", "s", "question", R).mot == "pluie"
+
+    def interdit(*a, **k):
+        raise AssertionError("appel réseau")
+    monkeypatch.setattr(socket.socket, "connect", interdit)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    budget = Budget(5)
+    client = ClientLLM(FournisseurHorsLigne(), budget, tmp_path)
+    assert client.appeler("a", "s", "question", R).mot == "pluie"
+    with pytest.raises(HorsLigne) as e:
+        client.appeler("a", "s", "autre question", R)
+    assert budget.utilises == 0 and e.value.raison == "hors ligne, réponse jamais gardée"
+
+
+def test_chaque_erreur_a_une_raison_lisible():
+    from src.llm.client import ERREURS_LLM
+    from src.llm.fournisseur import CleRefusee, HorsLigne, QuotaDuJourEpuise
+    raisons = [e.raison for e in (*ERREURS_LLM, QuotaDuJourEpuise, CleRefusee, HorsLigne)]
+    assert len(set(raisons)) == len(raisons) == 6

@@ -196,7 +196,7 @@ def llm_muet(dossier: Path) -> Resultat:
 def budget_de_trois(dossier: Path) -> Resultat:
     r = _lancer("s6_budget", dossier, _services("s6_budget", dossier, LLMSimule(), budget=3))
     r.exiger(r.situation.attend_humain and r.situation.etat["appels_llm"] == 3, "exactement trois appels attendus")
-    r.exiger(r.alerte("BudgetEpuise"), "l'alerte de budget est absente")
+    r.exiger(r.alerte("budget de requêtes épuisé"), "l'alerte de budget est absente")
     return r
 
 

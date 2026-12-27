@@ -737,7 +737,7 @@ python scripts/lancer.py "demande" [--sans-llm] [--reprendre ID] [--modeles IPSL
 ## Étape 7.2 : résultats, approbation, hors ligne
 
 - **But.** Explorer les résultats, valider le rapport, sécuriser la démonstration.
-- **Fichiers.** `src/interface/resultats.py`, `rapport.py`, `historique.py`, `src/llm/client.py` (hors ligne), tests.
+- **Fichiers.** `src/interface/resultats.py`, `rapport.py`, `historique.py`, `src/llm/fournisseur.py` (hors ligne), `scripts/verifier_interface.py`, tests.
 - **Résultats.** Choix de l'indicateur, de la zone, de la période, du scénario ; carte ; faits ; parts d'incertitude. La page **lit**, elle ne recalcule rien.
 - **Rapport.** Aperçu, erreurs restantes, alertes, nom de la personne qui valide, trois boutons, téléchargement.
 - **Historique.** Rouvrir une exécution, reprendre une exécution coupée.

@@ -128,7 +128,7 @@ src/
   llm/       fournisseur  client  prompts/
   agents/    contrats  controles  etat  demandes  regles  graphe  lancement  lanceur  superviseur  collecteur  downscaler  evaluateur  redacteur  verificateur
   rapport/   faits  controle  trous  limites  methode  assemblage  style  cartes_du_rapport  pdf  cartes  figures
-  interface/ accueil  suivi  recit  style
+  interface/ accueil  suivi  resultats  rapport  historique  recit  style
   mcp_serveur.py
 app.py                    interface Streamlit
 scripts/  tests/  evaluation/  notebooks/  bcsd_env/

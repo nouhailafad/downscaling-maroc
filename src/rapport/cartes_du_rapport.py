@@ -6,12 +6,12 @@ les points où les modèles ne s'accordent pas sur le signe. Une seule couleur :
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import os
 import warnings
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import numpy as np
 import xarray as xr
 from matplotlib.colors import BoundaryNorm, LinearSegmentedColormap
@@ -24,7 +24,7 @@ from src.agents.etat import Etat
 from src.config import boite_attendue, charger_config, dossier_donnees
 from src.rapport.cartes import trace_terre
 from src.rapport.faits import ACCORD_FORT, SCENARIOS, _reglages, indicateurs_demandes
-from src.rapport.style import ACCENT, GRIS, GRIS_CLAIR, NOIR, RESOLUTION, style_figure
+from src.rapport.style import ACCENT, GRIS, GRIS_CLAIR, NOIR, nouvelle_figure, style_figure
 from src.science.execution import _cle, points_de_calcul
 from src.science.indices import NOMS, calculer_indices, carte_changement, cle_futur
 
@@ -43,20 +43,32 @@ def indicateur_de_la_carte(variable: str, etat: Etat) -> str:
 
 # ---------------------------------------------------------------- les champs à dessiner, avec un petit cache
 
-def champs_medians(modeles: list[str], variable: str, choix: dict) -> xr.Dataset:
-    """Médiane et accord des modèles en chaque point, pour tous les indicateurs dessinables, périodes et scénarios.
-
-    Le calcul relit cinq gros fichiers : son résultat est gardé dans un petit fichier, valable pour toutes les questions.
-    """
+def _chemin_des_champs(modeles: list[str], variable: str, choix: dict) -> Path:
     c, calcul, reglages = charger_config(), points_de_calcul("zones"), _reglages(choix)
     cle = [VERSION_CARTES, c["pluie_seche_mm_an"], *(_cle(m, variable, choix["methode"], reglages or {}, calcul) for m in sorted(modeles))]
-    chemin = dossier_donnees() / "indices" / f"carte_{variable}_{choix['methode']}_{hashlib.sha256(json.dumps(cle, default=str).encode()).hexdigest()[:16]}.nc"
+    return dossier_donnees() / "indices" / f"carte_{variable}_{choix['methode']}_{hashlib.sha256(json.dumps(cle, default=str).encode()).hexdigest()[:16]}.nc"
+
+
+def champs_gardes(modeles: list[str], variable: str, choix: dict) -> xr.Dataset | None:
+    """Les champs déjà calculés, ou rien. L'application passe par ici : elle lit, elle ne calcule jamais."""
+    chemin = _chemin_des_champs(modeles, variable, choix)
     if chemin.exists():
         try:
             with xr.open_dataset(chemin) as ds:
                 return ds.load()
         except (OSError, ValueError):
-            pass                                          # fichier abîmé : on recalcule
+            pass                                          # fichier abîmé : le rapport suivant le recalculera
+    return None
+
+
+def champs_medians(modeles: list[str], variable: str, choix: dict) -> xr.Dataset:
+    """Médiane et accord des modèles en chaque point, pour tous les indicateurs dessinables, périodes et scénarios.
+
+    Le calcul relit cinq gros fichiers : son résultat est gardé dans un petit fichier, valable pour toutes les questions.
+    """
+    if (gardes := champs_gardes(modeles, variable, choix)) is not None:
+        return gardes
+    c, calcul, reglages, chemin = charger_config(), points_de_calcul("zones"), _reglages(choix), _chemin_des_champs(modeles, variable, choix)
     series, champs = [calculer_indices(m, variable, choix["methode"], reglages, etendue="zones") for m in modeles], {}
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)   # points de mer : aucune valeur
@@ -131,6 +143,39 @@ def _carte(ax, champ: xr.DataArray, accord: xr.DataArray, palette, norme, cadre,
     return image
 
 
+def _echelle(champs: list[xr.DataArray], centree: bool) -> np.ndarray:
+    """Les limites des couleurs, communes à toutes les cartes qu'on veut comparer."""
+    valeurs = np.concatenate([x.values[np.isfinite(x.values)] for x in champs])
+    if not valeurs.size:
+        raise ValueError("carte vide")
+    bas, haut = np.percentile(valeurs, [1, 99])
+    if centree:
+        haut = max(abs(bas), abs(haut), 1.0)
+        bas = -haut
+    return MaxNLocator(8, symmetric=centree).tick_values(bas, haut if haut > bas else bas + 1)
+
+
+def _barre(fig, image, axes, code: str, niveaux: np.ndarray, **place) -> None:
+    barre = fig.colorbar(image, ax=axes, ticks=niveaux, **place)
+    barre.set_label(f"{NOMS[code]}, changement ({UNITES[code]})", fontsize=8.5)
+    barre.formatter = lambda x, _: f"{x:g}".replace("-", "−").replace(".", ",")
+    barre.update_ticks()
+    barre.outline.set_linewidth(0.5)
+
+
+def carte_seule(ds: xr.Dataset, code: str, periode: str, scenario: str, zones: list[str], plusieurs_modeles: bool = True) -> bytes:
+    """Une carte pour l'application, en PNG. Même échelle pour les deux périodes et les deux scénarios : on peut comparer en changeant de choix."""
+    centree, nom = code == "PRtot", f"{code}|{periode}|{scenario}"
+    niveaux, palette = _echelle([ds[v] for v in ds.data_vars if v.startswith(f"{code}|") and not v.endswith("|accord")], centree), _palette(centree)
+    accord, sortie = ds[f"{nom}|accord"] if plusieurs_modeles else xr.ones_like(ds[nom]), io.BytesIO()
+    with style_figure():
+        fig, axes = nouvelle_figure(figsize=(4.7, 4.9), layout="compressed")
+        image = _carte(axes[0][0], ds[nom], accord, palette, BoundaryNorm(niveaux, palette.N, extend="both"), _cadre(list(charger_config()["zones"])), zones)
+        _barre(fig, image, axes, code, niveaux, orientation="horizontal", shrink=0.8, aspect=30, pad=0.02)
+        fig.savefig(sortie, format="png", facecolor="white")
+    return sortie.getvalue()
+
+
 def _planche(etat: Etat, variable: str, sortie: Path) -> str:
     """Dessine et renvoie la légende. Les deux scénarios ont la même échelle."""
     plan, modeles, choix = etat["plan"], [m["modele"] for m in etat["selection"]["retenus"]], etat["choix_methodes"][variable]
@@ -138,31 +183,20 @@ def _planche(etat: Etat, variable: str, sortie: Path) -> str:
     ds = champs_medians(modeles, variable, choix)
     champs = {s: ds[f"{code}|{periode}|{s}"] for s in plan["scenarios"]}
     accords = {s: ds[f"{code}|{periode}|{s}|accord"] if len(modeles) > 1 else xr.ones_like(champs[s]) for s in champs}
-    valeurs = np.concatenate([x.values[np.isfinite(x.values)] for x in champs.values()])
-    if not valeurs.size:
-        raise ValueError("carte vide")
-    bas, haut = np.percentile(valeurs, [1, 99])
     centree = code == "PRtot"
-    if centree:
-        haut = max(abs(bas), abs(haut), 1.0)
-        bas = -haut
-    niveaux = MaxNLocator(8, symmetric=centree).tick_values(bas, haut if haut > bas else bas + 1)
+    niveaux = _echelle(list(champs.values()), centree)
     palette = _palette(centree)
     norme = BoundaryNorm(niveaux, palette.N, extend="both")
     toutes = len(zones) == len(charger_config()["zones"])
     cadre = _cadre(list(zones))
     with style_figure():
         n = len(champs)
-        fig, axes = plt.subplots(1, n, figsize=(6.3 if n > 1 else 3.6, 3.15), layout="compressed", sharey=True, squeeze=False)
+        fig, axes = nouvelle_figure(1, n, figsize=(6.3 if n > 1 else 3.6, 3.15), layout="compressed")
         for i, (ax, s) in enumerate(zip(axes[0], champs, strict=True)):
             image = _carte(ax, champs[s], accords[s], palette, norme, cadre, [] if toutes else list(zones))
             ax.set_title(f"({'abcd'[i]}) {SCENARIOS[s]}" if n > 1 else SCENARIOS[s], fontsize=9.5, loc="left")
-        barre = fig.colorbar(image, ax=axes, orientation="horizontal", shrink=0.62, aspect=34, pad=0.02, ticks=niveaux)
-        barre.set_label(f"{NOMS[code]}, changement ({UNITES[code]})", fontsize=8.5)
-        barre.ax.xaxis.set_major_formatter(lambda x, _: f"{x:g}".replace("-", "−").replace(".", ","))
-        barre.outline.set_linewidth(0.5)
-        fig.savefig(sortie, dpi=RESOLUTION, facecolor="white")
-        plt.close(fig)
+        _barre(fig, image, axes, code, niveaux, orientation="horizontal", shrink=0.62, aspect=34, pad=0.02)
+        fig.savefig(sortie, facecolor="white")
     qui = f"médiane de {len(modeles)} modèles" if len(modeles) > 1 else modeles[0]
     vues = slice(cadre[0] + 0.3, cadre[1] - 0.3), slice(cadre[2] + 0.3, cadre[3] - 0.3)
     doute = any((x.sortby(["lat", "lon"]).sel(lat=vues[0], lon=vues[1]).values < ACCORD_FORT).any() for x in accords.values())
@@ -191,7 +225,7 @@ def _intervalles(etat: Etat, sortie: Path) -> str | None:
     couleurs, ecart = {"ssp245": NOIR, "ssp585": ACCENT}, {"ssp245": 0.16, "ssp585": -0.16}
     en_mm = False
     with style_figure():
-        fig, axes = plt.subplots(1, len(panneaux), figsize=(6.3 if len(panneaux) > 1 else 4.8, 0.9 + 0.27 * (len(lignes) + 0.6 * len(zones))), layout="constrained", sharey=True, squeeze=False)
+        fig, axes = nouvelle_figure(1, len(panneaux), figsize=(6.3 if len(panneaux) > 1 else 4.8, 0.9 + 0.27 * (len(lignes) + 0.6 * len(zones))), layout="constrained")
         for i, (ax, (code, siens)) in enumerate(zip(axes[0], panneaux, strict=True)):
             unites = [f.unite for f in siens]
             unite = "%" if "%" in unites else unites[0]
@@ -218,8 +252,7 @@ def _intervalles(etat: Etat, sortie: Path) -> str | None:
         if any(f.etiquette != "solide" for _, siens in panneaux for f in siens):
             marques.append(Patch(facecolor="white", edgecolor=GRIS, lw=0.8, label="symbole vide : signe incertain"))
         fig.legend(handles=marques, loc="outside upper left", ncols=len(marques), frameon=False, fontsize=8.5, handlelength=2)
-        fig.savefig(sortie, dpi=RESOLUTION, facecolor="white")
-        plt.close(fig)
+        fig.savefig(sortie, facecolor="white")
     n = max((len(x["methodes"]) for x in etat.get("incertitude") or []), default=1)
     quoi = "des modèles et des méthodes de correction" if n > 1 else "des modèles"
     return f"Médiane (symbole) et intervalle du 10e au 90e centile {quoi} (trait), par zone, période et scénario." + (" Le Sud saharien, mesuré en mm, n'est pas sur l'axe en %." if en_mm else "")

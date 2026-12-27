@@ -8,7 +8,7 @@ import traceback
 import streamlit as st
 
 from src.agents import lanceur
-from src.interface import accueil, style, suivi
+from src.interface import accueil, historique, style, suivi
 from src.journal import masquer, valeurs_secretes
 
 st.set_page_config(page_title="Climat futur du Maroc", layout="wide", initial_sidebar_state="collapsed")
@@ -16,6 +16,8 @@ style.appliquer()
 try:
     if identifiant := st.query_params.get("execution"):
         suivi.afficher(identifiant)
+    elif st.query_params.get("page") == "historique":
+        historique.afficher()
     else:
         accueil.afficher()
 except Exception:                                        # l'utilisateur lit une phrase, le détail va dans un fichier
