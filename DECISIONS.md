@@ -92,6 +92,12 @@
 | D86 | La page a sa propre apparence : fond noir, une photo de la Terre, une couleur. Remplace D74 | Lisible sur un vidéoprojecteur, et la page se distingue du document publié | Deux styles à entretenir : la page et le rapport |
 | D87 | Le rapport s'affiche sur une feuille blanche, avec la police du PDF | La personne qui approuve doit voir ce qui sera publié | Une grande zone blanche dans une page noire |
 | D88 | L'image et les polices sont dans `static/` et servies par l'application | La démonstration doit marcher sans Internet | 400 Ko de plus dans le dépôt |
+| D89 | Chaque nombre d'un texte est contrôlé par un programme à part, qui lit le texte fini et la référence, sans les étiquettes | Contrôler les agents avec leurs propres étiquettes ne prouverait rien | Une phrase ambiguë compte à part : les cas sont listés pour être relus |
+| D90 | Trois séries, avec des réponses séparées | Le modèle de langage ne répond pas deux fois pareil | Environ 180 requêtes |
+| D91 | E2 a deux versions : un prompt sans données, et un prompt avec les bons résultats | Comparer seulement à un prompt sans données serait trop facile pour les agents | Une expérience de plus |
+| D92 | Si Gemini manque pendant une étude, elle ne compte pas comme une étude d'agents | Les règles auraient pris le relais en silence, et le résultat serait faux | Il faut relancer la commande |
+| D93 | Le gardien refuse un nom de zone abîmé | « Casablanca-Trader » est passé dans un rapport : seuls les nombres étaient contrôlés | Une vraie région hors des six serait aussi refusée, ce qui est voulu |
+| D94 | Le contrôle des nombres a été corrigé après la première mesure, puis appliqué à tous les textes, et les deux résultats sont gardés | Il était injuste avec les systèmes concurrents | Il faut l'expliquer |
 
 ## À décider
 

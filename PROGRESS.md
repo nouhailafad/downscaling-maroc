@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** aucune, le nouveau design est vérifié sous Windows
+- **Étape en cours :** 8.1, les expériences, à lancer sous Windows avec Gemini
 - **Dernière étape validée :** 7.3, six pannes
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** étape 8.1
+- **Prochaine action :** relancer `python scripts/experiences.py`, puis étape 8.2
 
 ## Données
 
@@ -46,7 +46,7 @@
 | 7.1 | Question et suivi | validée | 2026-12-27 | 715 réussis | vérifiée sous Windows, 2 captures relues |
 | 7.2 | Résultats, approbation, hors ligne | validée | 2026-12-27 | 745 réussis | vérifiée sous Windows avec le vrai Gemini : canicules à Agadir, pluie à Marrakech |
 | 7.3 | Six pannes | validée | 2026-12-27 | 761 réussis | vérifiée sous Windows : 6 pannes sur 6, vraies données intactes |
-| 8.1 | Expériences | à faire |  |  | |
+| 8.1 | Expériences | livrée | 2026-12-27 | 830 réussis | mesurée sous Windows ; correction à vérifier avec les réponses gardées |
 | 8.2 | Dépôt propre | à faire |  |  | |
 | 8.3 | Rapport écrit | à faire |  |  | |
 | 8.4 | Diapositives et jury | à faire |  |  | |
@@ -55,6 +55,17 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 8.1, les expériences
+- `evaluation/exactitude.py` : relit chaque nombre d'un texte fini et le compare à un calcul fait à part. Même contrôle pour tous les systèmes.
+- L'instrument est essayé d'abord : 12 textes justes sont entièrement conformes, 283 petites erreurs sur 284 sont repérées.
+- `scripts/experiences.py` : cinq expériences, trois demandes, trois séries. Une limite atteinte arrête tout sans rien perdre.
+- Sous Windows : 3 séries, 163 requêtes, 14 minutes. Agents : 555 nombres justes sur 555. E4 : 1670 sur 1670 dans les textes, 2928 sur 2928 dans les tableaux.
+- Résultat honnête : les agents choisissent comme la règle fixe, et un seul prompt qui reçoit les bons résultats les recopie bien aussi.
+- Défaut trouvé : « Casablanca-Trader » dans un rapport des agents. Le gardien refuse maintenant un nom de zone abîmé.
+- Contrôle des nombres corrigé après relecture des textes : il était injuste avec les prompts uniques.
+- Sans Gemini : la boucle de méthode n'a jamais servi avec nos données ; la règle de diversité ne change pas le groupe choisi.
+- Un groupe sans modèle très sensible donnerait un intervalle de 0,7 °C au lieu de 2,4 °C.
 
 ### Nouveau design de la page, avant l'étape 8.1
 - Toute la page est refaite : fond noir, la Terre à l'accueil, une seule couleur, la même barre en haut de chaque page.

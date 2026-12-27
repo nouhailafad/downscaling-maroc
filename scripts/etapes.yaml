@@ -565,3 +565,21 @@
       attendu: "INTERFACE PRÊTE : 7 contrôles sur 7"
       limite_s: 1200
       montrer: 11
+
+"8.1":
+  titre: Les cinq expériences, trois séries avec Gemini
+  controles:
+    - nom: Tests
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      limite_s: 1800
+      montrer: 2
+    - nom: Cinq expériences, 15 à 40 minutes, environ 180 requêtes
+      commande: [python, scripts/experiences.py]
+      attendu: "EXPÉRIENCES TERMINÉES : 3 série\\(s\\) sur 3"
+      limite_s: 7200
+      montrer: 110
+  a_regarder:
+    - "evaluation/resultats/experiences_textes.md : au début, la liste des nombres non conformes. Lire les phrases et dire si le contrôle a raison"
+  a_renvoyer:
+    - "evaluation/resultats/experiences_textes.md"

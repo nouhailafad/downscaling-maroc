@@ -15,6 +15,7 @@ import sys
 import _commun  # noqa: F401
 import yaml
 
+from evaluation.experiences import ecarts_du_plan
 from src.agents.contrats import Plan
 from src.agents.demandes import controler_plan, plan_par_regles
 from src.agents.superviseur import demander_plan
@@ -29,9 +30,7 @@ MINIMUM = 10
 
 def ecarts(plan: Plan, attendu: dict) -> list[str]:
     """Différences entre le plan et l'attente. L'ordre des listes ne compte pas."""
-    p = plan.model_dump()
-    return [f"{champ} : {p[champ]} au lieu de {voulu}" for champ, voulu in attendu.items()
-            if (set(p[champ]) != set(voulu) if isinstance(voulu, list) else p[champ] != voulu)]
+    return ecarts_du_plan(plan.model_dump(), attendu)
 
 
 def main() -> int:

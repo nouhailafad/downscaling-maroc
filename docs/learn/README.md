@@ -35,5 +35,6 @@ Une fiche par étape, à lire **avant** le commit : il faut pouvoir expliquer l'
 | 7.2 | `phase-7/etape-7.2.md` | `ar/phase-7/etape-7.2.md` | humain dans la boucle, cache, hors ligne, lire sans recalculer |
 | 7.3 | `phase-7/etape-7.3.md` | `ar/phase-7/etape-7.3.md` | robustesse, dégradation contrôlée, témoin, disjoncteur |
 | design | `phase-7/design.md` | `ar/phase-7/design.md` | hiérarchie visuelle, contraste, CSS, fichier statique |
+| 8.1 | `phase-8/etape-8.1.md` | `ar/phase-8/etape-8.1.md` | expérience comparative, retrait d'élément, instrument de mesure, relecteur à l'aveugle |
 
 Le modèle d'une fiche : `_MODELE.md`.

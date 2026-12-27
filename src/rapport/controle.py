@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass
+from functools import lru_cache
 
 from src.agents.contrats import Fait, Section, chiffres_libres
 from src.config import charger_config
@@ -90,6 +91,23 @@ def motifs_connus() -> dict[str, list[tuple[str, re.Pattern]]]:
     for (nom, (a, b)), mot in zip(c["periodes"]["futurs"].items(), mots, strict=True):
         periodes.append((nom, re.compile(rf"\b(?:{'|'.join(str(x) for x in range(a, b + 1))})\b|{mot}", re.I)))
     return {"zone": zones, "scenario": scenarios, "periode": periodes}
+
+
+@lru_cache(maxsize=1)
+def _noms_justes() -> re.Pattern:
+    c = charger_config()
+    noms = [re.escape(x) for x in (*(z["nom"] for z in c["zones"].values()), *(v for villes in c["villes_par_zone"].values() for v in villes), *c["villes_hors_zones"], "Haut Atlas", "Haut-Atlas", "Moyen Atlas", "Anti-Atlas", "Atlas")]
+    return re.compile(rf"(?<![\w-])(?:{'|'.join(sorted([*noms, *_NOMS_ZONES.values()], key=len, reverse=True))})(?![\w-])")
+
+
+_MORCEAUX = re.compile(r"[\w-]*(?<!\w)(?:Casablanca|Settat|Marrakech|Atlas|Souss|Massa|Rif|Oriental|Tanger|Agadir|Oujda|Laâyoune)(?!\w)[\w-]*")
+_ZONE_NOMMEE = re.compile(r"\b(?:zone|région)\s+(?:de |du |d'|de l'|de la )?([A-ZÀ-Ý][\w-]*)")
+
+
+def noms_de_zone_faux(phrase: str) -> list[str]:
+    """« Casablanca-Trader » : un nom abîmé par le modèle de langage. Vu à l'étape 8.1, dans un texte où tous les nombres étaient justes."""
+    reste = _noms_justes().sub(lambda m: " " * len(m[0]), phrase)
+    return list(dict.fromkeys([*(m[0] for m in _MORCEAUX.finditer(reste)), *(m[1] for m in _ZONE_NOMMEE.finditer(reste))]))
 
 
 def trouver_mentions(phrase: str, liste_motifs: list[tuple[str, re.Pattern]]) -> list[tuple[int, str]]:
@@ -295,6 +313,8 @@ def controler_texte(sections: Mapping[str, Section], faits: Iterable[Fait], n_mo
                     noter("nombre_de_modeles", "Le nombre de modèles est faux. Écris « les modèles », sans les compter.")
                 if seul and PLUSIEURS_MODELES.search(phrase):
                     noter("accord", "Un seul modèle est utilisé : ne parle pas de plusieurs modèles.")
+                if faux := noms_de_zone_faux(phrase):
+                    noter("nom_de_zone", f"{', '.join(faux)} : ce nom n'existe pas. Zones du rapport : {', '.join(c['zones'][z]['nom'] for z in c['zones'] if z in zones_du_rapport)}.")
                 inconnues = [x for x in ETIQUETTE.findall(phrase) if x not in connus]
                 if inconnues:
                     noter("etiquette", f"Étiquettes inconnues : {', '.join(inconnues)}.")

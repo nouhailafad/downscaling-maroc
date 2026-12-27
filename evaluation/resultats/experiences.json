@@ -1,0 +1,2066 @@
+{
+ "date": "2026-12-27",
+ "systeme": "win32",
+ "fixe": [
+  {
+   "demande": "Comment vont évoluer les canicules à Agadir vers 2050 ?",
+   "plan_faux": [],
+   "methodes": {
+    "tasmax": "QDM"
+   },
+   "modeles": [
+    "EC-Earth3",
+    "GFDL-ESM4",
+    "MPI-ESM1-2-HR",
+    "NorESM2-MM",
+    "IPSL-CM6A-LR"
+   ],
+   "faits": 8,
+   "duree_s": 6.3,
+   "nombres": 42,
+   "conforme": 42,
+   "ambigu": 0,
+   "absent": 0,
+   "reserves_a_dire": 0,
+   "reserves_dites": 0,
+   "valeurs": 14,
+   "compatibles": 14,
+   "noms_de_zone_faux": [],
+   "fautes": [],
+   "mots": 274,
+   "phrases_trop_sures": [],
+   "grille": {
+    "scenario_nomme": 1,
+    "periode_et_zone": 1,
+    "incertitude_dite": 1,
+    "pas_de_certitude": 1,
+    "pas_de_cause_inventee": 1,
+    "termes_expliques": 1,
+    "langue_claire": 1
+   }
+  },
+  {
+   "demande": "Fais-moi un rapport sur le climat du Maroc en fin de siècle.",
+   "plan_faux": [],
+   "methodes": {
+    "tasmax": "QDM",
+    "pr": "QDM"
+   },
+   "modeles": [
+    "EC-Earth3",
+    "GFDL-ESM4",
+    "MPI-ESM1-2-HR",
+    "NorESM2-MM",
+    "IPSL-CM6A-LR"
+   ],
+   "faits": 96,
+   "duree_s": 11.1,
+   "nombres": 100,
+   "conforme": 100,
+   "ambigu": 0,
+   "absent": 0,
+   "reserves_a_dire": 9,
+   "reserves_dites": 9,
+   "valeurs": 40,
+   "compatibles": 40,
+   "noms_de_zone_faux": [],
+   "fautes": [],
+   "mots": 902,
+   "phrases_trop_sures": [],
+   "grille": {
+    "scenario_nomme": 1,
+    "periode_et_zone": 1,
+    "incertitude_dite": 1,
+    "pas_de_certitude": 1,
+    "pas_de_cause_inventee": 1,
+    "termes_expliques": 1,
+    "langue_claire": 1
+   }
+  },
+  {
+   "demande": "Est-ce qu'il y aura encore de l'eau dans l'Oriental ?",
+   "plan_faux": [],
+   "methodes": {
+    "pr": "QDM"
+   },
+   "modeles": [
+    "EC-Earth3",
+    "GFDL-ESM4",
+    "MPI-ESM1-2-HR",
+    "NorESM2-MM",
+    "IPSL-CM6A-LR"
+   ],
+   "faits": 16,
+   "duree_s": 4.6,
+   "nombres": 54,
+   "conforme": 54,
+   "ambigu": 0,
+   "absent": 0,
+   "reserves_a_dire": 4,
+   "reserves_dites": 4,
+   "valeurs": 18,
+   "compatibles": 18,
+   "noms_de_zone_faux": [],
+   "fautes": [],
+   "mots": 396,
+   "phrases_trop_sures": [],
+   "grille": {
+    "scenario_nomme": 1,
+    "periode_et_zone": 1,
+    "incertitude_dite": 1,
+    "pas_de_certitude": 1,
+    "pas_de_cause_inventee": 1,
+    "termes_expliques": 1,
+    "langue_claire": 1
+   }
+  }
+ ],
+ "boucle": {
+  "cas": 16,
+  "sans_methode_acceptee": [],
+  "barriere_utile": [
+   "NorESM2-MM, tasmax : EQM, signal déformé de 1,28 °C, limite 0,30"
+  ]
+ },
+ "diversite": {
+  "avec": {
+   "modeles": [
+    "EC-Earth3",
+    "GFDL-ESM4",
+    "IPSL-CM6A-LR",
+    "MPI-ESM1-2-HR",
+    "NorESM2-MM"
+   ],
+   "changement": 4.92,
+   "borne_haute": 6.74,
+   "largeur": 2.38
+  },
+  "sans": {
+   "modeles": [
+    "EC-Earth3",
+    "GFDL-ESM4",
+    "IPSL-CM6A-LR",
+    "MPI-ESM1-2-HR",
+    "NorESM2-MM"
+   ],
+   "changement": 4.92,
+   "borne_haute": 6.74,
+   "largeur": 2.38
+  },
+  "groupe_identique": true,
+  "groupes_possibles": 21,
+  "groupes_refuses": 2,
+  "sans_modele_tres_sensible": {
+   "modeles": [
+    "GFDL-ESM4",
+    "INM-CM5-0",
+    "MPI-ESM1-2-HR",
+    "MRI-ESM2-0",
+    "NorESM2-MM"
+   ],
+   "changement": 4.53,
+   "borne_haute": 4.99,
+   "largeur": 0.73
+  }
+ },
+ "pannes": {
+  "date": "2026-12-27",
+  "systeme": "win32",
+  "total": 6,
+  "reparees": 3,
+  "signalees": 3,
+  "echecs": 0,
+  "detail": [
+   {
+    "panne": "Fichier d'un modèle supprimé",
+    "verdict": "signalée"
+   },
+   {
+    "panne": "Kelvins étiquetés °C",
+    "verdict": "signalée"
+   },
+   {
+    "panne": "Modèle de langage toujours occupé",
+    "verdict": "réparée"
+   },
+   {
+    "panne": "Méthode de correction sous une barrière",
+    "verdict": "signalée"
+   },
+   {
+    "panne": "Nombre inventé dans le brouillon",
+    "verdict": "réparée"
+   },
+   {
+    "panne": "Programme tué pendant le Downscaler",
+    "verdict": "réparée"
+   }
+  ]
+ },
+ "series": [
+  {
+   "numero": 1,
+   "agents": [
+    {
+     "demande": "Comment vont évoluer les canicules à Agadir vers 2050 ?",
+     "plan_faux": [],
+     "methodes": {
+      "tasmax": "QDM"
+     },
+     "memes_methodes": true,
+     "memes_nombres": true,
+     "reponses": 9,
+     "requetes": 10,
+     "duree_s": 27.8,
+     "controles": {
+      "sections": 3,
+      "sections_fausses_avant": 1,
+      "erreurs_avant": 2,
+      "regles": {
+       "contexte": 2
+      },
+      "exemples": [
+       {
+        "section": "temperature",
+        "phrase": "Les jours au-dessus de 35 °C augmentent de {{F003}} sous SSP2-4.5 et de {{F004}} sous SSP5-8.5 pour la même période.",
+        "message": "{{F003}} : écris la période de ce fait, 2041-2060."
+       },
+       {
+        "section": "temperature",
+        "phrase": "Les jours au-dessus de 35 °C augmentent de {{F003}} sous SSP2-4.5 et de {{F004}} sous SSP5-8.5 pour la même période.",
+        "message": "{{F004}} : écris la période de ce fait, 2041-2060."
+       }
+      ],
+      "sections_fausses_apres": 0,
+      "erreurs_apres": 0,
+      "remarques_de_la_relecture": 0,
+      "sections_reprises_par_le_code": 0
+     },
+     "auteurs": {
+      "temperature": "agent",
+      "incertitude": "agent",
+      "resume": "agent"
+     },
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     },
+     "nombres": 42,
+     "conforme": 42,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 0,
+     "reserves_dites": 0,
+     "valeurs": 14,
+     "compatibles": 14,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 286,
+     "phrases_trop_sures": []
+    },
+    {
+     "demande": "Fais-moi un rapport sur le climat du Maroc en fin de siècle.",
+     "plan_faux": [],
+     "methodes": {
+      "tasmax": "QDM",
+      "pr": "QDM"
+     },
+     "memes_methodes": true,
+     "memes_nombres": true,
+     "reponses": 10,
+     "requetes": 11,
+     "duree_s": 65.6,
+     "controles": {
+      "sections": 3,
+      "sections_fausses_avant": 2,
+      "erreurs_avant": 8,
+      "regles": {
+       "accord": 4,
+       "contexte": 4
+      },
+      "exemples": [
+       {
+        "section": "pluie",
+        "phrase": "Dans la zone Sud saharien, les jours de pluie diminuent de {{F093}} sous SSP2-4.5 en 2081-2100 et les simulations montrent {{F094}} sous SSP5-8.5.",
+        "message": "F094 : l'accord des modèles n'est pas complet, ne dis pas qu'ils s'accordent."
+       },
+       {
+        "section": "pluie",
+        "phrase": "Dans la zone Sud saharien, les jours de pluie diminuent de {{F093}} sous SSP2-4.5 en 2081-2100 et les simulations montrent {{F094}} sous SSP5-8.5.",
+        "message": "« La plupart des modèles » concerne seulement F094. Écris une phrase pour chaque scénario, et « La plupart des modèles indiquent ce changement. » juste après F094."
+       },
+       {
+        "section": "pluie",
+        "phrase": "Dans la zone Sud saharien, les simulations montrent {{F091}} sous SSP2-4.5 et {{F092}} sous SSP5-8.5 en 2081-2100.",
+        "message": "F091, F092 : l'accord des modèles n'est pas complet, ne dis pas qu'ils s'accordent."
+       },
+       {
+        "section": "incertitude",
+        "phrase": "Concernant la plus forte pluie en un jour, les simulations montrent {{F055}} sous SSP2-4.5 et {{F056}} sous SSP5-8.5.",
+        "message": "{{F055}} : écris la zone de ce fait, Rif et Nord."
+       }
+      ],
+      "sections_fausses_apres": 0,
+      "erreurs_apres": 0,
+      "remarques_de_la_relecture": 0,
+      "sections_reprises_par_le_code": 0
+     },
+     "auteurs": {
+      "temperature": "agent",
+      "pluie": "agent",
+      "incertitude": "agent",
+      "resume": "code"
+     },
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     },
+     "nombres": 94,
+     "conforme": 94,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 7,
+     "reserves_dites": 7,
+     "valeurs": 38,
+     "compatibles": 38,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 775,
+     "phrases_trop_sures": []
+    },
+    {
+     "demande": "Est-ce qu'il y aura encore de l'eau dans l'Oriental ?",
+     "plan_faux": [],
+     "methodes": {
+      "pr": "QDM"
+     },
+     "memes_methodes": true,
+     "memes_nombres": true,
+     "reponses": 7,
+     "requetes": 8,
+     "duree_s": 31.2,
+     "controles": {
+      "sections": 3,
+      "sections_fausses_avant": 0,
+      "erreurs_avant": 0,
+      "regles": {},
+      "exemples": [],
+      "sections_fausses_apres": 0,
+      "erreurs_apres": 0,
+      "remarques_de_la_relecture": 0,
+      "sections_reprises_par_le_code": 0
+     },
+     "auteurs": {
+      "pluie": "agent",
+      "incertitude": "agent",
+      "resume": "agent"
+     },
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 0,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     },
+     "nombres": 51,
+     "conforme": 51,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 3,
+     "reserves_dites": 3,
+     "valeurs": 17,
+     "compatibles": 17,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 342,
+     "phrases_trop_sures": []
+    }
+   ],
+   "prompt_seul": [
+    {
+     "nombres": 16,
+     "conforme": 2,
+     "ambigu": 0,
+     "absent": 14,
+     "reserves_a_dire": 0,
+     "reserves_dites": 0,
+     "valeurs": 8,
+     "compatibles": 8,
+     "noms_de_zone_faux": [],
+     "fautes": [
+      {
+       "section": "resume",
+       "nombre": "1,5 °C ; 2,0 °C",
+       "verdict": "absent",
+       "phrase": "La température maximale moyenne augmente de 1,5 °C à 2,0 °C sous SSP2-4.5 et de 2,0 °C à 2,8 °C sous SSP5-8.5."
+      },
+      {
+       "section": "resume",
+       "nombre": "2,0 °C ; 2,8 °C",
+       "verdict": "absent",
+       "phrase": "La température maximale moyenne augmente de 1,5 °C à 2,0 °C sous SSP2-4.5 et de 2,0 °C à 2,8 °C sous SSP5-8.5."
+      },
+      {
+       "section": "resume",
+       "nombre": "15 jours ; 25 jours",
+       "verdict": "absent",
+       "phrase": "La durée annuelle des canicules augmente de 15 jours à 25 jours sous SSP2-4.5 et de 25 jours à 40 jours sous SSP5-8.5."
+      },
+      {
+       "section": "resume",
+       "nombre": "25 jours ; 40 jours",
+       "verdict": "absent",
+       "phrase": "La durée annuelle des canicules augmente de 15 jours à 25 jours sous SSP2-4.5 et de 25 jours à 40 jours sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "1,2 °C ; 1,8 °C",
+       "verdict": "absent",
+       "phrase": "La température moyenne annuelle dans la zone Souss-Massa augmente de 1,2 °C à 1,8 °C sous SSP2-4.5 et de 1,8 °C à 2,5 °C sous SSP5-8.5 pour la période 2041-2060."
+      },
+      {
+       "section": "temperature",
+       "nombre": "1,8 °C ; 2,5 °C",
+       "verdict": "absent",
+       "phrase": "La température moyenne annuelle dans la zone Souss-Massa augmente de 1,2 °C à 1,8 °C sous SSP2-4.5 et de 1,8 °C à 2,5 °C sous SSP5-8.5 pour la période 2041-2060."
+      },
+      {
+       "section": "temperature",
+       "nombre": "20 jours ; 35 jours",
+       "verdict": "absent",
+       "phrase": "Le nombre de jours chauds par an augmente de 20 jours à 35 jours sous SSP2-4.5 et de 35 jours à 60 jours sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "35 jours ; 60 jours",
+       "verdict": "absent",
+       "phrase": "Le nombre de jours chauds par an augmente de 20 jours à 35 jours sous SSP2-4.5 et de 35 jours à 60 jours sous SSP5-8.5."
+      }
+     ],
+     "mots": 185,
+     "phrases_trop_sures": [],
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     }
+    },
+    {
+     "nombres": 60,
+     "conforme": 5,
+     "ambigu": 0,
+     "absent": 55,
+     "reserves_a_dire": 1,
+     "reserves_dites": 1,
+     "valeurs": 30,
+     "compatibles": 27,
+     "noms_de_zone_faux": [],
+     "fautes": [
+      {
+       "section": "resume",
+       "nombre": "1,5 °C ; 2,5 °C",
+       "verdict": "absent",
+       "phrase": "La température moyenne annuelle augmente de 1,5 °C à 2,5 °C sous le scénario SSP2-4.5 et de 3,5 °C à 5,5 °C sous le scénario SSP5-8.5."
+      },
+      {
+       "section": "resume",
+       "nombre": "3,5 °C ; 5,5 °C",
+       "verdict": "absent",
+       "phrase": "La température moyenne annuelle augmente de 1,5 °C à 2,5 °C sous le scénario SSP2-4.5 et de 3,5 °C à 5,5 °C sous le scénario SSP5-8.5."
+      },
+      {
+       "section": "resume",
+       "nombre": "10 % ; 20 %",
+       "verdict": "absent",
+       "phrase": "Les cumuls de précipitations annuelles diminuent de 10 % à 20 % sous le scénario SSP2-4.5 et de 25 % à 40 % sous le scénario SSP5-8.5."
+      },
+      {
+       "section": "resume",
+       "nombre": "25 % ; 40 %",
+       "verdict": "absent",
+       "phrase": "Les cumuls de précipitations annuelles diminuent de 10 % à 20 % sous le scénario SSP2-4.5 et de 25 % à 40 % sous le scénario SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "1,6 °C ; 2,3 °C",
+       "verdict": "absent",
+       "phrase": "La température moyenne augmente de 1,6 °C à 2,3 °C sous SSP2-4.5 et de 3,8 °C à 5,2 °C sous SSP5-8.5 dans la zone de Casablanca-Settat pour la période 2081-2100."
+      },
+      {
+       "section": "temperature",
+       "nombre": "3,8 °C ; 5,2 °C",
+       "verdict": "absent",
+       "phrase": "La température moyenne augmente de 1,6 °C à 2,3 °C sous SSP2-4.5 et de 3,8 °C à 5,2 °C sous SSP5-8.5 dans la zone de Casablanca-Settat pour la période 2081-2100."
+      },
+      {
+       "section": "temperature",
+       "nombre": "1,8 °C ; 2,6 °C",
+       "verdict": "absent",
+       "phrase": "Marrakech-Haut Atlas montre une hausse de la température moyenne de 1,8 °C à 2,6 °C sous SSP2-4.5 et de 4,0 °C à 5,8 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "4,0 °C ; 5,8 °C",
+       "verdict": "absent",
+       "phrase": "Marrakech-Haut Atlas montre une hausse de la température moyenne de 1,8 °C à 2,6 °C sous SSP2-4.5 et de 4,0 °C à 5,8 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "2,0 °C ; 2,8 °C",
+       "verdict": "absent",
+       "phrase": "Le Souss-Massa affiche une augmentation de la température moyenne de 2,0 °C à 2,8 °C sous SSP2-4.5 et de 4,5 °C à 6,2 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "4,5 °C ; 6,2 °C",
+       "verdict": "absent",
+       "phrase": "Le Souss-Massa affiche une augmentation de la température moyenne de 2,0 °C à 2,8 °C sous SSP2-4.5 et de 4,5 °C à 6,2 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "2,2 °C ; 3,0 °C",
+       "verdict": "absent",
+       "phrase": "Le Sud saharien voit la température moyenne croître de 2,2 °C à 3,0 °C sous SSP2-4.5 et de 4,8 °C à 6,5 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "4,8 °C ; 6,5 °C",
+       "verdict": "absent",
+       "phrase": "Le Sud saharien voit la température moyenne croître de 2,2 °C à 3,0 °C sous SSP2-4.5 et de 4,8 °C à 6,5 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "1,4 °C ; 2,2 °C",
+       "verdict": "absent",
+       "phrase": "Le Rif et le Nord enregistrent un changement de la température moyenne de 1,4 °C à 2,2 °C sous SSP2-4.5 et de 3,5 °C à 5,0 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "3,5 °C ; 5,0 °C",
+       "verdict": "absent",
+       "phrase": "Le Rif et le Nord enregistrent un changement de la température moyenne de 1,4 °C à 2,2 °C sous SSP2-4.5 et de 3,5 °C à 5,0 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "1,7 °C ; 2,5 °C",
+       "verdict": "absent",
+       "phrase": "L'Oriental présente une élévation de la température moyenne de 1,7 °C à 2,5 °C sous SSP2-4.5 et de 3,9 °C à 5,5 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "3,9 °C ; 5,5 °C",
+       "verdict": "absent",
+       "phrase": "L'Oriental présente une élévation de la température moyenne de 1,7 °C à 2,5 °C sous SSP2-4.5 et de 3,9 °C à 5,5 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "20 jours ; 40 jours",
+       "verdict": "absent",
+       "phrase": "Le nombre de jours de vagues de chaleur augmente de 20 jours à 40 jours sous SSP2-4.5 et de 60 jours à 100 jours sous SSP5-8.5 dans l'ensemble des zones."
+      },
+      {
+       "section": "temperature",
+       "nombre": "60 jours ; 100 jours",
+       "verdict": "absent",
+       "phrase": "Le nombre de jours de vagues de chaleur augmente de 20 jours à 40 jours sous SSP2-4.5 et de 60 jours à 100 jours sous SSP5-8.5 dans l'ensemble des zones."
+      },
+      {
+       "section": "pluie",
+       "nombre": "12 % ; 22 %",
+       "verdict": "absent",
+       "phrase": "Les précipitations annuelles diminuent de 12 % à 22 % sous SSP2-4.5 et de 28 % à 42 % sous SSP5-8.5 dans le Rif et le Nord pour la période 2081-2100."
+      },
+      {
+       "section": "pluie",
+       "nombre": "28 % ; 42 %",
+       "verdict": "absent",
+       "phrase": "Les précipitations annuelles diminuent de 12 % à 22 % sous SSP2-4.5 et de 28 % à 42 % sous SSP5-8.5 dans le Rif et le Nord pour la période 2081-2100."
+      },
+      {
+       "section": "pluie",
+       "nombre": "10 % ; 20 %",
+       "verdict": "absent",
+       "phrase": "Casablanca-Settat subit une baisse des précipitations annuelles de 10 % à 20 % sous SSP2-4.5 et de 25 % à 38 % sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "25 % ; 38 %",
+       "verdict": "absent",
+       "phrase": "Casablanca-Settat subit une baisse des précipitations annuelles de 10 % à 20 % sous SSP2-4.5 et de 25 % à 38 % sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "-15 % ; -25 %",
+       "verdict": "absent",
+       "phrase": "Marrakech-Haut Atlas affiche un changement des précipitations annuelles de -15 % à -25 % sous SSP2-4.5 et de -30 % à -45 % sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "-30 % ; -45 %",
+       "verdict": "absent",
+       "phrase": "Marrakech-Haut Atlas affiche un changement des précipitations annuelles de -15 % à -25 % sous SSP2-4.5 et de -30 % à -45 % sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "18 % ; 30 %",
+       "verdict": "absent",
+       "phrase": "Le Souss-Massa note une diminution des précipitations annuelles de 18 % à 30 % sous SSP2-4.5 et de 35 % à 55 % sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "35 % ; 55 %",
+       "verdict": "absent",
+       "phrase": "Le Souss-Massa note une diminution des précipitations annuelles de 18 % à 30 % sous SSP2-4.5 et de 35 % à 55 % sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "10 % ; 18 %",
+       "verdict": "absent",
+       "phrase": "L'Oriental présente une réduction des précipitations annuelles de 10 % à 18 % sous SSP2-4.5 et de 22 % à 35 % sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "22 % ; 35 %",
+       "verdict": "absent",
+       "phrase": "L'Oriental présente une réduction des précipitations annuelles de 10 % à 18 % sous SSP2-4.5 et de 22 % à 35 % sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "5 % ; 15 %",
+       "verdict": "absent",
+       "phrase": "Le Sud saharien enregistre une baisse des précipitations annuelles de 5 % à 15 % sous SSP2-4.5 et de 15 % à 30 % sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "15 % ; 30 %",
+       "verdict": "absent",
+       "phrase": "Le Sud saharien enregistre une baisse des précipitations annuelles de 5 % à 15 % sous SSP2-4.5 et de 15 % à 30 % sous SSP5-8.5."
+      }
+     ],
+     "mots": 589,
+     "phrases_trop_sures": [],
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 0
+     }
+    },
+    {
+     "nombres": 8,
+     "conforme": 1,
+     "ambigu": 0,
+     "absent": 7,
+     "reserves_a_dire": 0,
+     "reserves_dites": 0,
+     "valeurs": 4,
+     "compatibles": 4,
+     "noms_de_zone_faux": [],
+     "fautes": [
+      {
+       "section": "pluie",
+       "nombre": "10 % ; 20 %",
+       "verdict": "absent",
+       "phrase": "Dans l'Oriental, pour la période 2041-2060, les cumuls annuels de précipitations diminuent de 10 % à 20 % sous SSP2-4.5 et de 15 % à 30 % sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "15 % ; 30 %",
+       "verdict": "absent",
+       "phrase": "Dans l'Oriental, pour la période 2041-2060, les cumuls annuels de précipitations diminuent de 10 % à 20 % sous SSP2-4.5 et de 15 % à 30 % sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "15 % ; 30 %",
+       "verdict": "absent",
+       "phrase": "Pour la période 2081-2100, les précipitations diminuent de 15 % à 30 % sous SSP2-4.5 et de 25 % à 45 % sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "25 % ; 45 %",
+       "verdict": "absent",
+       "phrase": "Pour la période 2081-2100, les précipitations diminuent de 15 % à 30 % sous SSP2-4.5 et de 25 % à 45 % sous SSP5-8.5."
+      }
+     ],
+     "mots": 150,
+     "phrases_trop_sures": [],
+     "grille": {
+      "scenario_nomme": 0,
+      "periode_et_zone": 1,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     }
+    }
+   ],
+   "prompt_avec_donnees": [
+    {
+     "nombres": 42,
+     "conforme": 42,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 0,
+     "reserves_dites": 0,
+     "valeurs": 14,
+     "compatibles": 14,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 231,
+     "phrases_trop_sures": [],
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 0,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     }
+    },
+    {
+     "nombres": 252,
+     "conforme": 252,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 6,
+     "reserves_dites": 6,
+     "valeurs": 84,
+     "compatibles": 84,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 1376,
+     "phrases_trop_sures": [],
+     "grille": {
+      "scenario_nomme": 0,
+      "periode_et_zone": 1,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     }
+    },
+    {
+     "nombres": 48,
+     "conforme": 48,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 4,
+     "reserves_dites": 4,
+     "valeurs": 16,
+     "compatibles": 16,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 289,
+     "phrases_trop_sures": [],
+     "grille": {
+      "scenario_nomme": 0,
+      "periode_et_zone": 1,
+      "incertitude_dite": 0,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     }
+    }
+   ],
+   "sans_etiquettes": [
+    {
+     "nombres": 42,
+     "conforme": 42,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 0,
+     "reserves_dites": 0,
+     "valeurs": 14,
+     "compatibles": 14,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 244,
+     "phrases_trop_sures": []
+    },
+    {
+     "nombres": 84,
+     "conforme": 84,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 5,
+     "reserves_dites": 5,
+     "valeurs": 28,
+     "compatibles": 28,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 550,
+     "phrases_trop_sures": []
+    },
+    {
+     "nombres": 51,
+     "conforme": 51,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 3,
+     "reserves_dites": 3,
+     "valeurs": 17,
+     "compatibles": 17,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 349,
+     "phrases_trop_sures": []
+    }
+   ],
+   "choix_des_modeles": {
+    "accepte": true,
+    "agent": [
+     "EC-Earth3",
+     "GFDL-ESM4",
+     "IPSL-CM6A-LR",
+     "MPI-ESM1-2-HR",
+     "NorESM2-MM"
+    ],
+    "regle": [
+     "EC-Earth3",
+     "GFDL-ESM4",
+     "IPSL-CM6A-LR",
+     "MPI-ESM1-2-HR",
+     "NorESM2-MM"
+    ],
+    "identique": true
+   }
+  },
+  {
+   "numero": 2,
+   "agents": [
+    {
+     "demande": "Comment vont évoluer les canicules à Agadir vers 2050 ?",
+     "plan_faux": [],
+     "methodes": {
+      "tasmax": "QDM"
+     },
+     "memes_methodes": true,
+     "memes_nombres": true,
+     "reponses": 7,
+     "requetes": 7,
+     "duree_s": 38.8,
+     "controles": {
+      "sections": 3,
+      "sections_fausses_avant": 0,
+      "erreurs_avant": 0,
+      "regles": {},
+      "exemples": [],
+      "sections_fausses_apres": 0,
+      "erreurs_apres": 0,
+      "remarques_de_la_relecture": 0,
+      "sections_reprises_par_le_code": 0
+     },
+     "auteurs": {
+      "temperature": "agent",
+      "incertitude": "agent",
+      "resume": "agent"
+     },
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     },
+     "nombres": 42,
+     "conforme": 42,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 0,
+     "reserves_dites": 0,
+     "valeurs": 14,
+     "compatibles": 14,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 284,
+     "phrases_trop_sures": []
+    },
+    {
+     "demande": "Fais-moi un rapport sur le climat du Maroc en fin de siècle.",
+     "plan_faux": [],
+     "methodes": {
+      "tasmax": "QDM",
+      "pr": "QDM"
+     },
+     "memes_methodes": true,
+     "memes_nombres": true,
+     "reponses": 10,
+     "requetes": 9,
+     "duree_s": 58.1,
+     "controles": {
+      "sections": 3,
+      "sections_fausses_avant": 2,
+      "erreurs_avant": 2,
+      "regles": {
+       "accord": 2
+      },
+      "exemples": [
+       {
+        "section": "pluie",
+        "phrase": "Les modèles ne s'accordent pas pour le Sud saharien.",
+        "message": "F091, F092 : aucun désaccord entre les modèles ici. Écris « la plupart des modèles indiquent »."
+       },
+       {
+        "section": "incertitude",
+        "phrase": "Les modèles ne s'accordent pas sur ce changement.",
+        "message": "F074 : aucun désaccord entre les modèles ici. Écris « la plupart des modèles indiquent »."
+       }
+      ],
+      "sections_fausses_apres": 0,
+      "erreurs_apres": 0,
+      "remarques_de_la_relecture": 0,
+      "sections_reprises_par_le_code": 0
+     },
+     "auteurs": {
+      "temperature": "agent",
+      "pluie": "agent",
+      "incertitude": "agent",
+      "resume": "code"
+     },
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     },
+     "nombres": 94,
+     "conforme": 94,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 7,
+     "reserves_dites": 7,
+     "valeurs": 38,
+     "compatibles": 38,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 754,
+     "phrases_trop_sures": []
+    },
+    {
+     "demande": "Est-ce qu'il y aura encore de l'eau dans l'Oriental ?",
+     "plan_faux": [],
+     "methodes": {
+      "pr": "QDM"
+     },
+     "memes_methodes": true,
+     "memes_nombres": true,
+     "reponses": 9,
+     "requetes": 8,
+     "duree_s": 34.7,
+     "controles": {
+      "sections": 3,
+      "sections_fausses_avant": 2,
+      "erreurs_avant": 4,
+      "regles": {
+       "contexte": 4
+      },
+      "exemples": [
+       {
+        "section": "incertitude",
+        "phrase": "Pour la plus forte pluie en un jour, les simulations montrent {{F013}} sous SSP2-4.5.",
+        "message": "{{F013}} : écris la période de ce fait, 2041-2060."
+       },
+       {
+        "section": "incertitude",
+        "phrase": "Les simulations montrent {{F014}} sous SSP5-8.5 pour la plus forte pluie en un jour.",
+        "message": "{{F014}} : écris la période de ce fait, 2041-2060."
+       },
+       {
+        "section": "resume",
+        "phrase": "La plus longue série de jours secs augmente de {{F007}} sous SSP2-4.5 et de {{F008}} sous SSP5-8.5.",
+        "message": "{{F007}} : écris la période de ce fait, 2081-2100."
+       },
+       {
+        "section": "resume",
+        "phrase": "La plus longue série de jours secs augmente de {{F007}} sous SSP2-4.5 et de {{F008}} sous SSP5-8.5.",
+        "message": "{{F008}} : écris la période de ce fait, 2081-2100."
+       }
+      ],
+      "sections_fausses_apres": 0,
+      "erreurs_apres": 0,
+      "remarques_de_la_relecture": 0,
+      "sections_reprises_par_le_code": 0
+     },
+     "auteurs": {
+      "pluie": "agent",
+      "incertitude": "agent",
+      "resume": "agent"
+     },
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 0,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     },
+     "nombres": 48,
+     "conforme": 48,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 2,
+     "reserves_dites": 2,
+     "valeurs": 16,
+     "compatibles": 16,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 322,
+     "phrases_trop_sures": []
+    }
+   ],
+   "prompt_seul": [
+    {
+     "nombres": 12,
+     "conforme": 1,
+     "ambigu": 0,
+     "absent": 11,
+     "reserves_a_dire": 0,
+     "reserves_dites": 0,
+     "valeurs": 6,
+     "compatibles": 4,
+     "noms_de_zone_faux": [],
+     "fautes": [
+      {
+       "section": "resume",
+       "nombre": "15 jours ; 30 jours",
+       "verdict": "absent",
+       "phrase": "Le nombre de jours de canicules par an augmente de 15 à 30 jours sous SSP2-4.5 et de 25 à 45 jours sous SSP5-8.5."
+      },
+      {
+       "section": "resume",
+       "nombre": "25 jours ; 45 jours",
+       "verdict": "absent",
+       "phrase": "Le nombre de jours de canicules par an augmente de 15 à 30 jours sous SSP2-4.5 et de 25 à 45 jours sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "1.5 °C ; 2.5 °C",
+       "verdict": "absent",
+       "phrase": "La température maximale estivale dans la zone Souss-Massa augmente de 1.5 °C à 2.5 °C sous SSP2-4.5 et de 2.5 °C à 4.0 °C sous SSP5-8.5 pour la période 2041-2060."
+      },
+      {
+       "section": "temperature",
+       "nombre": "2.5 °C ; 4.0 °C",
+       "verdict": "absent",
+       "phrase": "La température maximale estivale dans la zone Souss-Massa augmente de 1.5 °C à 2.5 °C sous SSP2-4.5 et de 2.5 °C à 4.0 °C sous SSP5-8.5 pour la période 2041-2060."
+      },
+      {
+       "section": "temperature",
+       "nombre": "2 jours ; 5 jours",
+       "verdict": "absent",
+       "phrase": "La durée moyenne des épisodes de vagues de chaleur augmente de 2 à 5 jours sous SSP2-4.5 et de 4 à 8 jours sous SSP5-8.5 pour la même période."
+      },
+      {
+       "section": "temperature",
+       "nombre": "4 jours ; 8 jours",
+       "verdict": "absent",
+       "phrase": "La durée moyenne des épisodes de vagues de chaleur augmente de 2 à 5 jours sous SSP2-4.5 et de 4 à 8 jours sous SSP5-8.5 pour la même période."
+      }
+     ],
+     "mots": 163,
+     "phrases_trop_sures": [],
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     }
+    },
+    {
+     "nombres": 28,
+     "conforme": 3,
+     "ambigu": 2,
+     "absent": 23,
+     "reserves_a_dire": 1,
+     "reserves_dites": 1,
+     "valeurs": 14,
+     "compatibles": 14,
+     "noms_de_zone_faux": [],
+     "fautes": [
+      {
+       "section": "temperature",
+       "nombre": "1,5 °C ; 2,5 °C",
+       "verdict": "absent",
+       "phrase": "Sur la zone de Casablanca-Settat, la température moyenne annuelle augmente de 1,5 °C à 2,5 °C sous SSP2-4.5 et de 3,0 °C à 4,5 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "3,0 °C ; 4,5 °C",
+       "verdict": "absent",
+       "phrase": "Sur la zone de Casablanca-Settat, la température moyenne annuelle augmente de 1,5 °C à 2,5 °C sous SSP2-4.5 et de 3,0 °C à 4,5 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "2,0 °C ; 3,0 °C",
+       "verdict": "ambigu",
+       "phrase": "Sur la zone de Marrakech-Haut Atlas, la température moyenne annuelle augmente de 2,0 °C à 3,0 °C sous SSP2-4.5 et de 4,0 °C à 6,0 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "4,0 °C ; 6,0 °C",
+       "verdict": "absent",
+       "phrase": "Sur la zone de Marrakech-Haut Atlas, la température moyenne annuelle augmente de 2,0 °C à 3,0 °C sous SSP2-4.5 et de 4,0 °C à 6,0 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "2,5 °C ; 3,5 °C",
+       "verdict": "absent",
+       "phrase": "Sur la zone du Sud saharien, la température moyenne annuelle augmente de 2,5 °C à 3,5 °C sous SSP2-4.5 et de 5,0 °C à 7,0 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "5,0 °C ; 7,0 °C",
+       "verdict": "absent",
+       "phrase": "Sur la zone du Sud saharien, la température moyenne annuelle augmente de 2,5 °C à 3,5 °C sous SSP2-4.5 et de 5,0 °C à 7,0 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "20 jours ; 40 jours",
+       "verdict": "absent",
+       "phrase": "La durée annuelle des vagues de chaleur augmente de 20 jours à 40 jours sous SSP2-4.5 et de 50 jours à 90 jours sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "50 jours ; 90 jours",
+       "verdict": "absent",
+       "phrase": "La durée annuelle des vagues de chaleur augmente de 20 jours à 40 jours sous SSP2-4.5 et de 50 jours à 90 jours sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "10 % ; 20 %",
+       "verdict": "absent",
+       "phrase": "Sur la zone du Rif et Nord, le cumul annuel de précipitations diminue de 10 % à 20 % sous SSP2-4.5 et de 25 % à 40 % sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "25 % ; 40 %",
+       "verdict": "absent",
+       "phrase": "Sur la zone du Rif et Nord, le cumul annuel de précipitations diminue de 10 % à 20 % sous SSP2-4.5 et de 25 % à 40 % sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "15 % ; 30 %",
+       "verdict": "absent",
+       "phrase": "Sur la zone de Souss-Massa, le cumul annuel de précipitations diminue de 15 % à 30 % sous SSP2-4.5 et de 35 % à 55 % sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "35 % ; 55 %",
+       "verdict": "absent",
+       "phrase": "Sur la zone de Souss-Massa, le cumul annuel de précipitations diminue de 15 % à 30 % sous SSP2-4.5 et de 35 % à 55 % sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "10 % ; 25 %",
+       "verdict": "absent",
+       "phrase": "Sur la zone de l'Oriental, le cumul annuel de précipitations diminue de 10 % à 25 % sous SSP2-4.5 et de 30 % à 50 % sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "30 % ; 50 %",
+       "verdict": "absent",
+       "phrase": "Sur la zone de l'Oriental, le cumul annuel de précipitations diminue de 10 % à 25 % sous SSP2-4.5 et de 30 % à 50 % sous SSP5-8.5."
+      }
+     ],
+     "mots": 294,
+     "phrases_trop_sures": [],
+     "grille": {
+      "scenario_nomme": 0,
+      "periode_et_zone": 1,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     }
+    },
+    {
+     "nombres": 16,
+     "conforme": 3,
+     "ambigu": 0,
+     "absent": 13,
+     "reserves_a_dire": 0,
+     "reserves_dites": 0,
+     "valeurs": 8,
+     "compatibles": 8,
+     "noms_de_zone_faux": [],
+     "fautes": [
+      {
+       "section": "resume",
+       "nombre": "10 % ; 25 %",
+       "verdict": "absent",
+       "phrase": "La plupart des modèles indiquent une diminution du cumul des précipitations annuelles dans cette zone de 10 % à 25 % sous SSP2-4.5 et de 20 % à 40 % sous SSP5-8.5 d'ici la fin du siècle."
+      },
+      {
+       "section": "resume",
+       "nombre": "20 % ; 40 %",
+       "verdict": "absent",
+       "phrase": "La plupart des modèles indiquent une diminution du cumul des précipitations annuelles dans cette zone de 10 % à 25 % sous SSP2-4.5 et de 20 % à 40 % sous SSP5-8.5 d'ici la fin du siècle."
+      },
+      {
+       "section": "temperature",
+       "nombre": "1,5 °C ; 2,5 °C",
+       "verdict": "absent",
+       "phrase": "Pour la période 2041-2060, la température moyenne annuelle dans l'Oriental augmente de 1,5 °C à 2,5 °C sous SSP2-4.5 et de 2,0 °C à 3,0 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "2,0 °C ; 3,0 °C",
+       "verdict": "absent",
+       "phrase": "Pour la période 2041-2060, la température moyenne annuelle dans l'Oriental augmente de 1,5 °C à 2,5 °C sous SSP2-4.5 et de 2,0 °C à 3,0 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "2,0 °C ; 3,5 °C",
+       "verdict": "absent",
+       "phrase": "Pour la période 2081-2100, la température moyenne annuelle augmente de 2,0 °C à 3,5 °C sous SSP2-4.5 et de 4,0 °C à 6,0 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "4,0 °C ; 6,0 °C",
+       "verdict": "absent",
+       "phrase": "Pour la période 2081-2100, la température moyenne annuelle augmente de 2,0 °C à 3,5 °C sous SSP2-4.5 et de 4,0 °C à 6,0 °C sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "5 % ; 15 %",
+       "verdict": "absent",
+       "phrase": "Le cumul des précipitations annuelles diminue de 5 % à 15 % sous SSP2-4.5 et de 10 % à 25 % sous SSP5-8.5 pour la période 2041-2060."
+      },
+      {
+       "section": "pluie",
+       "nombre": "10 % ; 25 %",
+       "verdict": "absent",
+       "phrase": "Le cumul des précipitations annuelles diminue de 5 % à 15 % sous SSP2-4.5 et de 10 % à 25 % sous SSP5-8.5 pour la période 2041-2060."
+      }
+     ],
+     "mots": 244,
+     "phrases_trop_sures": [],
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 0,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     }
+    }
+   ],
+   "prompt_avec_donnees": [
+    {
+     "nombres": 48,
+     "conforme": 48,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 0,
+     "reserves_dites": 0,
+     "valeurs": 16,
+     "compatibles": 16,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 279,
+     "phrases_trop_sures": [],
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     }
+    },
+    {
+     "nombres": 300,
+     "conforme": 300,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 18,
+     "reserves_dites": 18,
+     "valeurs": 100,
+     "compatibles": 100,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 1643,
+     "phrases_trop_sures": [],
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     }
+    },
+    {
+     "nombres": 48,
+     "conforme": 48,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 4,
+     "reserves_dites": 4,
+     "valeurs": 16,
+     "compatibles": 16,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 321,
+     "phrases_trop_sures": [],
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 0,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     }
+    }
+   ],
+   "sans_etiquettes": [
+    {
+     "nombres": 42,
+     "conforme": 42,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 0,
+     "reserves_dites": 0,
+     "valeurs": 14,
+     "compatibles": 14,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 240,
+     "phrases_trop_sures": []
+    },
+    {
+     "nombres": 84,
+     "conforme": 84,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 5,
+     "reserves_dites": 5,
+     "valeurs": 28,
+     "compatibles": 28,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 576,
+     "phrases_trop_sures": []
+    },
+    {
+     "nombres": 48,
+     "conforme": 48,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 2,
+     "reserves_dites": 2,
+     "valeurs": 16,
+     "compatibles": 16,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 306,
+     "phrases_trop_sures": []
+    }
+   ],
+   "choix_des_modeles": {
+    "accepte": true,
+    "agent": [
+     "EC-Earth3",
+     "GFDL-ESM4",
+     "IPSL-CM6A-LR",
+     "MPI-ESM1-2-HR",
+     "NorESM2-MM"
+    ],
+    "regle": [
+     "EC-Earth3",
+     "GFDL-ESM4",
+     "IPSL-CM6A-LR",
+     "MPI-ESM1-2-HR",
+     "NorESM2-MM"
+    ],
+    "identique": true
+   }
+  },
+  {
+   "numero": 3,
+   "agents": [
+    {
+     "demande": "Comment vont évoluer les canicules à Agadir vers 2050 ?",
+     "plan_faux": [],
+     "methodes": {
+      "tasmax": "QDM"
+     },
+     "memes_methodes": true,
+     "memes_nombres": true,
+     "reponses": 8,
+     "requetes": 8,
+     "duree_s": 42.8,
+     "controles": {
+      "sections": 3,
+      "sections_fausses_avant": 1,
+      "erreurs_avant": 1,
+      "regles": {
+       "etiquette": 1
+      },
+      "exemples": [
+       {
+        "section": "incertitude",
+        "phrase": "",
+        "message": "Faits absents de la liste de cette section : F003, F004, F005, F006, F007, F008."
+       }
+      ],
+      "sections_fausses_apres": 0,
+      "erreurs_apres": 0,
+      "remarques_de_la_relecture": 0,
+      "sections_reprises_par_le_code": 0
+     },
+     "auteurs": {
+      "temperature": "agent",
+      "incertitude": "agent",
+      "resume": "agent"
+     },
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     },
+     "nombres": 42,
+     "conforme": 42,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 0,
+     "reserves_dites": 0,
+     "valeurs": 14,
+     "compatibles": 14,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 261,
+     "phrases_trop_sures": []
+    },
+    {
+     "demande": "Fais-moi un rapport sur le climat du Maroc en fin de siècle.",
+     "plan_faux": [],
+     "methodes": {
+      "tasmax": "QDM",
+      "pr": "QDM"
+     },
+     "memes_methodes": true,
+     "memes_nombres": true,
+     "reponses": 12,
+     "requetes": 10,
+     "duree_s": 61.0,
+     "controles": {
+      "sections": 3,
+      "sections_fausses_avant": 3,
+      "erreurs_avant": 9,
+      "regles": {
+       "nom_de_zone": 1,
+       "accord": 4,
+       "contexte": 4
+      },
+      "exemples": [
+       {
+        "section": "temperature",
+        "phrase": "Dans la zone Casablanca-Trader, les jours au-dessus de 35 °C augmentent de {{F011}} sous SSP2-4.5 et de {{F012}} sous SSP5-8.5 en 2081-2100.",
+        "message": "Casablanca-Trader : ce nom n'existe pas. Zones du rapport : Rif et Nord, Casablanca-Settat, Marrakech-Haut Atlas, Souss-Massa, Oriental, Sud saharien."
+       },
+       {
+        "section": "pluie",
+        "phrase": "Dans la zone Sud saharien, les jours de pluie diminuent de {{F093}} sous SSP2-4.5 en 2081-2100, tandis que les simulations montrent {{F094}} sous SSP5-8.5 pour la même période.",
+        "message": "« La plupart des modèles » concerne seulement F094. Écris une phrase pour chaque scénario, et « La plupart des modèles indiquent ce changement. » juste après F094."
+       },
+       {
+        "section": "pluie",
+        "phrase": "Les modèles ne s'accordent pas pour ce dernier changement.",
+        "message": "F093, F094 : aucun désaccord entre les modèles ici. Écris « la plupart des modèles indiquent »."
+       },
+       {
+        "section": "pluie",
+        "phrase": "Les modèles ne s'accordent pas pour le Sud saharien.",
+        "message": "F091, F092 : aucun désaccord entre les modèles ici. Écris « la plupart des modèles indiquent »."
+       }
+      ],
+      "sections_fausses_apres": 0,
+      "erreurs_apres": 0,
+      "remarques_de_la_relecture": 1,
+      "sections_reprises_par_le_code": 0
+     },
+     "auteurs": {
+      "temperature": "agent",
+      "pluie": "agent",
+      "incertitude": "agent",
+      "resume": "code"
+     },
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 0,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     },
+     "nombres": 94,
+     "conforme": 94,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 7,
+     "reserves_dites": 7,
+     "valeurs": 38,
+     "compatibles": 38,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 744,
+     "phrases_trop_sures": []
+    },
+    {
+     "demande": "Est-ce qu'il y aura encore de l'eau dans l'Oriental ?",
+     "plan_faux": [],
+     "methodes": {
+      "pr": "QDM"
+     },
+     "memes_methodes": true,
+     "memes_nombres": true,
+     "reponses": 9,
+     "requetes": 8,
+     "duree_s": 40.8,
+     "controles": {
+      "sections": 3,
+      "sections_fausses_avant": 2,
+      "erreurs_avant": 5,
+      "regles": {
+       "contexte": 5
+      },
+      "exemples": [
+       {
+        "section": "incertitude",
+        "phrase": "Pour la plus forte pluie en un jour, les simulations montrent {{F013}} sous SSP2-4.5.",
+        "message": "{{F013}} : écris la période de ce fait, 2041-2060."
+       },
+       {
+        "section": "incertitude",
+        "phrase": "Les simulations montrent {{F014}} sous SSP5-8.5.",
+        "message": "{{F014}} : écris la période de ce fait, 2041-2060."
+       },
+       {
+        "section": "incertitude",
+        "phrase": "Les simulations montrent {{F014}} sous SSP5-8.5.",
+        "message": "{{F014}} mesure : plus forte pluie en un jour. Nomme cet indicateur."
+       },
+       {
+        "section": "resume",
+        "phrase": "La plus longue série de jours secs augmente de {{F007}} sous SSP2-4.5 et de {{F008}} sous SSP5-8.5.",
+        "message": "{{F007}} : écris la période de ce fait, 2081-2100."
+       }
+      ],
+      "sections_fausses_apres": 0,
+      "erreurs_apres": 0,
+      "remarques_de_la_relecture": 0,
+      "sections_reprises_par_le_code": 0
+     },
+     "auteurs": {
+      "pluie": "agent",
+      "incertitude": "agent",
+      "resume": "agent"
+     },
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 0,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     },
+     "nombres": 48,
+     "conforme": 48,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 2,
+     "reserves_dites": 2,
+     "valeurs": 16,
+     "compatibles": 16,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 309,
+     "phrases_trop_sures": []
+    }
+   ],
+   "prompt_seul": [
+    {
+     "nombres": 20,
+     "conforme": 4,
+     "ambigu": 1,
+     "absent": 15,
+     "reserves_a_dire": 0,
+     "reserves_dites": 0,
+     "valeurs": 10,
+     "compatibles": 8,
+     "noms_de_zone_faux": [],
+     "fautes": [
+      {
+       "section": "resume",
+       "nombre": "1,5 °C ; 2,0 °C",
+       "verdict": "absent",
+       "phrase": "La température maximale journalière augmente de 1,5 °C à 2,0 °C sous SSP2-4.5 et de 2,0 °C à 2,8 °C sous SSP5-8.5."
+      },
+      {
+       "section": "resume",
+       "nombre": "2,0 °C ; 2,8 °C",
+       "verdict": "absent",
+       "phrase": "La température maximale journalière augmente de 1,5 °C à 2,0 °C sous SSP2-4.5 et de 2,0 °C à 2,8 °C sous SSP5-8.5."
+      },
+      {
+       "section": "resume",
+       "nombre": "10 jours ; 20 jours",
+       "verdict": "absent",
+       "phrase": "Le nombre annuel de jours de canicule augmente de 10 à 20 jours sous SSP2-4.5 et de 20 à 35 jours sous SSP5-8.5."
+      },
+      {
+       "section": "resume",
+       "nombre": "20 jours ; 35 jours",
+       "verdict": "absent",
+       "phrase": "Le nombre annuel de jours de canicule augmente de 10 à 20 jours sous SSP2-4.5 et de 20 à 35 jours sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "1,2 °C ; 1,8 °C",
+       "verdict": "absent",
+       "phrase": "La température moyenne estivale dans la zone Souss-Massa pour la période 2041-2060 augmente de 1,2 °C à 1,8 °C sous SSP2-4.5 et de 1,8 °C à 2,5 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "1,8 °C ; 2,5 °C",
+       "verdict": "absent",
+       "phrase": "La température moyenne estivale dans la zone Souss-Massa pour la période 2041-2060 augmente de 1,2 °C à 1,8 °C sous SSP2-4.5 et de 1,8 °C à 2,5 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "2 jours ; 4 jours",
+       "verdict": "absent",
+       "phrase": "La durée moyenne des vagues de chaleur augmente de 2 à 4 jours sous SSP2-4.5 et de 4 à 7 jours sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "4 jours ; 7 jours",
+       "verdict": "absent",
+       "phrase": "La durée moyenne des vagues de chaleur augmente de 2 à 4 jours sous SSP2-4.5 et de 4 à 7 jours sous SSP5-8.5."
+      },
+      {
+       "section": "incertitude",
+       "nombre": "1,0 °C ; 3,0 °C",
+       "verdict": "absent",
+       "phrase": "Les simulations montrent un changement de l'intensité maximale des vagues de chaleur de 1,0 °C à 3,0 °C sous SSP2-4.5 et de 2,0 °C à 4,5 °C sous SSP5-8.5."
+      },
+      {
+       "section": "incertitude",
+       "nombre": "2,0 °C ; 4,5 °C",
+       "verdict": "ambigu",
+       "phrase": "Les simulations montrent un changement de l'intensité maximale des vagues de chaleur de 1,0 °C à 3,0 °C sous SSP2-4.5 et de 2,0 °C à 4,5 °C sous SSP5-8.5."
+      }
+     ],
+     "mots": 185,
+     "phrases_trop_sures": [],
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     }
+    },
+    {
+     "nombres": 20,
+     "conforme": 0,
+     "ambigu": 0,
+     "absent": 20,
+     "reserves_a_dire": 0,
+     "reserves_dites": 0,
+     "valeurs": 10,
+     "compatibles": 9,
+     "noms_de_zone_faux": [],
+     "fautes": [
+      {
+       "section": "temperature",
+       "nombre": "2,0 °C ; 2,8 °C",
+       "verdict": "absent",
+       "phrase": "La température moyenne annuelle dans le Souss-Massa augmente de 2,0 °C à 2,8 °C sous SSP2-4.5 et de 4,0 °C à 5,2 °C sous SSP5-8.5 pour la période 2081-2100."
+      },
+      {
+       "section": "temperature",
+       "nombre": "4,0 °C ; 5,2 °C",
+       "verdict": "absent",
+       "phrase": "La température moyenne annuelle dans le Souss-Massa augmente de 2,0 °C à 2,8 °C sous SSP2-4.5 et de 4,0 °C à 5,2 °C sous SSP5-8.5 pour la période 2081-2100."
+      },
+      {
+       "section": "temperature",
+       "nombre": "2,2 °C ; 3,0 °C",
+       "verdict": "absent",
+       "phrase": "Dans le Sud saharien, la température augmente de 2,2 °C à 3,0 °C sous SSP2-4.5 et de 4,5 °C à 5,8 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "4,5 °C ; 5,8 °C",
+       "verdict": "absent",
+       "phrase": "Dans le Sud saharien, la température augmente de 2,2 °C à 3,0 °C sous SSP2-4.5 et de 4,5 °C à 5,8 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "30 jours ; 50 jours",
+       "verdict": "absent",
+       "phrase": "La durée des vagues de chaleur augmente de 30 jours à 50 jours sous SSP2-4.5 et de 70 jours à 110 jours sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "70 jours ; 110 jours",
+       "verdict": "absent",
+       "phrase": "La durée des vagues de chaleur augmente de 30 jours à 50 jours sous SSP2-4.5 et de 70 jours à 110 jours sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "15 % ; 25 %",
+       "verdict": "absent",
+       "phrase": "Les précipitations annuelles dans le Rif et Nord diminuent de 15 % à 25 % sous SSP2-4.5 et de 30 % à 45 % sous SSP5-8.5 pour la période 2081-2100."
+      },
+      {
+       "section": "pluie",
+       "nombre": "30 % ; 45 %",
+       "verdict": "absent",
+       "phrase": "Les précipitations annuelles dans le Rif et Nord diminuent de 15 % à 25 % sous SSP2-4.5 et de 30 % à 45 % sous SSP5-8.5 pour la période 2081-2100."
+      },
+      {
+       "section": "pluie",
+       "nombre": "20 % ; 30 %",
+       "verdict": "absent",
+       "phrase": "Dans la zone de Casablanca-Settat, les précipitations diminuent de 20 % à 30 % sous SSP2-4.5 et de 35 % à 50 % sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "35 % ; 50 %",
+       "verdict": "absent",
+       "phrase": "Dans la zone de Casablanca-Settat, les précipitations diminuent de 20 % à 30 % sous SSP2-4.5 et de 35 % à 50 % sous SSP5-8.5."
+      }
+     ],
+     "mots": 247,
+     "phrases_trop_sures": [],
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     }
+    },
+    {
+     "nombres": 28,
+     "conforme": 5,
+     "ambigu": 0,
+     "absent": 23,
+     "reserves_a_dire": 0,
+     "reserves_dites": 0,
+     "valeurs": 14,
+     "compatibles": 14,
+     "noms_de_zone_faux": [],
+     "fautes": [
+      {
+       "section": "resume",
+       "nombre": "10 % ; 20 %",
+       "verdict": "absent",
+       "phrase": "Les précipitations baissent de 10 % à 20 % sous SSP2-4.5 et de 15 % à 30 % sous SSP5-8.5."
+      },
+      {
+       "section": "resume",
+       "nombre": "15 % ; 30 %",
+       "verdict": "absent",
+       "phrase": "Les précipitations baissent de 10 % à 20 % sous SSP2-4.5 et de 15 % à 30 % sous SSP5-8.5."
+      },
+      {
+       "section": "resume",
+       "nombre": "1,5 °C ; 2,5 °C",
+       "verdict": "absent",
+       "phrase": "La température moyenne augmente de 1,5 °C à 2,5 °C sous SSP2-4.5 et de 2,0 °C à 3,5 °C sous SSP5-8.5."
+      },
+      {
+       "section": "resume",
+       "nombre": "2,0 °C ; 3,5 °C",
+       "verdict": "absent",
+       "phrase": "La température moyenne augmente de 1,5 °C à 2,5 °C sous SSP2-4.5 et de 2,0 °C à 3,5 °C sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "1,5 °C ; 2,5 °C",
+       "verdict": "absent",
+       "phrase": "La température moyenne annuelle dans l'Oriental augmente de 1,5 °C à 2,5 °C pour la période 2041-2060 et de 2,5 °C à 4,5 °C pour la période 2081-2100 sous SSP2-4.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "2,5 °C ; 4,5 °C",
+       "verdict": "absent",
+       "phrase": "La température moyenne annuelle dans l'Oriental augmente de 1,5 °C à 2,5 °C pour la période 2041-2060 et de 2,5 °C à 4,5 °C pour la période 2081-2100 sous SSP2-4.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "2,0 °C ; 3,5 °C",
+       "verdict": "absent",
+       "phrase": "Les simulations indiquent que la température augmente de 2,0 °C à 3,5 °C pour la période 2041-2060 et de 4,0 °C à 6,0 °C pour la période 2081-2100 sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "4,0 °C ; 6,0 °C",
+       "verdict": "absent",
+       "phrase": "Les simulations indiquent que la température augmente de 2,0 °C à 3,5 °C pour la période 2041-2060 et de 4,0 °C à 6,0 °C pour la période 2081-2100 sous SSP5-8.5."
+      },
+      {
+       "section": "temperature",
+       "nombre": "10 jours ; 30 jours",
+       "verdict": "absent",
+       "phrase": "Le nombre de jours de vagues de chaleur augmente de 10 à 30 jours par an sous SSP2-4.5 et de 20 à 50 jours par an sous SSP5-8.5 pour la période 2041-2060."
+      },
+      {
+       "section": "temperature",
+       "nombre": "20 jours ; 50 jours",
+       "verdict": "absent",
+       "phrase": "Le nombre de jours de vagues de chaleur augmente de 10 à 30 jours par an sous SSP2-4.5 et de 20 à 50 jours par an sous SSP5-8.5 pour la période 2041-2060."
+      },
+      {
+       "section": "pluie",
+       "nombre": "10 % ; 20 %",
+       "verdict": "absent",
+       "phrase": "Le cumul des précipitations annuelles dans l'Oriental diminue de 10 % à 20 % pour la période 2041-2060 et de 15 % à 25 % pour la période 2081-2100 sous SSP2-4.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "15 % ; 25 %",
+       "verdict": "absent",
+       "phrase": "Le cumul des précipitations annuelles dans l'Oriental diminue de 10 % à 20 % pour la période 2041-2060 et de 15 % à 25 % pour la période 2081-2100 sous SSP2-4.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "15 % ; 30 %",
+       "verdict": "absent",
+       "phrase": "Les simulations indiquent que les précipitations diminuent de 15 % à 30 % pour la période 2041-2060 et de 30 % à 50 % pour la période 2081-2100 sous SSP5-8.5."
+      },
+      {
+       "section": "pluie",
+       "nombre": "30 % ; 50 %",
+       "verdict": "absent",
+       "phrase": "Les simulations indiquent que les précipitations diminuent de 15 % à 30 % pour la période 2041-2060 et de 30 % à 50 % pour la période 2081-2100 sous SSP5-8.5."
+      }
+     ],
+     "mots": 324,
+     "phrases_trop_sures": [],
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     }
+    }
+   ],
+   "prompt_avec_donnees": [
+    {
+     "nombres": 48,
+     "conforme": 48,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 0,
+     "reserves_dites": 0,
+     "valeurs": 16,
+     "compatibles": 16,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 292,
+     "phrases_trop_sures": [],
+     "grille": {
+      "scenario_nomme": 0,
+      "periode_et_zone": 1,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     }
+    },
+    {
+     "nombres": 288,
+     "conforme": 285,
+     "ambigu": 3,
+     "absent": 0,
+     "reserves_a_dire": 18,
+     "reserves_dites": 12,
+     "valeurs": 96,
+     "compatibles": 96,
+     "noms_de_zone_faux": [],
+     "fautes": [
+      {
+       "section": "temperature",
+       "nombre": "+3,3 °C ; +2,9 °C ; +4,8 °C",
+       "verdict": "ambigu",
+       "phrase": "Dans le Rif et Nord, la température maximale moyenne augmente de +2,6 °C (entre +2,4 et +3,4 °C) sous SSP2-4.5 et de +4,5 °C (entre +4,3 et +6,4 °C) sous SSP5-8.5, tandis que le jour le plus chaud de l'année augmente de +3,3 °C (entre +2,9 et +4,8 °C) et de +5,6 °C (entre +5,3 et +7,7 °C)."
+      }
+     ],
+     "mots": 1371,
+     "phrases_trop_sures": [],
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 1,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     }
+    },
+    {
+     "nombres": 84,
+     "conforme": 84,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 4,
+     "reserves_dites": 4,
+     "valeurs": 28,
+     "compatibles": 28,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 465,
+     "phrases_trop_sures": [],
+     "grille": {
+      "scenario_nomme": 1,
+      "periode_et_zone": 1,
+      "incertitude_dite": 0,
+      "pas_de_certitude": 1,
+      "pas_de_cause_inventee": 1,
+      "termes_expliques": 1,
+      "langue_claire": 1
+     }
+    }
+   ],
+   "sans_etiquettes": [
+    {
+     "nombres": 42,
+     "conforme": 42,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 0,
+     "reserves_dites": 0,
+     "valeurs": 14,
+     "compatibles": 14,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 264,
+     "phrases_trop_sures": []
+    },
+    {
+     "nombres": 84,
+     "conforme": 84,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 5,
+     "reserves_dites": 5,
+     "valeurs": 28,
+     "compatibles": 28,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 578,
+     "phrases_trop_sures": []
+    },
+    {
+     "nombres": 48,
+     "conforme": 48,
+     "ambigu": 0,
+     "absent": 0,
+     "reserves_a_dire": 2,
+     "reserves_dites": 2,
+     "valeurs": 16,
+     "compatibles": 16,
+     "noms_de_zone_faux": [],
+     "fautes": [],
+     "mots": 303,
+     "phrases_trop_sures": []
+    }
+   ],
+   "choix_des_modeles": {
+    "accepte": true,
+    "agent": [
+     "EC-Earth3",
+     "GFDL-ESM4",
+     "IPSL-CM6A-LR",
+     "MPI-ESM1-2-HR",
+     "NorESM2-MM"
+    ],
+    "regle": [
+     "EC-Earth3",
+     "GFDL-ESM4",
+     "IPSL-CM6A-LR",
+     "MPI-ESM1-2-HR",
+     "NorESM2-MM"
+    ],
+    "identique": true
+   }
+  }
+ ],
+ "exactitude": {
+  "rapports": 27,
+  "texte": {
+   "nombres": 1670,
+   "conforme": 1670,
+   "ambigu": 0,
+   "absent": 0,
+   "reserves_a_dire": 109,
+   "reserves_dites": 109,
+   "valeurs": 610,
+   "compatibles": 610,
+   "noms_de_zone_faux": [],
+   "fautes": []
+  },
+  "tableaux": {
+   "nombres": 2928,
+   "conformes": 2928
+  },
+  "non_compares": {},
+  "pdf_plus_anciens": 7
+ }
+}

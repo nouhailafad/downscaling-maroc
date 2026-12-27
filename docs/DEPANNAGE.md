@@ -43,6 +43,7 @@
 | Une carte du rapport a des axes trop petits ou décalés | Étude faite avant la correction du 27 décembre : Streamlit fermait la figure pendant le dessin | Relancer la question |
 | « Fournisseur occupé, attente de 45 s » | Gemini est surchargé | Laisser faire : après 65 s, les règles du programme finissent l'étude |
 | « méthode QDM refusée » dans un rapport | Les calculs gardés ont changé, ou sont abîmés | Supprimer les fichiers `validation_*_QDM_*.json` de `donnees/corrige/`, puis relancer la question : ils sont recalculés |
+| `ARRÊT` pendant `experiences.py` | Limite de Gemini atteinte, ou service en panne | Relancer la même commande plus tard : les réponses déjà reçues sont relues |
 | `Pas assez de place` avec `pannes.py` | La copie demande environ 3 Go libres | Libérer de la place sur le disque |
 | La page dit « Étude interrompue » | Le terminal a été fermé pendant le calcul | Cliquer sur « Reprendre l'étude » |
 | La page garde l'ancienne apparence, ou la Terre n'apparaît pas | L'ancienne application tourne encore, ou le navigateur a gardé l'ancienne page | `Ctrl+C`, relancer la commande, puis `Ctrl+F5` dans le navigateur |

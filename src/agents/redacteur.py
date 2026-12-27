@@ -46,6 +46,7 @@ ZONES_CITEES = "Les zones citées sont celles où le changement est le plus faib
 PHRASE_VIDE = re.compile(r"^(?:(?:Les |Ces )(?:simulations|modèles|résultats) (?:indiquent|montrent) (?:ces|cette|ce|cet) (?:évolutions?|changements?|résultats?|tendances?)|"
                          r"L'accord des modèles n'est pas une preuve|Les scénarios sont des hypothèses\b.*)\.$", re.I)          # déjà dit ailleurs par le code
 TIC = re.compile(r"^(?:En effet|Par ailleurs|De plus|En outre|Enfin|Ainsi|De même|En résumé|En conclusion|En somme|Il (?:est important|convient|faut|est à) (?:de |à )?(?:noter|souligner|rappeler) que),?\s+", re.I)
+PUIS = re.compile(r",?\s+puis\s+", re.I)
 ESSAIS_IMMEDIATS = 2                                     # une version, puis une correction
 
 
@@ -167,6 +168,16 @@ def _sans_tic(phrase: str) -> str:
     return reste[:1].upper() + reste[1:]
 
 
+def _sans_retour_en_arriere(phrase: str) -> str:
+    """« diminue de A en 2081-2100, puis de B en 2041-2060 » : « puis » raconte le temps à l'envers. Le code écrit « et »."""
+    periodes = sorted(charger_config()["periodes"]["futurs"])
+    for m in reversed(list(PUIS.finditer(phrase))):
+        avant, apres = phrase[:m.start()], phrase[m.end():]
+        if periodes[-1] in avant and periodes[0] not in avant and periodes[0] in apres:
+            phrase = f"{avant}, et {apres}"
+    return phrase
+
+
 def _debut_des_incertitudes(etat: Etat) -> str:
     """La source principale, d'après le calcul. S'il n'y a qu'une zone, elle est nommée ici, pour toute la section."""
     texte, zones = " ".join(phrases_des_sources(etat.get("incertitude") or [])), etat["plan"]["zones"]
@@ -220,7 +231,7 @@ def _nettoyer(s: Section, nom: str, etat: Etat | None = None) -> Section:
             return False
         ajoutee = nom == "incertitude" and etat is not None and parle_des_sources(p) or p.startswith(ZONES_CITEES) or p == "Le tableau de cette section donne toutes les zones."
         return bool(ajoutee or PHRASE_VIDE.match(p) or RIEN_A_DIRE.match(p))
-    utiles = [" ".join(_sans_tic(p) for p in phrases(x) if not inutile(p)) for x in s.paragraphes]
+    utiles = [" ".join(_sans_retour_en_arriere(_sans_tic(p)) for p in phrases(x) if not inutile(p)) for x in s.paragraphes]
     paragraphes = [x for x in utiles if x] or s.paragraphes
     if etat is not None:
         paragraphes = _accord_une_fois(paragraphes, {f["id"]: f["etiquette"] for f in etat["faits"]})

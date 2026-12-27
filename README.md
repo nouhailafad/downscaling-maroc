@@ -46,6 +46,7 @@ python scripts/tester_collecteur.py        # choix des 5 modèles, puis pannes s
 python scripts/tester_downscaler.py        # choix de la méthode de correction
 python scripts/scenarios.py                # sept situations difficiles
 python scripts/pannes.py                   # six pannes réelles, sur une copie des données
+python scripts/experiences.py              # les agents contre un pipeline fixe et contre un seul prompt
 python scripts/montrer_faits.py            # les nombres du rapport, et le gardien
 python scripts/montrer_rapport.py          # lire le rapport, avant le PDF
 python scripts/tester_redaction.py         # un rapport saboté est-il repéré ?
@@ -72,6 +73,7 @@ python -m pytest                           # tous les tests
 | `src/agents/` | Les agents et leur graphe |
 | `src/rapport/` | Faits, cartes, PDF |
 | `app.py`, `src/interface/` | L'application Streamlit |
+| `evaluation/` | Pannes, expériences, contrôle des nombres, référence |
 | `scripts/` | Programmes à lancer |
 | `tests/` | Tests automatiques |
 | `notebooks/` | Extraction de CMIP6 dans Google Colab |
