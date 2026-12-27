@@ -174,6 +174,21 @@ def _alertes_par_modele(t: pd.DataFrame, methode: str, variable: str) -> list[st
     return [f"{variable}, {methode} : acceptée en moyenne, mais pas pour {', '.join(faibles)}."] if faibles else []
 
 
+def _alerte_autre_methode(t: pd.DataFrame, methode: str, variable: str) -> list[str]:
+    """Une autre méthode que celle du calcul complet change les nombres : le lecteur doit le savoir."""
+    habituelle = charger_config()["methodes_du_calcul_complet"][variable]
+    if methode == habituelle:
+        return []
+    lignes, nom = t.set_index("methode"), {"tasmax": "Température", "pr": "Pluie"}[variable]
+    if habituelle not in lignes.index:
+        cause = "absente de la comparaison"
+    elif (b := lignes.barrieres[habituelle]) != "OK":
+        cause = f"refusée ({b})"
+    else:
+        cause = "écartée"
+    return [f"{nom} : méthode {habituelle} {cause}. {methode} est utilisée à la place, les nombres peuvent différer des autres rapports."]
+
+
 def corriger(etat: Etat, services: Services) -> dict:
     """Le nœud Downscaler. Une variable sans méthode reste absente de `choix_methodes` : le Superviseur décide de la suite."""
     modeles = [m["modele"] for m in etat["selection"]["retenus"]]
@@ -204,7 +219,7 @@ def corriger(etat: Etat, services: Services) -> dict:
             decision = decision.model_copy(update={"reglage": retenu, "reserve": decision.reserve if decision.methode == REFERENCE else point_faible(t, decision.methode)})
             choix[variable] = decision.model_dump(by_alias=True)
             services.journal.ecrire("downscaler", "decision", f"{variable} : {decision.methode}", decision.raison)
-            alertes += _alertes_par_modele(t, decision.methode, variable)
+            alertes += [*_alerte_autre_methode(t, decision.methode, variable), *_alertes_par_modele(t, decision.methode, variable)]
         elif a_essayer is not None:
             essayes[variable] = [*deja, a_essayer]
             services.journal.ecrire("downscaler", "decision", f"{variable} : aucune méthode acceptée", f"réglage à essayer : {a_essayer}")

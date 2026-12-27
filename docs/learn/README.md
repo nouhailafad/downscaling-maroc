@@ -33,5 +33,6 @@ Une fiche par étape, à lire **avant** le commit : il faut pouvoir expliquer l'
 | 6.3 | `phase-6/etape-6.3.md` | `ar/phase-6/etape-6.3.md` | carte d'accord, résultat incertain, tableau scientifique, référence |
 | 7.1 | `phase-7/etape-7.1.md` | `ar/phase-7/etape-7.1.md` | Streamlit, page rejouée, session, fil d'exécution, double clic |
 | 7.2 | `phase-7/etape-7.2.md` | `ar/phase-7/etape-7.2.md` | humain dans la boucle, cache, hors ligne, lire sans recalculer |
+| 7.3 | `phase-7/etape-7.3.md` | `ar/phase-7/etape-7.3.md` | robustesse, dégradation contrôlée, témoin, disjoncteur |
 
 Le modèle d'une fiche : `_MODELE.md`.

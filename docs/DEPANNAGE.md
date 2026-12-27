@@ -41,6 +41,9 @@
 | `Port 8501 is not available` | Une autre application tourne déjà | La fermer avec `Ctrl+C`, ou ajouter `--server.port 8502` |
 | Pas d'Internet pendant une démonstration | Réseau absent | Choisir « Hors ligne, réponses déjà gardées » ; les exemples déjà joués marchent entièrement |
 | Une carte du rapport a des axes trop petits ou décalés | Étude faite avant la correction du 27 décembre : Streamlit fermait la figure pendant le dessin | Relancer la question |
+| « Fournisseur occupé, attente de 45 s » | Gemini est surchargé | Laisser faire : après 65 s, les règles du programme finissent l'étude |
+| « méthode QDM refusée » dans un rapport | Les calculs gardés ont changé, ou sont abîmés | Supprimer les fichiers `validation_*_QDM_*.json` de `donnees/corrige/`, puis relancer la question : ils sont recalculés |
+| `Pas assez de place` avec `pannes.py` | La copie demande environ 3 Go libres | Libérer de la place sur le disque |
 | La page dit « Étude interrompue » | Le terminal a été fermé pendant le calcul | Cliquer sur « Reprendre l'étude » |
 | Un changement du code ne se voit pas | La surveillance des fichiers est coupée | Arrêter avec `Ctrl+C`, relancer la commande |
 | Serveur MCP muet | Un `print` | Journal sur la sortie d'erreur |

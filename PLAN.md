@@ -749,7 +749,7 @@ python scripts/lancer.py "demande" [--sans-llm] [--reprendre ID] [--modeles IPSL
 ## Étape 7.3 : les six pannes
 
 - **But.** Prouver que le système se répare, ou s'explique.
-- **Fichiers.** `evaluation/pannes.py`, `tests/test_pannes.py`.
+- **Fichiers.** `evaluation/pannes.py`, `scripts/pannes.py`, `tests/test_pannes.py`.
 
 | N° | Panne provoquée | Comportement attendu |
 |:-:|---|---|

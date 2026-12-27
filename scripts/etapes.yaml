@@ -546,3 +546,22 @@
     - "python -m streamlit run app.py ; Wi-Fi coupé, choisir « Hors ligne » et rejouer un exemple"
   a_renvoyer:
     - "3 captures d'écran : l'onglet Rapport, l'onglet Résultats, la page Études précédentes"
+
+"7.3":
+  titre: Les six pannes, provoquées sur une copie des données
+  controles:
+    - nom: Tests
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      limite_s: 1800
+      montrer: 2
+    - nom: Six pannes réelles, 3 à 6 minutes
+      commande: [python, scripts/pannes.py]
+      attendu: "PANNES GÉRÉES : 6 sur 6"
+      limite_s: 3600
+      montrer: 100
+    - nom: L'application marche toujours
+      commande: [python, scripts/verifier_interface.py]
+      attendu: "INTERFACE PRÊTE : 7 contrôles sur 7"
+      limite_s: 1200
+      montrer: 11

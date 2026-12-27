@@ -196,7 +196,7 @@ def test_futurs_manquants_un_seul_modele_et_demande_pour_colab(monde):
     maj = monde.lancer()
     assert noms(maj["selection"]) == ["IPSL-CM6A-LR"] and any("Un seul modèle" in a for a in maj["alertes"])
     demande = json.loads((monde.dossier / "t" / "demande_extraction.json").read_text(encoding="utf-8"))
-    assert len(demande["extractions"]) == 6 and any("6 fichier(s) manquent" in a for a in maj["alertes"])
+    assert len(demande["extractions"]) == 6 and any("6 fichiers de données manquent" in a for a in maj["alertes"])
 
 
 def test_ensemble_reduit_et_aucun_modele(monde):
@@ -233,15 +233,16 @@ def test_modeles_imposes_par_l_humain_respectes(monde, monkeypatch):
 
 def test_un_fichier_supprime_est_vu(monkeypatch, tmp_path):
     cles = ["source", "variable", "experience", "debut", "fin"]
-    manifeste = pd.DataFrame([("GFDL-ESM4", "pr", "ssp585", 2081, 2100, True), ("EC-Earth3", "pr", "ssp585", 2081, 2100, False)],
-                             columns=[*cles, "exploitable"])
+    manifeste = pd.DataFrame([("GFDL-ESM4", "pr", "ssp585", 2081, 2100, True, ""), ("EC-Earth3", "pr", "ssp585", 2081, 2100, False, "valeurs vides")],
+                             columns=[*cles, "exploitable", "raisons"])
     monkeypatch.setattr(collecteur, "lire_notation", lambda: TABLEAU.copy())
     monkeypatch.setattr(collecteur, "lire_manifeste", lambda: manifeste)
     absent = tmp_path / "absent.nc"
     monkeypatch.setattr(collecteur, "chemin_prepare", lambda m, v, e, a, b:
                         absent if m in ("GFDL-ESM4", "EC-Earth3") and (v, e, a) == ("pr", "ssp585", 2081) else tmp_path)
     t = collecteur.lire_candidats(["INM-CM5-0"]).set_index("modele")
-    assert t.statut["GFDL-ESM4"] == "absent" and "1 fichier(s)" in t.raisons["GFDL-ESM4"]
+    assert t.statut["GFDL-ESM4"] == "absent" and t.raisons["GFDL-ESM4"] == "un fichier de données manque"
+    assert t.raisons["EC-Earth3"] == "fichier refusé au contrôle, valeurs vides"
     assert t.statut["EC-Earth3"] == "casse"                                   # refusé au contrôle, pas seulement absent
     assert t.statut["INM-CM5-0"] == "casse" and t.statut["IPSL-CM6A-LR"] == "ok"
 

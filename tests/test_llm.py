@@ -83,6 +83,19 @@ def test_panne_longue_signalee():
     assert len(appels) == 4 and pauses == [5, 15, 45]
 
 
+def test_disjoncteur_une_seule_serie_d_attentes():
+    """Service en panne : la première demande attend, les suivantes font un essai. Une réponse remet tout en marche."""
+    envoyer, attendre, appels, pauses = _scenario(*[Erreur(503)] * 5, "{}", Erreur(503), "{}")
+    f = Fournisseur(["a"], envoyer, attendre)
+    for _ in range(2):
+        with pytest.raises(FournisseurIndisponible):
+            f.completer("s", "u")
+    assert len(appels) == 5 and pauses == [5, 15, 45]
+    f.completer("s", "u")                                # le service répond de nouveau
+    f.completer("s", "u")
+    assert pauses == [5, 15, 45, 5]
+
+
 def test_prompt_rempli_sans_toucher_au_json_ni_aux_etiquettes():
     texte = systeme("superviseur", liste_zones="oriental", liste_indicateurs="TXx")
     assert "{liste_zones}" not in texte and '{"hors_perimetre": bool' in texte

@@ -49,7 +49,8 @@ def fichiers_absents(modele: str) -> list[dict]:
 def lire_candidats(casses: list[str] | None = None) -> pd.DataFrame:
     """Le tableau des 8 candidats, avec l'état réel du disque et les modèles cassés pendant l'exécution."""
     t = lire_notation()[[*COLONNES_COLLECTEUR, "raisons"]].copy()
-    exploitable = lire_manifeste().set_index(["source", "variable", "experience", "debut", "fin"]).exploitable
+    manifeste = lire_manifeste()
+    exploitable = manifeste.set_index(["source", "variable", "experience", "debut", "fin"]).exploitable
     for i, r in t.iterrows():
         absents = fichiers_absents(r.modele)
         if r.modele in (casses or []):
@@ -57,10 +58,20 @@ def lire_candidats(casses: list[str] | None = None) -> pd.DataFrame:
         elif r.statut != "casse" and absents:
             # un fichier refusé au contrôle n'est pas préparé : il est « cassé », pas « absent »
             refuse = any(not exploitable.get(tuple([r.modele, *list(a.values())[1:]]), True) for a in absents) and r.statut != "absent"
-            t.loc[i, ["statut", "raisons"]] = ["casse" if refuse else "absent", f"{len(absents)} fichier(s) préparé(s) manquant(s)"]
+            t.loc[i, ["statut", "raisons"]] = ["casse", _pourquoi_refuse(manifeste, r.modele)] if refuse else ["absent", _compter_absents(len(absents))]
         elif pd.isna(r.score_global):
             t.loc[i, "statut"] = "absent"
     return t
+
+
+def _compter_absents(n: int) -> str:
+    return "un fichier de données manque" if n == 1 else f"{n} fichiers de données manquent"
+
+
+def _pourquoi_refuse(manifeste: pd.DataFrame, modele: str) -> str:
+    """La raison du contrôle qualité, telle quelle : c'est elle que le lecteur du rapport doit voir."""
+    refuses = manifeste[(manifeste.source == modele) & ~manifeste.exploitable]
+    return f"fichier refusé au contrôle, {refuses.iloc[0].raisons}" if len(refuses) else "fichier refusé au contrôle"
 
 
 def utilisables(t: pd.DataFrame, nombre: int) -> list[str]:
@@ -237,7 +248,7 @@ def remplacer(selection: dict, t: pd.DataFrame, casses: list[str]) -> tuple[dict
         nom = choisi["modele"]
         s["remplacants"] = [m for m in s["remplacants"] if m["modele"] != nom]
         s["retenus"].append({"modele": nom, "score_cite": round(float(vrai.score_global[nom]), 2), "raison": f"Remplace {casse}. {choisi['raison']}"})
-        alertes.append(f"Modèle remplacé : {casse} → {nom}.")
+        alertes.append(f"Modèle remplacé : {casse} → {nom}. Raison : {str(vrai.raisons[casse]).split(' | ')[0] or 'calcul impossible'}.")
         if vrai.statut[nom] == "suspect":
             alertes.append(f"{nom} est « suspect » : {str(vrai.raisons[nom]).split(' | ')[0]}.")
     if perdues := regles_non_respectees([m["modele"] for m in s["retenus"]], t):
@@ -254,7 +265,7 @@ def _demander_extraction(t: pd.DataFrame, services: Services) -> dict:
     chemin.write_text(json.dumps({"description": "Fichiers manquants, listes par le Collecteur.", "extractions": manquants},
                                  ensure_ascii=False, indent=1), encoding="utf-8")
     return {"chemins": {"demande_extraction": chemin.name},
-            "alertes": [f"{len(manquants)} fichier(s) manquent. Liste pour Colab : demande_extraction.json, dans le dossier de l'exécution."]}
+            "alertes": [f"{_compter_absents(len(manquants)).capitalize()}. Liste pour Colab : demande_extraction.json, dans le dossier de l'exécution."]}
 
 
 # ---------------------------------------------------------------- le choix gelé

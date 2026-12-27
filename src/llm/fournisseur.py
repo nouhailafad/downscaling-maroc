@@ -122,6 +122,7 @@ class Fournisseur:
         self._horloge = horloge
         self._departs: deque[float] = deque()
         self._retrait: Exception | None = None      # pourquoi le dernier modèle a été retiré
+        self._muet = False                          # disjoncteur : toutes les attentes ont déjà été faites pour rien
 
     def completer(self, systeme: str, utilisateur: str, temperature: float = 0.2, *, agent: str = "",
                   avant_requete: Callable[[], None] = _rien,
@@ -131,10 +132,13 @@ class Fournisseur:
         avant_requete  : appelé avant CHAQUE requête, pour le budget
         requete_perdue : appelé si la connexion a échoué avant l'envoi : le budget est rendu
         signaler       : reçoit un message quand il faut attendre ou changer de modèle
+
+        Après une série d'attentes sans résultat, les demandes suivantes font un seul essai, sans attendre.
+        Une réponse suffit pour revenir au fonctionnement normal.
         """
         messages = [{"role": "system", "content": systeme}, {"role": "user", "content": utilisateur}]
         derniere: Exception | None = None
-        attentes, attentes_reseau = iter(ATTENTES_S), iter(ATTENTES_RESEAU_S)
+        attentes, attentes_reseau = (iter(()), iter(())) if self._muet else (iter(ATTENTES_S), iter(ATTENTES_RESEAU_S))
         while True:
             conseil, coupure = 0.0, False
             for modele in list(self._disponibles):
@@ -142,6 +146,7 @@ class Fournisseur:
                 avant_requete()
                 try:
                     r = self._envoyer(modele, messages, temperature)
+                    self._muet = False
                     return r if isinstance(r, Reponse) else Reponse(r, None, modele)
                 except Exception as erreur:
                     if _code_erreur(erreur) is None and not _est_passagere(erreur):
@@ -169,6 +174,7 @@ class Fournisseur:
                 raise FournisseurIndisponible("Aucun des modèles de config.yaml n'existe chez le fournisseur. "
                                               "Liste : python scripts/tester_llm.py --modeles") from self._retrait
             pause = next(attentes_reseau if coupure else attentes, None)
+            self._muet = pause is None
             if coupure:
                 cause = _cause_reseau(derniere)
                 if pause is None:

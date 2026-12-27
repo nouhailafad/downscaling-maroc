@@ -45,6 +45,7 @@ python scripts/tester_demandes.py          # le Superviseur comprend-il 12 deman
 python scripts/tester_collecteur.py        # choix des 5 modèles, puis pannes simulées
 python scripts/tester_downscaler.py        # choix de la méthode de correction
 python scripts/scenarios.py                # sept situations difficiles
+python scripts/pannes.py                   # six pannes réelles, sur une copie des données
 python scripts/montrer_faits.py            # les nombres du rapport, et le gardien
 python scripts/montrer_rapport.py          # lire le rapport, avant le PDF
 python scripts/tester_redaction.py         # un rapport saboté est-il repéré ?

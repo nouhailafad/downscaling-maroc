@@ -1,0 +1,123 @@
+{
+ "date": "2026-12-27",
+ "systeme": "win32",
+ "question": "Comment vont évoluer les canicules à Agadir vers 2050 ?",
+ "pannes": [
+  {
+   "numero": "1",
+   "panne": "Fichier d'un modèle supprimé",
+   "attendu": "Remplaçant, et alerte dans le rapport",
+   "verdict": "signalée",
+   "observe": [
+    "Supprimé : GFDL-ESM4_tasmax_ssp585_2041_2060.nc. Modèles utilisés : EC-Earth3, MPI-ESM1-2-HR, NorESM2-MM, IPSL-CM6A-LR, MRI-ESM2-0.",
+    "Le rapport dit : « Modèle remplacé : GFDL-ESM4 → MRI-ESM2-0. Raison : un fichier de données manque. »",
+    "Les nombres changent."
+   ],
+   "trace": [
+    "13:56:48 collecteur | alerte | | Un fichier de données manque. Liste pour Colab : demande_extraction.json, dans le dossier de l'exécution.",
+    "13:56:48 collecteur | alerte | | Modèle remplacé : GFDL-ESM4 → MRI-ESM2-0. Raison : un fichier de données manque.",
+    "13:56:48 collecteur | alerte | | MRI-ESM2-0 est « suspect » : tasmax ssp585 2081-2100 : maximum impossible : 60,6 °C à 25,2° N, 1,1° E (hors de la zone utile), limite 60."
+   ],
+   "problemes": [],
+   "duree_s": 35.6
+  },
+  {
+   "numero": "2",
+   "panne": "Kelvins étiquetés °C",
+   "attendu": "Fichier refusé et mis à l'écart",
+   "verdict": "signalée",
+   "observe": [
+    "EC-Earth3_tasmax_ssp585_2041_2060.nc annonce des °C, avec une moyenne de 301. Contrôle qualité : « moyenne de 300,0 : ce sont des kelvins, étiquetés °C »",
+    "Le rapport dit : « Modèle remplacé : EC-Earth3 → MRI-ESM2-0. Raison : fichier refusé au contrôle, moyenne de 300,0 : ce sont des kelvins, étiquetés °C. »",
+    "Les nombres changent."
+   ],
+   "trace": [
+    "13:57:26 collecteur | alerte | | Modèle remplacé : EC-Earth3 → MRI-ESM2-0. Raison : fichier refusé au contrôle, moyenne de 300,0 : ce sont des kelvins, étiquetés °C.",
+    "13:57:26 collecteur | alerte | | MRI-ESM2-0 est « suspect » : tasmax ssp585 2081-2100 : maximum impossible : 60,6 °C à 25,2° N, 1,1° E (hors de la zone utile), limite 60."
+   ],
+   "problemes": [],
+   "duree_s": 16.1
+  },
+  {
+   "numero": "3",
+   "panne": "Modèle de langage toujours occupé",
+   "attendu": "Attentes, puis règles par défaut",
+   "verdict": "réparée",
+   "observe": [
+    "9 demandes refusées, 71 s en tout. Attentes avant les nouveaux essais : 5 s, 15 s, 45 s, puis un seul essai par étape.",
+    "Le rapport dit : « Plan fait par les règles par défaut, sans modèle de langage (service injoignable). »",
+    "Le rapport dit : « Section « Température » écrite par le code, sans modèle de langage (service injoignable). »",
+    "Les nombres sont ceux du témoin."
+   ],
+   "trace": [
+    "13:57:41 superviseur | alerte | fournisseur | Fournisseur occupé (503), attente de 5 s.",
+    "13:57:46 superviseur | alerte | fournisseur | Fournisseur occupé (503), attente de 15 s.",
+    "13:58:01 superviseur | alerte | fournisseur | Fournisseur occupé (503), attente de 45 s.",
+    "13:58:46 superviseur | alerte | plan | Plan fait par les règles par défaut, sans modèle de langage (service injoignable).",
+    "13:58:47 downscaler | alerte | | tasmax : règle par défaut, sans modèle de langage (service injoignable).",
+    "13:58:48 evaluateur | alerte | <donnees> Demande de l'utilisateur : Comment vont évoluer les canicules à Agadir vers 2050 ? Sources d'incertitude calculées (variable | période | source dominante | avance | ordre) : tasmax | 2041-2",
+    "13:58:48 redacteur | alerte | | Section « Température » écrite par le code, sans modèle de langage (service injoignable).",
+    "13:58:48 redacteur | alerte | | Section « Incertitudes » écrite par le code, sans modèle de langage (service injoignable).",
+    "13:58:48 redacteur | alerte | | Section « Résumé » écrite par le code, sans modèle de langage (service injoignable)."
+   ],
+   "problemes": [],
+   "duree_s": 71.9
+  },
+  {
+   "numero": "4",
+   "panne": "Méthode de correction sous une barrière",
+   "attendu": "Autre méthode, et alerte",
+   "verdict": "signalée",
+   "observe": [
+    "QDM : « signal déformé de 2,00 °C, limite 0,30 ». Méthode choisie à la place : BCSD.",
+    "Le rapport dit : « Température : méthode QDM refusée (signal déformé de 2,00 °C, limite 0,30). BCSD est utilisée à la place, les nombres peuvent différer des autres rapports. »",
+    "Les nombres changent."
+   ],
+   "trace": [
+    "13:58:53 downscaler | decision | tasmax : BCSD | Meilleur score parmi les méthodes acceptées.",
+    "13:58:53 downscaler | alerte | | Température : méthode QDM refusée (signal déformé de 2,00 °C, limite 0,30). BCSD est utilisée à la place, les nombres peuvent différer des autres rapports."
+   ],
+   "problemes": [],
+   "duree_s": 13.1
+  },
+  {
+   "numero": "5",
+   "panne": "Nombre inventé dans le brouillon",
+   "attendu": "Détecté, puis réécrit",
+   "verdict": "réparée",
+   "observe": [
+    "« 873 jours » écrit 7 fois. Température : corrigée par l'agent. Résumé : l'agent insiste, le code écrit à sa place.",
+    "Le rapport dit : « Section « Résumé » écrite par le code : le texte du modèle de langage gardait 2 erreur(s). »",
+    "Les nombres sont ceux du témoin.",
+    "Le nombre inventé n'est pas dans le PDF."
+   ],
+   "trace": [
+    "13:59:06 redacteur | boucle | section temperature refusée par le gardien | Chiffre interdit : 873. Utilise l'étiquette d'un fait, ou supprime-le.",
+    "13:59:07 redacteur | boucle | section resume refusée par le gardien | Chiffre interdit : 873. Utilise l'étiquette d'un fait, ou supprime-le.",
+    "13:59:07 superviseur | boucle | 2 erreur(s) dans le texte | → redacteur",
+    "13:59:07 redacteur | alerte | | Section « Résumé » écrite par le code : le texte du modèle de langage gardait 2 erreur(s)."
+   ],
+   "problemes": [],
+   "duree_s": 7.2
+  },
+  {
+   "numero": "6",
+   "panne": "Programme tué pendant le Downscaler",
+   "attendu": "Reprise au dernier point",
+   "verdict": "réparée",
+   "observe": [
+    "Programme 6376 tué pendant le Downscaler, après 5 lignes de trace. Un autre programme a repris : le Collecteur n'a pas été refait.",
+    "Les nombres sont ceux du témoin."
+   ],
+   "trace": [
+    "13:59:17 collecteur | outil | nœud terminé |",
+    "13:59:17 superviseur | decision | aucune méthode choisie | → downscaler",
+    "13:59:18 humain | decision | reprise | après un arrêt",
+    "13:59:19 downscaler | decision | tasmax : QDM | Meilleur score parmi les méthodes acceptées.",
+    "13:59:19 downscaler | outil | nœud terminé |"
+   ],
+   "problemes": [],
+   "duree_s": 10.5
+  }
+ ]
+}

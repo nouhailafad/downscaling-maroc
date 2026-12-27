@@ -122,6 +122,8 @@ notation:
   tendance_tasmax: 0.10
 
 methodes: [interpolation, EQM, QDM, BCSD]
+# Méthodes retenues par le calcul complet du 26 décembre. Si une étude en utilise une autre, le rapport le dit (étape 7.3)
+methodes_du_calcul_complet: {tasmax: QDM, pr: QDM}
 
 downscaling:
   regroupement: time.month

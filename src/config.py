@@ -23,7 +23,12 @@ def dossier_donnees() -> Path:
     Vaut `donnees/` en temps normal. Avec la variable d'environnement
     MODE_DONNEES=synthetiques, vaut `donnees_synthetiques/` : on peut alors coder
     et tester sans attendre la fin des téléchargements.
+
+    La variable COPIE_DONNEES donne un autre dossier : les pannes de l'étape 7.3 y sont provoquées,
+    jamais dans les vraies données.
     """
+    if copie := os.environ.get("COPIE_DONNEES"):
+        return Path(copie)
     mode = os.environ.get("MODE_DONNEES", "reelles")
     if mode not in ("reelles", "synthetiques"):
         raise ValueError(f"MODE_DONNEES vaut « {mode} » : utilise « reelles » ou « synthetiques ».")

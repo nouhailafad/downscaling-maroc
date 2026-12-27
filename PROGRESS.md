@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** aucune
+- **Étape en cours :** 7.3, livrée, à vérifier sous Windows
 - **Dernière étape validée :** 7.2, résultats, approbation, hors ligne
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** étape 7.3, les six pannes
+- **Prochaine action :** `python scripts/verifier_etape.py 7.3`
 
 ## Données
 
@@ -45,7 +45,7 @@
 | 6.3 | Rapport complet, **cible** | validée | 2026-12-26 | 670 réussis | vérifiée sous Windows : 3 PDF conformes sur 3 |
 | 7.1 | Question et suivi | validée | 2026-12-27 | 715 réussis | vérifiée sous Windows, 2 captures relues |
 | 7.2 | Résultats, approbation, hors ligne | validée | 2026-12-27 | 745 réussis | vérifiée sous Windows avec le vrai Gemini : canicules à Agadir, pluie à Marrakech |
-| 7.3 | Six pannes | à faire |  |  | |
+| 7.3 | Six pannes | livrée | 2026-12-27 | 761 réussis | |
 | 8.1 | Expériences | à faire |  |  | |
 | 8.2 | Dépôt propre | à faire |  |  | |
 | 8.3 | Rapport écrit | à faire |  |  | |
@@ -55,6 +55,11 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 7.3, les six pannes
+- Six pannes réelles sur une copie des données, comparées à une étude témoin. Trois réparées, trois signalées dans le PDF, sous Linux.
+- Trois défauts trouvés et corrigés : 6 min 30 s d'attente quand le service est occupé (65 s maintenant), changement de méthode silencieux, remplacement d'un modèle sans la raison.
+- L'empreinte de `donnees/` est la même avant et après.
 
 ### Après l'étape 7.2, relecture du rapport sur la pluie à Marrakech
 - Les 16 nombres sont justes. Une phrase donnait « la plupart des modèles » au mauvais scénario : le code vérifie maintenant sur quel nombre porte cette réserve.

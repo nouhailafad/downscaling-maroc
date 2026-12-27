@@ -173,7 +173,7 @@ def test_dans_le_graphe_deux_essais_puis_repli(monde, tmp_path):
 def test_acceptee_en_moyenne_mais_pas_pour_un_modele(monde):
     monde.tableaux["pr"] = tableau(("EQM", 0.5, 0.5, 0.5, 0.60, 8.0, 0, 100, "OK"), detail=[("EC-Earth3", "EQM", 15.107), ("IPSL-CM6A-LR", "EQM", 1.0)])
     maj = monde.lancer(variables=("pr",))
-    assert "pas pour EC-Earth3 (signal déformé de 15,11" in maj["alertes"][0]
+    assert "pas pour EC-Earth3 (signal déformé de 15,11" in " ".join(maj["alertes"])
 
 
 # --- pannes pendant le calcul

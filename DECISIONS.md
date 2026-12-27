@@ -83,6 +83,10 @@
 | D77 | Hors ligne, une question nouvelle est traitée par les règles du programme, et la page le dit | Une réponse honnête vaut mieux qu'un refus ou qu'une réponse inventée | Texte plus simple pour une question nouvelle |
 | D78 | Les figures sont créées avec `Figure(...)`, sans `pyplot`, dans tout ce que l'application utilise | Streamlit ferme les figures de `pyplot` après chaque affichage, même pendant qu'un agent dessine | Les scripts d'exploration gardent `pyplot` |
 | D79 | « La plupart des modèles » doit porter sur le nombre concerné ; si une phrase mélange deux niveaux d'accord sans le dire clairement, elle est refusée | À Marrakech, la réserve était placée sur le scénario solide | L'agent écrit parfois une phrase de plus |
+| D80 | Une panne est « réparée » si les nombres sont ceux d'une étude témoin, « signalée » s'ils changent et que le PDF le dit. Sinon c'est un échec | Un résultat différent et silencieux est le pire cas | Un modèle remplacé est « signalé », pas « réparé » |
+| D81 | Les pannes agissent sur une vraie copie des données, choisie par la variable `COPIE_DONNEES` | Aucun risque pour les vraies données | Environ 2,5 Go pendant quelques minutes |
+| D82 | Disjoncteur : après une série d'attentes sans réponse, un seul essai par demande jusqu'à la prochaine réponse | 24 demandes et 390 s perdues par étude, mesurées à l'étape 7.3 | 9 demandes et 65 s |
+| D83 | Si une étude n'utilise pas la méthode du calcul complet (QDM), le rapport le dit et donne la raison | Les nombres ne sont plus comparables aux autres rapports | Une ligne de plus dans `config.yaml`, hors du protocole gelé |
 
 ## À décider
 
