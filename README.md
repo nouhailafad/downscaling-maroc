@@ -13,7 +13,8 @@ On pose une question en français : « Comment vont évoluer les canicules à Ag
 Sans clé, sans télécharger les données et sans Internet après l'installation. Il faut Python 3.12 et Git. Sous Windows, dans PowerShell :
 
 ```powershell
-git clone ADRESSE_DU_DEPOT downscaling-maroc ; cd downscaling-maroc
+git clone https://github.com/nouhailafad/downscaling-maroc.git
+downscaling-maroc ; cd downscaling-maroc
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt

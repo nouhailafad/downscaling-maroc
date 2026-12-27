@@ -26,6 +26,7 @@ Une ligne par étape.
 | 7.2 | oui, sous Windows | `python scripts/verifier_interface.py` | réseau coupé : 0 appel ; valeur affichée égale au calcul ; publication refusée sans nom, 745 tests | captures relues ; une réserve mal placée dans le texte, corrigée |
 | 7.3 | oui, sous Windows | `python scripts/pannes.py` | 6 pannes gérées sur 6 : 3 réparées, 3 signalées dans le PDF ; vraies données intactes, 761 tests | 3 défauts trouvés et corrigés |
 | 8.1 | oui, sous Windows | `python scripts/experiences.py` | 3 séries, 163 requêtes ; 1670 nombres conformes sur 1670 dans 27 rapports, 830 tests | trois demandes seulement ; un nom de zone abîmé, corrigé |
+| 8.2 | oui, sous Windows | `python scripts/verifier_etape.py 8.2` | aucune clé dans 29 commits ; démonstration rejouée sans clé ni données dans une copie neuve, 843 tests | sans clé, une question nouvelle est écrite par les règles |
 
 ## 2. Qualité du downscaling (étapes 3.2 et 6.1)
 

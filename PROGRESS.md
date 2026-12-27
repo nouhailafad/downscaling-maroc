@@ -2,10 +2,9 @@
 
 ## Où on en est
 
-- **Étape en cours :** 8.2, un dépôt propre, à vérifier sous Windows
-- **Dernière étape validée :** 8.1, cinq expériences
+- **Étape en cours :** aucune, version `v1.0`
+- **Dernière étape validée :** 8.2, un dépôt propre
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** `python scripts/preparer_demo.py`, commit, puis `python scripts/verifier_depot.py`
 
 ## Données
 
@@ -47,7 +46,7 @@
 | 7.2 | Résultats, approbation, hors ligne | validée | 2026-12-27 | 745 réussis | vérifiée sous Windows avec le vrai Gemini : canicules à Agadir, pluie à Marrakech |
 | 7.3 | Six pannes | validée | 2026-12-27 | 761 réussis | vérifiée sous Windows : 6 pannes sur 6, vraies données intactes |
 | 8.1 | Expériences | validée | 2026-12-27 | 830 réussis | vérifiée sous Windows, deux passages |
-| 8.2 | Dépôt propre | livrée | 2026-12-27 | 843 réussis | démonstration sans données ni clé |
+| 8.2 | Dépôt propre | validée | 2026-12-27 | 843 réussis | vérifiée sous Windows : 29 commits relus sans aucune clé, une copie neuve marche |
 | 8.3 | Rapport écrit | à faire |  |  | |
 | 8.4 | Diapositives et jury | à faire |  |  | |
 | 8.5 | MCP, bonus | à faire |  |  | |
