@@ -130,6 +130,7 @@ src/
   rapport/   faits  controle  trous  limites  methode  assemblage  style  cartes_du_rapport  pdf  cartes  figures
   interface/ accueil  suivi  resultats  rapport  historique  recit  style
   mcp_serveur.py
+static/                   polices et photo de la page, lues sans Internet
 app.py                    interface Streamlit
 scripts/  tests/  evaluation/  notebooks/  bcsd_env/
 donnees/  executions/     ignorés par Git

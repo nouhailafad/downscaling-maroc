@@ -10,7 +10,6 @@ from matplotlib.axis import Axis
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from test_rapport_complet import PRES, vrai_etat
 
-from src.interface import style
 from src.rapport import cartes_du_rapport as cartes
 
 
@@ -22,6 +21,11 @@ def etat():
 def dessiner(etat, dossier):
     dossier.mkdir()
     return {f["fichier"]: (dossier / f["fichier"]).read_bytes() for f in cartes.dessiner(etat, dossier)}
+
+
+def carte_de_la_page(etat) -> bytes:
+    ds = cartes.champs_medians([m["modele"] for m in etat["selection"]["retenus"]], "tasmax", etat["choix_methodes"]["tasmax"])
+    return cartes.carte_seule(ds, "TXmoy", PRES, "ssp245", ["souss_massa"])
 
 
 def test_une_page_qui_se_rafraichit_ne_touche_pas_aux_figures(etat, tmp_path, monkeypatch):
@@ -51,5 +55,11 @@ def test_aucune_figure_du_projet_n_est_connue_de_pyplot(etat, tmp_path, monkeypa
     plt.close("all")
     monkeypatch.setattr(plt, "figure", lambda *a, **k: pytest.fail("figure créée avec pyplot"))
     dessiner(etat, tmp_path / "c")
-    style.carte_des_regions.clear()
-    assert style.carte_des_regions() and plt.get_fignums() == []
+    assert carte_de_la_page(etat)[:4] == b"\x89PNG" and plt.get_fignums() == []
+
+
+def test_la_carte_de_la_page_ne_change_pas_celles_du_rapport(etat, tmp_path):
+    """La page dessine la même carte sur fond noir, avec une autre police. Le rapport garde les siennes."""
+    avant = dessiner(etat, tmp_path / "d")
+    noire = carte_de_la_page(etat)
+    assert dessiner(etat, tmp_path / "e") == avant and noire not in avant.values()

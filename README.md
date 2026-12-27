@@ -53,6 +53,8 @@ python scripts/controler_pdf.py            # le PDF validé dit-il exactement ce
 python scripts/tester_evaluateur.py        # d'où vient l'incertitude, et le bilan de l'agent
 python scripts/calcul_complet.py           # choix gelé, puis tous les calculs ; se reprend après un arrêt
 python scripts/essai_rapide.py             # une correction complète sur un modèle
+python scripts/cle.py ajouter              # colle la clé Gemini : elle n'est pas affichée
+python scripts/cle.py etat                 # Google accepte-t-il encore des demandes ? heure de remise à zéro
 python scripts/tester_llm.py               # trois vraies demandes à Gemini
 python scripts/lire_trace.py               # ce que les agents ont fait, et leur coût
 python scripts/verifier_interface.py       # l'application démarre-t-elle, suit-elle une étude ?
@@ -89,4 +91,4 @@ python -m pytest                           # tous les tests
 
 ## Sources et mentions
 
-Contient des informations modifiées du service Copernicus Climate Change (2026). Ni la Commission européenne ni l'ECMWF ne sont responsables de l'usage qui en est fait. Trait de côte : Natural Earth, domaine public. Données CMIP6 : Programme mondial de recherche sur le climat (WCRP), copie publique Pangeo.
+Contient des informations modifiées du service Copernicus Climate Change (2026). Ni la Commission européenne ni l'ECMWF ne sont responsables de l'usage qui en est fait. Trait de côte : Natural Earth, domaine public. Données CMIP6 : Programme mondial de recherche sur le climat (WCRP), copie publique Pangeo. Photo de la Terre : NASA, Blue Marble. Polices : STIX et Geist, licence OFL, copiées dans `static/`.

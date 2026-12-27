@@ -87,6 +87,11 @@
 | D81 | Les pannes agissent sur une vraie copie des données, choisie par la variable `COPIE_DONNEES` | Aucun risque pour les vraies données | Environ 2,5 Go pendant quelques minutes |
 | D82 | Disjoncteur : après une série d'attentes sans réponse, un seul essai par demande jusqu'à la prochaine réponse | 24 demandes et 390 s perdues par étude, mesurées à l'étape 7.3 | 9 demandes et 65 s |
 | D83 | Si une étude n'utilise pas la méthode du calcul complet (QDM), le rapport le dit et donne la raison | Les nombres ne sont plus comparables aux autres rapports | Une ligne de plus dans `config.yaml`, hors du protocole gelé |
+| D84 | Les demandes à Gemini sont comptées dans un fichier commun, avec l'heure de retour quand la limite du jour est atteinte | L'application et les scripts partagent la même limite | Une petite écriture à chaque demande |
+| D85 | Une seule clé, pas de rotation entre plusieurs clés | Les limites sont par projet, et les conditions de Google interdisent de les contourner. Le cache suffit : 3 à 8 demandes par étude nouvelle | Pour plus de demandes : activer la facturation, ou un modèle de secours dans `config.yaml` |
+| D86 | La page a sa propre apparence : fond noir, une photo de la Terre, une couleur. Remplace D74 | Lisible sur un vidéoprojecteur, et la page se distingue du document publié | Deux styles à entretenir : la page et le rapport |
+| D87 | Le rapport s'affiche sur une feuille blanche, avec la police du PDF | La personne qui approuve doit voir ce qui sera publié | Une grande zone blanche dans une page noire |
+| D88 | L'image et les polices sont dans `static/` et servies par l'application | La démonstration doit marcher sans Internet | 400 Ko de plus dans le dépôt |
 
 ## À décider
 

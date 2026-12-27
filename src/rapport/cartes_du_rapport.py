@@ -12,8 +12,10 @@ import os
 import warnings
 from pathlib import Path
 
+import matplotlib
 import numpy as np
 import xarray as xr
+from matplotlib import font_manager
 from matplotlib.colors import BoundaryNorm, LinearSegmentedColormap
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, PathPatch, Rectangle
@@ -21,7 +23,7 @@ from matplotlib.ticker import MaxNLocator
 
 from src.agents.contrats import Fait, variable_de
 from src.agents.etat import Etat
-from src.config import boite_attendue, charger_config, dossier_donnees
+from src.config import RACINE, boite_attendue, charger_config, dossier_donnees
 from src.rapport.cartes import trace_terre
 from src.rapport.faits import ACCORD_FORT, SCENARIOS, _reglages, indicateurs_demandes
 from src.rapport.style import ACCENT, GRIS, GRIS_CLAIR, NOIR, nouvelle_figure, style_figure
@@ -32,6 +34,9 @@ VERSION_CARTES = 2
 UNITES = {"TXmoy": "°C", "TX35": "jours par an", "VCJ": "jours par an", "PRtot": "%"}         # les indicateurs qu'on sait dessiner
 PAR_DEFAUT = {"tasmax": "TXmoy", "pr": "PRtot"}
 ETENDUE_MINIMALE = 9.0                                   # degrés : une carte plus serrée montrerait un détail que les modèles n'ont pas
+# Deux habillages pour les mêmes cartes : le papier du rapport, et la page noire de l'application
+PAPIER = {"encre": NOIR, "terre": GRIS_CLAIR, "etiquette": "white", "taille": 7.2, "hausse": ["#fbf3f2", "#d9a5a4", ACCENT, "#3d0a12"], "centree": [ACCENT, "#c98b8f", "#ffffff", "#a8a8a8", "#3a3a3a"]}
+ECRAN = {"encre": "#ffffff", "terre": "#1b1e23", "etiquette": "black", "taille": 8.4, "hausse": ["#4a2a1d", "#b4521f", "#ff9a5c", "#ffe3c2"], "centree": ["#ffe3c2", "#e0692f", "#33363c", "#5d86b8", "#cfe3ff"]}
 COTIERES = ("Tanger", "Casablanca", "Agadir", "Laâyoune")      # leur nom est écrit dans la mer
 
 
@@ -93,9 +98,9 @@ def champs_medians(modeles: list[str], variable: str, choix: dict) -> xr.Dataset
 
 # ---------------------------------------------------------------- les cartes
 
-def _palette(centree: bool) -> LinearSegmentedColormap:
-    """Du blanc vers l'accent. Pour la pluie : l'accent si elle diminue, le gris si elle augmente."""
-    return LinearSegmentedColormap.from_list("rapport", [ACCENT, "#c98b8f", "#ffffff", "#a8a8a8", "#3a3a3a"] if centree else ["#fbf3f2", "#d9a5a4", ACCENT, "#3d0a12"])
+def _palette(centree: bool, habillage: dict = PAPIER) -> LinearSegmentedColormap:
+    """Du fond vers l'accent. Pour la pluie : l'accent si elle diminue, une autre teinte si elle augmente."""
+    return LinearSegmentedColormap.from_list("rapport", habillage["centree" if centree else "hausse"])
 
 
 def _cadre(zones: list[str]) -> tuple[float, float, float, float]:
@@ -113,27 +118,27 @@ def _cadre(zones: list[str]) -> tuple[float, float, float, float]:
     return *centrer(a, b, lat0, lat1), *centrer(c, d, lon0, lon1)
 
 
-def _carte(ax, champ: xr.DataArray, accord: xr.DataArray, palette, norme, cadre, zones: list[str]) -> object:
+def _carte(ax, champ: xr.DataArray, accord: xr.DataArray, palette, norme, cadre, zones: list[str], habillage: dict = PAPIER) -> object:
     lat0, lat1, lon0, lon1 = cadre
-    c = charger_config()
-    ax.add_patch(PathPatch(trace_terre(), facecolor=GRIS_CLAIR, edgecolor="none", zorder=1))
+    c, encre = charger_config(), habillage["encre"]
+    ax.add_patch(PathPatch(trace_terre(), facecolor=habillage["terre"], edgecolor="none", zorder=1))
     image = ax.pcolormesh(champ.lon, champ.lat, champ, cmap=palette, norm=norme, shading="nearest", zorder=2, rasterized=True)
     image.set_clip_path(trace_terre(), ax.transData)
     pas = float(abs(champ.lat[1] - champ.lat[0]))
     for i, j in zip(*np.nonzero(accord.values < ACCORD_FORT), strict=True):          # peu de points : une case hachurée pour chacun
-        case = ax.add_patch(Rectangle((float(champ.lon[j]) - pas / 2, float(champ.lat[i]) - pas / 2), pas, pas, facecolor="none", edgecolor=NOIR, hatch="//////", lw=0, zorder=3))
+        case = ax.add_patch(Rectangle((float(champ.lon[j]) - pas / 2, float(champ.lat[i]) - pas / 2), pas, pas, facecolor="none", edgecolor=encre, hatch="//////", lw=0, zorder=3))
         case.set_clip_path(trace_terre(), ax.transData)
-    ax.add_patch(PathPatch(trace_terre(), facecolor="none", edgecolor=NOIR, lw=0.6, zorder=4))
+    ax.add_patch(PathPatch(trace_terre(), facecolor="none", edgecolor=encre, lw=0.6, zorder=4))
     for z, d in c["zones"].items():
         a, b, o1, o2 = d["boite"]
-        ax.add_patch(Rectangle((o1, a), o2 - o1, b - a, fill=False, edgecolor=NOIR, lw=1.1 if z in zones else 0.4, zorder=5))
+        ax.add_patch(Rectangle((o1, a), o2 - o1, b - a, fill=False, edgecolor=encre, lw=1.1 if z in zones else 0.4, zorder=5))
     for nom, (lat, lon) in c["villes"].items():
         if lat0 + 0.2 < lat < lat1 - 0.2 and lon0 + 0.2 < lon < lon1 - 0.2:
-            ax.plot(lon, lat, "o", ms=2.2, color=NOIR, zorder=6)
+            ax.plot(lon, lat, "o", ms=2.2, color=encre, zorder=6)
             place = "droite" if nom in COTIERES and lon < lon0 + 0.25 * (lon1 - lon0) else "gauche" if nom in COTIERES else "dessous" if nom == "Oujda" else "droite"
             decalage, cote = {"gauche": ((-4, 0), "right"), "droite": ((4, 0), "left"), "dessous": ((0, -8), "center")}[place]
-            texte = ax.annotate(nom, (lon, lat), decalage, textcoords="offset points", ha=cote, va="center", fontsize=7.2, zorder=7)
-            texte.set_bbox({"facecolor": "white", "alpha": 0.75, "edgecolor": "none", "pad": 0.4})
+            texte = ax.annotate(nom, (lon, lat), decalage, textcoords="offset points", ha=cote, va="center", fontsize=habillage["taille"], color=encre, zorder=7)
+            texte.set_bbox({"facecolor": habillage["etiquette"], "alpha": 0.75 if habillage is PAPIER else 0.55, "edgecolor": "none", "pad": 0.4})
     ax.set(xlim=(lon0, lon1), ylim=(lat0, lat1))
     ax.set_aspect(1 / np.cos(np.deg2rad((lat0 + lat1) / 2)))
     ax.xaxis.set_major_locator(MaxNLocator(4, integer=True))
@@ -163,16 +168,25 @@ def _barre(fig, image, axes, code: str, niveaux: np.ndarray, **place) -> None:
     barre.outline.set_linewidth(0.5)
 
 
+def _police_de_l_ecran() -> str:
+    """La police de l'application, livrée dans static/. matplotlib la charge une seule fois."""
+    chemin = RACINE / "static" / "Geist-Regular.ttf"
+    if not any(f.name == "Geist" for f in font_manager.fontManager.ttflist):
+        font_manager.fontManager.addfont(chemin)
+    return "Geist"
+
+
 def carte_seule(ds: xr.Dataset, code: str, periode: str, scenario: str, zones: list[str], plusieurs_modeles: bool = True) -> bytes:
-    """Une carte pour l'application, en PNG. Même échelle pour les deux périodes et les deux scénarios : on peut comparer en changeant de choix."""
-    centree, nom = code == "PRtot", f"{code}|{periode}|{scenario}"
-    niveaux, palette = _echelle([ds[v] for v in ds.data_vars if v.startswith(f"{code}|") and not v.endswith("|accord")], centree), _palette(centree)
+    """Une carte pour l'application, en PNG au fond transparent. Même échelle pour les deux périodes et les deux scénarios : on peut comparer en changeant de choix."""
+    centree, nom, blanc = code == "PRtot", f"{code}|{periode}|{scenario}", ECRAN["encre"]
+    niveaux, palette = _echelle([ds[v] for v in ds.data_vars if v.startswith(f"{code}|") and not v.endswith("|accord")], centree), _palette(centree, ECRAN)
     accord, sortie = ds[f"{nom}|accord"] if plusieurs_modeles else xr.ones_like(ds[nom]), io.BytesIO()
-    with style_figure():
-        fig, axes = nouvelle_figure(figsize=(4.7, 4.9), layout="compressed")
-        image = _carte(axes[0][0], ds[nom], accord, palette, BoundaryNorm(niveaux, palette.N, extend="both"), _cadre(list(charger_config()["zones"])), zones)
+    couleurs = {"font.family": _police_de_l_ecran(), "text.color": blanc, "axes.labelcolor": blanc, "axes.edgecolor": "#6b7078", "xtick.color": "#b9bdc4", "ytick.color": "#b9bdc4", "axes.facecolor": "none", "hatch.color": blanc}
+    with style_figure(), matplotlib.rc_context(couleurs):
+        fig, axes = nouvelle_figure(figsize=(4.3, 4.6), layout="compressed", facecolor="none")
+        image = _carte(axes[0][0], ds[nom], accord, palette, BoundaryNorm(niveaux, palette.N, extend="both"), _cadre(list(charger_config()["zones"])), zones, ECRAN)
         _barre(fig, image, axes, code, niveaux, orientation="horizontal", shrink=0.8, aspect=30, pad=0.02)
-        fig.savefig(sortie, format="png", facecolor="white")
+        fig.savefig(sortie, format="png", transparent=True)
     return sortie.getvalue()
 
 

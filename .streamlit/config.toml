@@ -1,4 +1,4 @@
-# Page claire, quel que soit le réglage du navigateur. Mêmes couleurs et même police que le rapport PDF.
+# Page noire, quel que soit le réglage du navigateur. Les polices sont dans static/ : rien ne vient d'Internet.
 
 [server]
 address = "localhost"            # visible seulement sur cet ordinateur
@@ -14,18 +14,42 @@ toolbarMode = "minimal"
 showErrorDetails = "none"        # jamais de trace technique à l'écran
 
 [theme]
-base = "light"
-primaryColor = "#7b1e2b"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f4f4f4"
-textColor = "#000000"
-borderColor = "#8a8a8a"
-font = "STIX, 'Times New Roman', serif"
-headingFont = "STIX, 'Times New Roman', serif"
-baseFontSize = 18
-baseRadius = "none"
-buttonRadius = "none"
+base = "dark"
+primaryColor = "#ff9a5c"
+backgroundColor = "#000000"
+secondaryBackgroundColor = "#15171b"
+textColor = "#ffffff"
+borderColor = "#5b616b"
+font = "Geist, 'Segoe UI', sans-serif"
+headingFont = "Geist, 'Segoe UI', sans-serif"
+baseFontSize = 16
+baseRadius = "medium"
+buttonRadius = "full"
 showWidgetBorder = true
+
+[[theme.fontFaces]]
+family = "Geist"
+url = "app/static/Geist-Light.ttf"
+weight = 300
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Geist"
+url = "app/static/Geist-Regular.ttf"
+weight = 400
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Geist"
+url = "app/static/Geist-Medium.ttf"
+weight = 500
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Geist"
+url = "app/static/Geist-Bold.ttf"
+weight = 700
+style = "normal"
 
 [[theme.fontFaces]]
 family = "STIX"

@@ -56,7 +56,7 @@ def serveur() -> str:
                     raise RuntimeError("Le serveur ne démarre pas. Essaie : python -m streamlit run app.py") from None
                 time.sleep(0.3)
         attente = time.monotonic() - debut
-        tailles = [_lire(f"http://localhost:{port}{x}")[1] for x in ("/", "/app/static/STIXGeneral.ttf")]
+        tailles = [_lire(f"http://localhost:{port}{x}")[1] for x in ("/", "/app/static/Geist-Regular.ttf")]
         assert min(tailles) > 500, "page ou police vide"
         return f"prêt en {duree(attente)}, page et police servies"
     finally:

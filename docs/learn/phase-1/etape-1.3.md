@@ -83,6 +83,17 @@ Ce sont les trois erreurs possibles. Quand un agent en reçoit une, il applique 
 | `EnregistrerFournisseur` | Garde les vraies réponses de Gemini |
 | `RejouerFournisseur` | Relit ces réponses, sans Internet |
 
+### `src/llm/compteur.py` et `scripts/cle.py` (ajoutés le 27 décembre)
+Au début, chaque programme comptait ses demandes tout seul. L'application et un script lancés ensemble pouvaient dépasser la limite. Le compteur est maintenant dans un fichier commun, `executions/limites_gemini.json`.
+
+- **Par minute.** Il garde l'heure des demandes des 60 dernières secondes. S'il y en a déjà 15, on attend que la plus ancienne sorte.
+- **Par jour.** Quand Google répond « limite du jour atteinte », il garde l'heure de retour : minuit en Californie, donc 8 h au Maroc en hiver. Avant cette heure, aucune demande n'est envoyée, et la page le dit.
+- **C'est Google qui décide.** Notre compteur voit seulement les demandes parties de cet ordinateur. Si la clé sert ailleurs, c'est la réponse 429 de Google qui dit la vérité. `python scripts/cle.py etat` envoie une demande très courte pour le savoir. Google ne donne jamais le nombre de demandes restantes ; le total est sur la page d'AI Studio.
+- **L'heure.** Chaque réponse de Google porte son heure. Elle corrige une horloge d'ordinateur fausse.
+- **La clé.** `python scripts/cle.py ajouter` la demande sans l'afficher, l'essaie, puis l'écrit dans `.env`. Le compteur garde seulement une empreinte, jamais la clé.
+
+**Pourquoi une seule clé ?** Google compte les limites par projet, pas par clé. Changer de clé dans le même projet ne donne rien. Changer de projet pour dépasser la limite est interdit par ses conditions. Le cache et les règles du programme suffisent.
+
 ### `scripts/tester_llm.py`
 Trois vraies demandes : les canicules à Agadir, le climat du Maroc, la météo à Paris. La troisième doit être refusée. Puis les mêmes une seconde fois : zéro requête, tout vient du cache.
 
@@ -136,7 +147,6 @@ Puis, au premier essai réel :
 
 ## 10. Ce qui n'est pas parfait
 
-- Le rythme est compté par programme. Deux programmes lancés en même temps peuvent dépasser la limite ensemble.
 - Le cache garde la première réponse, même si Gemini répondrait mieux aujourd'hui. L'option `--neuf` l'efface.
 
 ## 11. Le jury peut demander

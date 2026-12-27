@@ -5,7 +5,10 @@ import streamlit as st
 
 from src.agents import lanceur
 from src.agents.demandes import LONGUEUR_MAX
+from src.config import charger_config
 from src.interface import style
+from src.llm.compteur import en_clair
+from src.llm.fournisseur import FournisseurIndisponible, compteur_du_projet
 
 MODES = {"en_ligne": ("En ligne", {}), "hors_ligne": ("Hors ligne, réponses déjà gardées", {"hors_ligne": True}),
          "sans_llm": ("Aucun, règles seules", {"sans_llm": True})}
@@ -29,29 +32,45 @@ def _lancer() -> None:
     st.query_params["execution"] = identifiant           # l'adresse garde l'exécution : recharger la page la retrouve
 
 
-def _historique() -> None:
-    st.query_params["page"] = "historique"
+def _limite_du_jour() -> str:
+    """Prévenir avant de lancer, plutôt qu'après."""
+    try:
+        retour = compteur_du_projet().retour(charger_config()["llm"]["modele"])
+    except FournisseurIndisponible:                      # pas de clé : l'étude le dira
+        return ""
+    return f"La limite de requêtes du jour est atteinte. Le modèle de langage revient le {en_clair(retour)}. Avant, les réponses déjà gardées et les règles du programme marchent." if retour else ""
+
+
+def _chiffres() -> str:
+    """Ce que l'application étudie, compté dans config.yaml."""
+    c = charger_config()
+    valeurs = ((len(c["zones"]), "régions"), (c["nombre_modeles_retenus"], "modèles climatiques"), (len(c["scenarios"]), "scénarios d'émissions"))
+    regions = ", ".join(z["nom"] for z in c["zones"].values())
+    a, b = c["periodes"]["passe"]
+    return ('<div class="chiffres">' + "".join(f"<div><b>{n}</b>{nom}</div>" for n, nom in valeurs) + "</div>"
+            f'<p class="note">{style.texte(f"{regions}. Périodes étudiées : {" et ".join(c["periodes"]["futurs"])}, comparées à {a}-{b}.")}</p>')
 
 
 def afficher() -> None:
-    gauche, droite = st.columns([1.55, 1], gap="large")
-    with gauche:
-        style.bloc('<h1 class="question">Le climat futur de six régions du Maroc</h1>'
-                   '<p class="chapeau">Pose une question sur la chaleur ou la pluie. Des agents choisissent les modèles climatiques, corrigent leurs erreurs, '
-                   "mesurent les changements et écrivent un rapport. Rien n'est publié sans ton accord.</p>")
+    style.terre()
+    style.barre()
+    with st.container(key="accueil"):
+        style.bloc('<h1 class="accroche">Le climat du Maroc,<br>vers 2050.</h1>'
+                   '<p class="chapeau">Pose une question sur la chaleur ou la pluie. Des agents choisissent les modèles, corrigent leurs erreurs '
+                   "et écrivent un rapport. Rien n'est publié sans ton accord.</p>")
         with st.form("demande", border=False):
-            st.text_input("Question", key="question", max_chars=LONGUEUR_MAX, placeholder="Une région, un sujet et un horizon")
+            with st.container(horizontal=True, key="champ", gap="small"):
+                st.text_input("Question", key="question", max_chars=LONGUEUR_MAX, placeholder="Une région, un sujet et un horizon", label_visibility="collapsed", width="stretch")
+                st.form_submit_button("Lancer l'étude", type="primary", on_click=_lancer)
             st.radio("Modèle de langage", list(MODES), key="mode", format_func=lambda m: MODES[m][0], horizontal=True)
-            st.form_submit_button("Lancer l'étude", type="primary", on_click=_lancer)
+        if limite := _limite_du_jour():
+            style.bloc(style.avis(limite))
         if refus := st.session_state.get("refus"):
             style.bloc(style.avis(refus))
         if (autre := lanceur.en_cours()) is not None and st.button("Suivre l'étude en cours"):
             st.query_params["execution"] = autre
             st.rerun()
-        style.bloc('<p class="note">Exemples de questions</p>')
-        for i, exemple in enumerate(EXEMPLES):
-            st.button(exemple, key=f"exemple_{i}", type="tertiary", on_click=_choisir, args=(exemple,))
-        st.button("Études précédentes", on_click=_historique)
-    with droite:
-        st.image(style.carte_des_regions().decode("utf-8"), width="stretch")
-        style.bloc(f'<p class="note">{style.texte("Périodes étudiées : 2041-2060 et 2081-2100, comparées à 1981-2014. Trait de côte : Natural Earth.")}</p>')
+        with st.container(key="exemples"):
+            for i, exemple in enumerate(EXEMPLES):
+                st.button(exemple, key=f"exemple_{i}", type="tertiary", on_click=_choisir, args=(exemple,))
+        style.bloc(_chiffres())

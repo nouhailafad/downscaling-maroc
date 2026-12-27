@@ -85,7 +85,7 @@ MODE_DONNEES=synthetiques python scripts/essai_rapide.py
 copy .env.example .env      # Windows
 cp .env.example .env        # macOS / Linux
 ```
-- [ ] **Gemini** : crée une clé dans [Google AI Studio](https://aistudio.google.com). Écris-la dans `.env` après `GEMINI_API_KEY=`. Regarde aussi la page « Rate limits » d'AI Studio et note ta limite par jour dans `DECISIONS.md`.
+- [ ] **Gemini** : crée une clé dans [Google AI Studio](https://aistudio.google.com). Puis lance `python scripts/cle.py ajouter` et colle-la : elle est essayée, puis gardée dans `.env`. Regarde aussi la page « Rate limits » d'AI Studio et note ta limite par jour dans `DECISIONS.md`.
 - [ ] **Earth Engine** : va sur [earthengine.google.com](https://earthengine.google.com), crée un projet Cloud, déclare un usage **non commercial**, niveau *Community*. Écris l'identifiant du projet après `EARTHENGINE_PROJET=`.
 - [ ] Connecte ton ordinateur à Earth Engine, une seule fois : `earthengine authenticate`
 - [ ] **Copernicus (CDS)** : facultatif, c'est le plan de secours pour ERA5. La clé va après `CDS_KEY=`.

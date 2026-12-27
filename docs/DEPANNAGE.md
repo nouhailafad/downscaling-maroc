@@ -35,7 +35,7 @@
 |---|---|---|
 | Boucle sans fin | Compteur hors de l'état | L'augmenter dans l'état ; limite de récursion à 25 |
 | Même réponse malgré un nouveau prompt | Cache | La clé du cache doit contenir le prompt |
-| Erreur 429 du LLM | Limite par minute ou par jour | Attendre ; regarder « Rate limits » dans AI Studio |
+| Erreur 429 du LLM | Limite par minute ou par jour | `python scripts/cle.py etat` donne l'heure de retour ; avant, les réponses gardées marchent |
 | Action faite deux fois après approbation | Nœud rejoué à la reprise | Écrire dans le nœud suivant |
 | Streamlit relance tout | Normal : il rejoue le script à chaque clic | Déjà géré : les agents sont dans un fil séparé, l'identifiant est dans l'adresse |
 | `Port 8501 is not available` | Une autre application tourne déjà | La fermer avec `Ctrl+C`, ou ajouter `--server.port 8502` |
@@ -45,6 +45,7 @@
 | « méthode QDM refusée » dans un rapport | Les calculs gardés ont changé, ou sont abîmés | Supprimer les fichiers `validation_*_QDM_*.json` de `donnees/corrige/`, puis relancer la question : ils sont recalculés |
 | `Pas assez de place` avec `pannes.py` | La copie demande environ 3 Go libres | Libérer de la place sur le disque |
 | La page dit « Étude interrompue » | Le terminal a été fermé pendant le calcul | Cliquer sur « Reprendre l'étude » |
+| La page garde l'ancienne apparence, ou la Terre n'apparaît pas | L'ancienne application tourne encore, ou le navigateur a gardé l'ancienne page | `Ctrl+C`, relancer la commande, puis `Ctrl+F5` dans le navigateur |
 | Un changement du code ne se voit pas | La surveillance des fichiers est coupée | Arrêter avec `Ctrl+C`, relancer la commande |
 | Serveur MCP muet | Un `print` | Journal sur la sortie d'erreur |
 

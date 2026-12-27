@@ -4,6 +4,7 @@ import pytest
 import xarray as xr
 
 from src.agents import collecteur
+from src.llm import compteur
 
 LAT = np.array([31.0, 31.25, 31.5])
 LON = np.array([-8.0, -7.75, -7.5])
@@ -30,6 +31,12 @@ def pluie(debut, fin, facteur=1.0, prob=0.15, echelle=7.0, graine=0):
     rng = np.random.default_rng(graine)
     v = facteur * rng.gamma(0.7, echelle, (len(t), 3, 3)) * (rng.random((len(t), 3, 3)) < prob)
     return cube(v, t, "mm/d", "pr")
+
+
+@pytest.fixture(autouse=True)
+def _compteur_a_part(monkeypatch, tmp_path):
+    """Les tests ne touchent pas au vrai compteur de demandes à Gemini."""
+    monkeypatch.setattr(compteur, "FICHIER", tmp_path / "limites_gemini.json")
 
 
 @pytest.fixture(autouse=True)

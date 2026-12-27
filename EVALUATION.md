@@ -24,7 +24,7 @@ Une ligne par étape.
 | 6.3 | oui, sous Windows | `python scripts/verifier_etape.py 6.3` | nouvelle forme du PDF, figures vérifiées, 670 tests | 3 PDF conformes sur 3, 0 erreur restante |
 | 7.1 | oui, sous Windows | `python scripts/verifier_interface.py` | 8 clics en même temps, une seule exécution ; page rechargée sans relance, 715 tests | étude de 7 s avec les réponses gardées, 28 s pour les six régions |
 | 7.2 | oui, sous Windows | `python scripts/verifier_interface.py` | réseau coupé : 0 appel ; valeur affichée égale au calcul ; publication refusée sans nom, 745 tests | captures relues ; une réserve mal placée dans le texte, corrigée |
-| 7.3 | oui, sous Linux | `python scripts/pannes.py` | 6 pannes gérées sur 6 : 3 réparées, 3 signalées dans le PDF ; vraies données intactes, 761 tests | 3 défauts trouvés et corrigés |
+| 7.3 | oui, sous Windows | `python scripts/pannes.py` | 6 pannes gérées sur 6 : 3 réparées, 3 signalées dans le PDF ; vraies données intactes, 761 tests | 3 défauts trouvés et corrigés |
 
 ## 2. Qualité du downscaling (étapes 3.2 et 6.1)
 

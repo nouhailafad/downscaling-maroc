@@ -104,7 +104,8 @@ def _imiter(monkeypatch, *reponses):
         return httpx.Response(code, json=corps)
 
     api = OpenAI(base_url="https://exemple.test/v1/", api_key="x", max_retries=0, http_client=httpx.Client(transport=httpx.MockTransport(serveur)))
-    monkeypatch.setattr(f, "_client_openai", lambda: api)
+    monkeypatch.setenv("GEMINI_API_KEY", f"cle-de-test-{id(api)}")      # chaque clé a son compteur
+    monkeypatch.setattr(f, "_client_openai", lambda *_: api)
     fournisseur = f.fournisseur_reel()
     fournisseur._attendre = pauses.append
     return fournisseur, pauses
@@ -145,7 +146,7 @@ def test_connexion_instable_ne_coute_rien(monkeypatch):
     budget = Budget(1)                                                    # une seule requête permise
     client = ClientLLM(fournisseur, budget, None)
     assert client.appeler("a", "s", "u", Exemple).note == 3
-    assert pauses == [2, 4, 8, 15] and budget.utilises == 1 and len(fournisseur._departs) == 1
+    assert pauses == [2, 4, 8, 15] and budget.utilises == 1 and fournisseur._compteur.etat(fournisseur.modeles[0])["demandes"] == 1
     budget.maximum = 2
     with pytest.raises(f.FournisseurIndisponible, match="Vérifie Internet.*getaddrinfo"):
         client.appeler("a", "s", "autre", Exemple)

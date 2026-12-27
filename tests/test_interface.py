@@ -39,7 +39,8 @@ def bouton(at, libelle):
 
 def test_accueil_question_et_trois_exemples(monde):  # noqa: F811
     at = page()
-    assert not at.exception and at.text_input[0].label == "Question" and [b.label for b in at.button][1:4] == list(accueil.EXEMPLES)
+    assert not at.exception and at.text_input[0].label == "Question" and [b.label for b in at.button if b.label in accueil.EXEMPLES] == list(accueil.EXEMPLES)
+    assert all(z["nom"] in html(at) for z in charger_config()["zones"].values())       # les six régions possibles sont dites avant de lancer
     bouton(at, accueil.EXEMPLES[0]).click().run()
     assert at.text_input[0].value == accueil.EXEMPLES[0] and monde.departs == []          # un exemple remplit le champ, sans lancer
 
@@ -132,25 +133,47 @@ def _luminance(c):
 
 
 def test_contrastes_et_une_seule_couleur():
-    """4,5 contre 1 au moins, sur fond blanc : lisible sur un vidéoprojecteur. Une seule couleur : l'accent du rapport."""
+    """4,5 contre 1 au moins, sur le noir de la page ou le blanc de la feuille. Une couleur par fond : l'orange, et l'accent du rapport."""
     couleurs = set(re.findall(r"#[0-9a-fA-F]{6}\b", style.CSS))
-    vives = {c for c in couleurs if max(int(c[i:i + 2], 16) for i in (1, 3, 5)) - min(int(c[i:i + 2], 16) for i in (1, 3, 5)) > 12}
-    assert vives == {style.ACCENT}
+    vives = {c for c in couleurs if max(int(c[i:i + 2], 16) for i in (1, 3, 5)) - min(int(c[i:i + 2], 16) for i in (1, 3, 5)) > 30}
+    assert vives == {style.VIF, style.ACCENT}
     for c in re.findall(r"(?<!-)color: (#[0-9a-fA-F]{6})", style.CSS):
         if not re.search(rf"border-color: {c}", style.CSS):
-            assert 1.05 / (_luminance(c) + 0.05) >= 4.5, c
+            assert max((_luminance(c) + 0.05) / 0.05, 1.05 / (_luminance(c) + 0.05)) >= 4.5, c
+    for sur_noir in (style.ENCRE, style.DOUX, style.VIF):
+        assert (_luminance(sur_noir) + 0.05) / 0.05 >= 7, sur_noir
+    for sur_blanc in (style.NOIR, style.GRIS, style.ACCENT):
+        assert 1.05 / (_luminance(sur_blanc) + 0.05) >= 4.5, sur_blanc
 
 
 def test_reglages_de_la_page():
     import tomllib
     r = tomllib.loads((RACINE / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
-    assert r["theme"]["base"] == "light" and r["theme"]["primaryColor"] == style.ACCENT and r["client"]["showErrorDetails"] == "none" and r["server"]["address"] == "localhost"
+    assert r["theme"]["base"] == "dark" and r["theme"]["backgroundColor"] == style.FOND and r["theme"]["primaryColor"] == style.VIF and r["client"]["showErrorDetails"] == "none" and r["server"]["address"] == "localhost"
     assert all((RACINE / f["url"].removeprefix("app/")).exists() for f in r["theme"]["fontFaces"])
 
 
-def test_carte_nomme_les_six_regions():
-    svg = style.carte_des_regions().decode("utf-8")
-    assert all(f"<!-- {z['nom']} -->" in svg for z in charger_config()["zones"].values())
+def test_rien_ne_vient_d_internet():
+    """L'image et les polices sont dans static/, et l'application les sert elle-même."""
+    adresses = re.findall(r"url\([\"']?([^)\"']+)", style.CSS)
+    assert adresses and all((RACINE / a.lstrip("/").removeprefix("app/")).exists() for a in adresses), adresses
+    assert "http" not in style.CSS
+    assert all((RACINE / "static" / f"LICENSE_{n}").exists() for n in ("GEIST", "STIX"))
+
+
+def test_la_police_a_tous_les_signes_de_la_page():
+    from matplotlib.ft2font import FT2Font
+    for f in (RACINE / "static").glob("Geist-*.ttf"):
+        signes = FT2Font(str(f)).get_charmap()
+        assert [c for c in "éèêëàâçîïôùûœÉÈÀÇ°%+−«»'’–:;?!,.0123456789" if ord(c) not in signes] == [], f.name
+
+
+def test_la_meme_barre_sur_chaque_page(monde):  # noqa: F811
+    for at in (page(), page(page="historique"), page(execution="20260101-000000-inconnue")):
+        assert not at.exception and {"Nouvelle question", "Études précédentes"} <= {b.label for b in at.button} and style.NOM in html(at)
+    at = bouton(page(), "Études précédentes").click().run()
+    assert "Études précédentes</h" in html(at)
+    assert "Quel climat" not in html(at) and bouton(at, "Nouvelle question").click().run().text_input[0].label == "Question"
 
 
 # --- étape 7.2 : résultats, réponse, historique, hors ligne
@@ -180,7 +203,33 @@ def test_la_valeur_affichee_est_celle_du_fait(etude):
 def test_parts_d_incertitude_font_cent():
     x = {"variable": "pr", "periode": "2041-2060", "parts": {"modele": 0.661, "scenario": 0.052, "methode": 0.021, "combinaisons": 0.266}, "dominante": "modele"}
     h = resultats.parts([x], "pr", "2041-2060")
-    assert sum(int(n) for n in re.findall(r"width:(\d+)%", h)) == 100 and h.count(style.ACCENT) == 2 and resultats.parts([x], "pr", "2081-2100") == ""
+    assert sum(int(n) for n in re.findall(r"width:(\d+)%", h)) == 100 and h.count(style.VIF) == 2 and resultats.parts([x], "pr", "2081-2100") == ""
+
+
+@pytest.mark.parametrize("bas, haut, attendu", [(14, 46, [0, 10, 20, 30, 40, 50]), (1.4, 3.5, [0, 1, 2, 3, 4]), (-31, 6, [-40, -30, -20, -10, 0, 10]), (0, 0, None)])
+def test_graduations_rondes_avec_zero(bas, haut, attendu):
+    g = resultats._graduations(bas, haut)
+    assert 0 in g and g[0] <= bas and g[-1] >= haut and len(g) <= 8 and (attendu is None or g == pytest.approx(attendu))
+
+
+def test_les_deux_scenarios_sur_le_meme_axe(etude):
+    """La position de chaque point, relue dans la page, redonne la valeur du fait."""
+    faits = resultats.faits_de(etude)
+    for f in (x for x in faits if x.borne_basse is not None):
+        siens = sorted((x for x in faits if (x.indicateur, x.zone, x.periode) == (f.indicateur, f.zone, f.periode)), key=lambda x: x.scenario)
+        g = resultats._graduations(min(x.borne_basse for x in siens), max(x.borne_haute for x in siens))
+        h = resultats.intervalles(faits, f)
+        lues = [g[0] + float(p) / 100 * (g[-1] - g[0]) for p in re.findall(r'<em style="left:([\d.]+)%', h)]
+        assert lues == pytest.approx([x.valeur for x in siens], abs=(g[-1] - g[0]) / 900), f.id
+        assert h.count("barre-s choisie") == 1 and "<svg" not in h                       # Streamlit retire les dessins SVG d'une page
+
+
+def test_un_exemple_de_l_accueil_ouvre_toujours_une_carte():
+    """Vu sous Windows : « pluie et sécheresse » s'ouvrait sur un indicateur sans carte, avec un grand vide au milieu."""
+    from src.rapport.cartes_du_rapport import UNITES
+    pluie, chaleur = ["CDD", "PRtot", "R1", "RX1"], ["TX35", "TXmoy", "TXx", "VCJ"]
+    assert resultats.premiers(accueil.EXEMPLES[2], pluie) == ["PRtot", "CDD"] and resultats.premiers(accueil.EXEMPLES[0], chaleur) == ["VCJ", "TX35"]
+    assert resultats.premiers("Les fortes pluies à Casablanca ?", pluie) == ["RX1"] and "RX1" not in UNITES      # la question passe avant la carte
 
 
 def test_la_page_ne_calcule_jamais_une_carte(monkeypatch, tmp_path):

@@ -124,5 +124,5 @@ def afficher(info: dict) -> None:
             _formulaire(info)
         _telechargement(info)
         style.bloc(_a_savoir(c, info["situation"] == "attente"))
-    with gauche:
+    with gauche, st.container(key="feuille"):            # une feuille de papier : la police et les couleurs du PDF
         _apercu(c, info)

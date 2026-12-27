@@ -16,17 +16,6 @@ SITUATIONS = {"en_cours": "Étude en cours", "attente": "Brouillon prêt, à val
 UNITES_SIGNAL = {"tasmax": "°C", "pr": "points"}
 
 
-def _nouvelle() -> None:
-    st.query_params.clear()
-    for cle in ("question", "refus", "refus_reponse"):
-        st.session_state.pop(cle, None)
-
-
-def _historique() -> None:
-    _nouvelle()
-    st.query_params["page"] = "historique"
-
-
 # ---------------------------------------------------------------- le déroulement
 
 def _ligne(classe: str, heure: str, nom: str, texte: str, detail: str = "") -> str:
@@ -170,9 +159,7 @@ def _vivant(identifiant: str) -> None:
 
 
 def afficher(identifiant: str) -> None:
-    with st.container(horizontal=True, gap="medium"):
-        st.button("Poser une autre question", on_click=_nouvelle, type="tertiary")
-        st.button("Études précédentes", on_click=_historique, type="tertiary")
+    style.barre()
     try:
         info = lanceur.etat(identifiant)
     except ReponseImpossible as e:

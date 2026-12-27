@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 7.3, livrée, à vérifier sous Windows
-- **Dernière étape validée :** 7.2, résultats, approbation, hors ligne
+- **Étape en cours :** aucune, le nouveau design est vérifié sous Windows
+- **Dernière étape validée :** 7.3, six pannes
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** `python scripts/verifier_etape.py 7.3`
+- **Prochaine action :** étape 8.1
 
 ## Données
 
@@ -45,7 +45,7 @@
 | 6.3 | Rapport complet, **cible** | validée | 2026-12-26 | 670 réussis | vérifiée sous Windows : 3 PDF conformes sur 3 |
 | 7.1 | Question et suivi | validée | 2026-12-27 | 715 réussis | vérifiée sous Windows, 2 captures relues |
 | 7.2 | Résultats, approbation, hors ligne | validée | 2026-12-27 | 745 réussis | vérifiée sous Windows avec le vrai Gemini : canicules à Agadir, pluie à Marrakech |
-| 7.3 | Six pannes | livrée | 2026-12-27 | 761 réussis | |
+| 7.3 | Six pannes | validée | 2026-12-27 | 761 réussis | vérifiée sous Windows : 6 pannes sur 6, vraies données intactes |
 | 8.1 | Expériences | à faire |  |  | |
 | 8.2 | Dépôt propre | à faire |  |  | |
 | 8.3 | Rapport écrit | à faire |  |  | |
@@ -55,6 +55,21 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Nouveau design de la page, avant l'étape 8.1
+- Toute la page est refaite : fond noir, la Terre à l'accueil, une seule couleur, la même barre en haut de chaque page.
+- Le rapport se lit sur une feuille blanche, avec la police du PDF : on approuve ce qu'on va publier. Le PDF n'a pas changé.
+- Résultats : la valeur choisie en très grand, et les deux scénarios sur le même axe avec leur intervalle.
+- Carte de la page : fond noir, noms des villes plus grands. Un test vérifie que les cartes du PDF restent identiques.
+- Image et polices dans `static/` : la page marche sans Internet. 798 tests réussis sous Linux et sous Windows, 7 contrôles sur 7.
+- Vu sous Windows puis corrigé : « pluie et sécheresse » s'ouvrait sur un indicateur sans carte. La page commence par un indicateur qui a une carte ; sans carte, elle passe à deux colonnes. 799 tests.
+
+### Limites de Gemini, avant l'étape 8.1
+- Les demandes sont comptées dans un fichier commun à tous les programmes, par minute et par jour.
+- Limite du jour atteinte : l'heure de retour est gardée, plus aucune demande avant, et la page prévient.
+- `python scripts/cle.py etat` demande à Google si la limite est atteinte : la clé peut servir ailleurs. Google ne donne pas le nombre restant.
+- L'heure de Google corrige l'horloge de l'ordinateur, vue avec une heure d'écart.
+- `python scripts/cle.py ajouter` : la clé est collée sans être affichée, essayée, puis gardée dans `.env`.
 
 ### Étape 7.3, les six pannes
 - Six pannes réelles sur une copie des données, comparées à une étude témoin. Trois réparées, trois signalées dans le PDF, sous Linux.

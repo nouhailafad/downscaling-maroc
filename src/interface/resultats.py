@@ -4,6 +4,7 @@ Tout est lu : les faits sont dans l'état de l'étude, les cartes dans un fichie
 """
 from __future__ import annotations
 
+import math
 from html import escape
 
 import streamlit as st
@@ -13,12 +14,12 @@ from src.config import charger_config
 from src.interface import recit, style
 from src.rapport import cartes_du_rapport as cartes
 from src.rapport.assemblage import _cellule, valeur_signee
-from src.rapport.faits import SCENARIOS, indicateurs_demandes
+from src.rapport.faits import SCENARIOS, _nombre, _unite, indicateurs_demandes
 from src.science.incertitude import en_pourcents
 from src.science.indices import NOMS
 
 SOURCES = {"modele": "Modèle climatique", "scenario": "Scénario", "methode": "Méthode de correction", "combinaisons": "Combinaisons"}
-_TEINTES = ("#3a3a3a", "#787878", "#aeaeae", "#dcdcdc")
+_TEINTES = ("#e4e6ea", "#aeb3bb", "#767c86", "#4b5059")
 
 
 def faits_de(etat: dict) -> list[Fait]:
@@ -35,9 +36,41 @@ def fiche(f: Fait) -> str:
     if f.accord:
         oui, total = f.accord.split("/")
         accord = f"{oui} modèles sur {total} donnent le même sens de changement. "
-    return (f'<p class="valeur">{escape(valeur_signee(f))}</p>'
-            f'<p class="chapeau">{style.texte(f"{NOMS[f.indicateur]}, {nom_zone(f.zone)}, {f.periode}, {SCENARIOS[f.scenario]}, par rapport à 1981-2014.")}</p>'
+    nombre, unite = _nombre(f.valeur, f.unite, True), _unite(f.valeur, f.unite)
+    return (f'<p class="valeur{" longue" if len(nombre) > 3 else ""}">{escape(nombre)}<small>{escape(unite)}</small></p>'
+            f'<p class="chapeau">{style.texte(f"{NOMS[f.indicateur]}, {nom_zone(f.zone)}, {f.periode}, {SCENARIOS[f.scenario]}, par rapport à 1981-2014\u00a0: {valeur_signee(f)}.")}</p>'
             f'<p class="note">{style.texte(f"{accord}{f.formule_autorisee}. Repère dans le rapport : {f.id}.")}</p>')
+
+
+def _graduations(bas: float, haut: float) -> list[float]:
+    """Quatre à sept repères ronds, zéro compris."""
+    bas, haut = min(bas, 0.0), max(haut, 0.0)
+    brut = (haut - bas or 1.0) / 5
+    dizaine = 10 ** math.floor(math.log10(brut))
+    pas = next(m * dizaine for m in (1, 2, 5, 10) if m * dizaine >= brut)
+    return [k * pas for k in range(math.floor(bas / pas), math.ceil(haut / pas) + 1)]
+
+
+def intervalles(faits: list[Fait], choisi: Fait) -> str:
+    """Les deux scénarios sur le même axe : la valeur, et l'intervalle du 10e au 90e centile. Le choix en cours est en couleur."""
+    siens = sorted((f for f in faits if (f.indicateur, f.zone, f.periode) == (choisi.indicateur, choisi.zone, choisi.periode) and f.borne_basse is not None), key=lambda f: f.scenario)
+    if not siens:
+        return ""
+    reperes = _graduations(min(f.borne_basse for f in siens), max(f.borne_haute for f in siens))
+    debut, etendue = reperes[0], reperes[-1] - reperes[0]
+    decimales = 0 if all(float(v).is_integer() for v in reperes) else 1
+
+    def x(v: float) -> str:
+        return f"{(v - debut) / etendue * 100:.1f}%"
+
+    def signe(v: float) -> str:
+        return f"{v:+.{decimales}f}".replace("-", "−").replace(".", ",") if v else "0"
+    traits = "".join(f'<i class="repere{" zero" if v == 0 else ""}" style="left:{x(v)}"></i><span class="gradue" style="left:{x(v)}">{signe(v)}</span>' for v in reperes)
+    for f in siens:
+        largeur = f"{(f.borne_haute - f.borne_basse) / etendue * 100:.1f}%"
+        traits += (f'<div class="barre-s{" choisie" if f.id == choisi.id else ""}"><span style="left:{x(f.borne_basse)}">{escape(SCENARIOS[f.scenario])}</span>'
+                   f'<b style="left:{x(f.borne_basse)};width:{largeur}"></b><em style="left:{x(f.valeur)}"></em></div>')
+    return f'<div class="intervalles">{traits}</div><p class="note">Changement ({escape(choisi.unite)}) : la valeur, et du 10e au 90e centile.</p>'
 
 
 def tableau_des_regions(faits: list[Fait], code: str, zone: str) -> str:
@@ -58,8 +91,8 @@ def parts(incertitude: list[dict], variable: str, periode: str) -> str:
     if x is None:
         return ""
     pour_cent = en_pourcents(x["parts"])
-    barre = "".join(f'<span style="width:{pour_cent[s]}%;background:{style.ACCENT if s == x["dominante"] else t}"></span>' for s, t in zip(SOURCES, _TEINTES, strict=True) if pour_cent[s])
-    legende = "".join(f'<li><i style="background:{style.ACCENT if s == x["dominante"] else t}"></i>{escape(SOURCES[s])} : {pour_cent[s]} %</li>' for s, t in zip(SOURCES, _TEINTES, strict=True))
+    barre = "".join(f'<span style="width:{pour_cent[s]}%;background:{style.VIF if s == x["dominante"] else t}"></span>' for s, t in zip(SOURCES, _TEINTES, strict=True) if pour_cent[s])
+    legende = "".join(f'<li><i style="background:{style.VIF if s == x["dominante"] else t}"></i>{escape(SOURCES[s])} : {pour_cent[s]} %</li>' for s, t in zip(SOURCES, _TEINTES, strict=True))
     quoi = {"tasmax": "la température", "pr": "la pluie"}[variable]
     return (style.titre("D'où vient l'incertitude", 3) + f'<div class="parts">{barre}</div><ul class="parts-legende">{legende}</ul>'
             f'<p class="note">{style.texte(f"Part de chaque source dans les différences entre les résultats, pour {quoi} en {periode}, en moyenne sur les régions et les indicateurs de l'étude.")}</p>')
@@ -75,6 +108,11 @@ def _choisir(colonne, libelle: str, options: list[str], cle: str, noms) -> str:
     return colonne.selectbox(libelle, options, key=cle, format_func=noms)
 
 
+def premiers(demande: str, presents: list[str]) -> list[str]:
+    """Ce que la question demande, en commençant par un indicateur qui a une carte."""
+    return sorted((x for x in indicateurs_demandes(demande) if x in presents), key=lambda x: x not in cartes.UNITES)
+
+
 def afficher(info: dict) -> None:
     etat, faits = info["etat"], faits_de(info["etat"])
     if not faits:
@@ -83,18 +121,27 @@ def afficher(info: dict) -> None:
     i = info["id"]
     a, b, c, d = st.columns([1.5, 1.2, 1, 1])
     presents = list(dict.fromkeys(f.indicateur for f in faits))
-    demandes = [x for x in indicateurs_demandes(info["demande"]) if x in presents]                       # ce que la question demande passe devant
+    demandes = premiers(info["demande"], presents)
     code = _choisir(a, "Indicateur", list(dict.fromkeys([*demandes, *presents])), f"indicateur_{i}", lambda x: NOMS[x])
     zone = _choisir(b, "Région", list(dict.fromkeys(f.zone for f in faits)), f"zone_{i}", nom_zone)
     periode = _choisir(c, "Période", sorted({f.periode for f in faits}), f"periode_{i}", str)
     scenario = _choisir(d, "Scénario", sorted({f.scenario for f in faits}), f"scenario_{i}", lambda x: SCENARIOS[x])
     choisi = next((f for f in faits if (f.indicateur, f.zone, f.periode, f.scenario) == (code, zone, periode, scenario)), None)
     variable = variable_de(code)
-    gauche, droite = st.columns([1, 1.25], gap="large")
+    if code in cartes.UNITES:
+        gauche, milieu, droite = st.columns([1, 1.35, .85], gap="large")
+    else:                                                # pas de carte : deux colonnes, sans trou au milieu
+        gauche, droite = st.columns(2, gap="large")
     with gauche:
-        _montrer_carte(etat, variable, code, periode, scenario, zone)
+        style.bloc(fiche(choisi) + intervalles(faits, choisi) if choisi else style.avis("Pas de valeur pour ce choix."))
+    if code in cartes.UNITES:
+        with milieu:
+            _montrer_carte(etat, variable, code, periode, scenario, zone)
     with droite:
-        style.bloc((fiche(choisi) if choisi else style.avis("Pas de valeur pour ce choix.")) + tableau_des_regions(faits, code, zone) + parts(etat.get("incertitude") or [], variable, periode))
+        style.bloc(parts(etat.get("incertitude") or [], variable, periode))
+        if code not in cartes.UNITES:
+            _montrer_carte(etat, variable, code, periode, scenario, zone)
+    style.bloc(tableau_des_regions(faits, code, zone))
 
 
 def _montrer_carte(etat: dict, variable: str, code: str, periode: str, scenario: str, zone: str) -> None:

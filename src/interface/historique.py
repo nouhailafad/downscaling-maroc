@@ -16,13 +16,13 @@ A_FINIR = ("en_cours", "attente", "erreur", "interrompue")
 
 def lignes(etudes: list[dict]) -> str:
     """Un tableau dont chaque question est un lien vers l'étude."""
-    corps = "".join(f'<tr><td>{escape(e["date"])}</td><td><a href="?execution={quote(e["id"])}" target="_self">{escape(e["demande"])}</a></td>'
+    corps = "".join(f'<tr{" class=" + chr(34) + "a-finir" + chr(34) if e["situation"] in A_FINIR else ""}><td>{escape(e["date"])}</td><td><a href="?execution={quote(e["id"])}" target="_self">{escape(e["demande"])}</a></td>'
                     f'<td>{escape(SITUATIONS.get(e["situation"], e["situation"]))}</td><td>{escape(e["par"] or "-")}</td></tr>' for e in etudes)
     return f'<table class="t etudes"><thead><tr><th>Date</th><th>Question</th><th>État</th><th>Réponse de</th></tr></thead><tbody>{corps}</tbody></table>'
 
 
 def afficher() -> None:
-    st.button("Poser une question", on_click=st.query_params.clear, type="tertiary")
+    style.barre()
     style.bloc('<h1 class="question">Études précédentes</h1>')
     etudes = lanceur.historique()
     if not etudes:

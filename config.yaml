@@ -176,7 +176,8 @@ llm:
   modele: gemini-3.5-flash-lite
   modeles_secours: []          # vide par défaut ; un nom ici sert si le premier ne répond plus
   temperature: 0.2
-  requetes_par_minute: 15      # limite gratuite lue dans Google AI Studio le 24 décembre 2026 ; par jour : 500
+  requetes_par_minute: 15      # limites gratuites lues dans Google AI Studio le 24 décembre 2026
+  requetes_par_jour: 500       # pour le projet de la clé ; sert à l'affichage, c'est la réponse de Google qui décide
   delai_s: 60
 
 # Fixé avant les résultats finaux (étape 6.1). Les seuils datent de l'étape 3.2 et n'ont pas été ajustés depuis
