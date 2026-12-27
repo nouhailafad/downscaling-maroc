@@ -2,10 +2,10 @@
 
 ## Où on en est
 
-- **Étape en cours :** 7.2, corrigée, à vérifier de nouveau sous Windows
-- **Dernière étape validée :** 7.1, application : question et suivi
+- **Étape en cours :** aucune
+- **Dernière étape validée :** 7.2, résultats, approbation, hors ligne
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
-- **Prochaine action :** `python scripts/verifier_etape.py 7.2`
+- **Prochaine action :** étape 7.3, les six pannes
 
 ## Données
 
@@ -44,7 +44,7 @@
 | 6.2 | Incertitude et Évaluateur | validée | 2026-12-26 | 624 réussis | vérifiée sous Windows, deuxième version |
 | 6.3 | Rapport complet, **cible** | validée | 2026-12-26 | 670 réussis | vérifiée sous Windows : 3 PDF conformes sur 3 |
 | 7.1 | Question et suivi | validée | 2026-12-27 | 715 réussis | vérifiée sous Windows, 2 captures relues |
-| 7.2 | Résultats, approbation, hors ligne | livrée | 2026-12-27 | 738 réussis | |
+| 7.2 | Résultats, approbation, hors ligne | validée | 2026-12-27 | 745 réussis | vérifiée sous Windows avec le vrai Gemini : canicules à Agadir, pluie à Marrakech |
 | 7.3 | Six pannes | à faire |  |  | |
 | 8.1 | Expériences | à faire |  |  | |
 | 8.2 | Dépôt propre | à faire |  |  | |
@@ -55,6 +55,10 @@
 ## Journal
 
 Le plus récent en haut.
+
+### Après l'étape 7.2, relecture du rapport sur la pluie à Marrakech
+- Les 16 nombres sont justes. Une phrase donnait « la plupart des modèles » au mauvais scénario : le code vérifie maintenant sur quel nombre porte cette réserve.
+- « montre que les simulations montrent » est réécrit par le code.
 
 ### Étape 7.2, corrections après la première vérification sous Windows
 - Une carte du rapport était abîmée : Streamlit fermait la figure pendant que l'agent la dessinait. Les figures ne passent plus par `pyplot`.

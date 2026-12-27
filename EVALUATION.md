@@ -23,7 +23,7 @@ Une ligne par étape.
 | 6.2 | oui, sous Windows | `python scripts/tester_evaluateur.py --sans-llm` | sources mesurées sur 192 faits, 4 bilans faux refusés sur 4, 624 tests | avec Gemini : 2 bilans acceptés sur 3, puis 2 sur 2 après correction de la consigne |
 | 6.3 | oui, sous Windows | `python scripts/verifier_etape.py 6.3` | nouvelle forme du PDF, figures vérifiées, 670 tests | 3 PDF conformes sur 3, 0 erreur restante |
 | 7.1 | oui, sous Windows | `python scripts/verifier_interface.py` | 8 clics en même temps, une seule exécution ; page rechargée sans relance, 715 tests | étude de 7 s avec les réponses gardées, 28 s pour les six régions |
-| 7.2 | oui, sous Linux | `python scripts/verifier_interface.py` | réseau coupé : 0 appel ; valeur affichée égale au calcul ; publication refusée sans nom, 738 tests | 3 captures à regarder |
+| 7.2 | oui, sous Windows | `python scripts/verifier_interface.py` | réseau coupé : 0 appel ; valeur affichée égale au calcul ; publication refusée sans nom, 745 tests | captures relues ; une réserve mal placée dans le texte, corrigée |
 
 ## 2. Qualité du downscaling (étapes 3.2 et 6.1)
 

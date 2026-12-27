@@ -187,3 +187,42 @@ def test_rien_de_fragile_rien_a_dire():
     s = redacteur._nettoyer(section(utile, vide), "incertitude", e)
     assert len(s.paragraphes) == 2 and s.paragraphes[1].endswith("Les modèles s'accordent sur ce changement.")
     assert "Aucun résultat de la liste n'est fragile" in redacteur._message("incertitude", e, redacteur.faits_pour("incertitude", e, {}), None, [])
+
+
+# --- le rapport sur la pluie à Marrakech, 27 décembre : +9 jours est « moyen » sous SSP2-4.5, +14 jours est « solide » sous SSP5-8.5
+
+@pytest.fixture(scope="module")
+def marrakech():
+    e, faits = vrai_etat(("marrakech_haut_atlas",), ("pr",), (PRES,))
+    assert [next(f.etiquette for f in faits if (f.indicateur, f.scenario) == ("CDD", s)) for s in ("ssp245", "ssp585")] == ["moyen", "solide"]
+    return e, faits, etiquette(faits, "CDD", PRES), etiquette(faits, "CDD", PRES, "ssp585")
+
+
+SERIE = f"Dans la zone Marrakech-Haut Atlas, en {PRES}, la plus longue série de jours secs"
+
+
+@pytest.mark.parametrize("texte, juste", [
+    ("{S} montre un changement de {A} sous SSP2-4.5, tandis que la plupart des modèles indiquent que cet indicateur augmente de {B} sous SSP5-8.5.", False),
+    ("{S} montre un changement de {A} sous SSP2-4.5 et augmente de {B} sous SSP5-8.5. La plupart des modèles indiquent ce changement pour la première tendance.", False),
+    ("{S} montre, selon la plupart des modèles, un changement de {A} sous SSP2-4.5, tandis que cet indicateur augmente de {B} sous SSP5-8.5.", True),
+    ("{S} montre un changement de {A} sous SSP2-4.5. La plupart des modèles indiquent ce changement. Cet indicateur augmente de {B} sous SSP5-8.5.", True),
+    ("{S} montre un changement de {A} sous SSP2-4.5 et augmente de {B} sous SSP5-8.5. La plupart des modèles indiquent ces changements.", True),
+])
+def test_la_plupart_des_modeles_porte_sur_le_bon_nombre(marrakech, texte, juste):
+    _, faits, a, b = marrakech
+    erreurs = controler_texte({"pluie": section(texte.replace("{S}", SERIE).replace("{A}", a).replace("{B}", b))}, faits, 5)
+    assert ([x.regle for x in erreurs] == []) if juste else ([x.regle for x in erreurs] == ["accord"] and "concerne seulement" in erreurs[0].message)
+
+
+def test_montre_que_les_simulations_montrent(marrakech):
+    e, _, a, _ = marrakech
+    s = redacteur._nettoyer(section(f"La plus longue série de jours secs montre que les simulations montrent un changement de {a} en {PRES} sous SSP2-4.5."), "pluie", e)
+    assert s.paragraphes == [f"Pour la plus longue série de jours secs, les simulations montrent un changement de {a} en {PRES} sous SSP2-4.5."]
+
+
+def test_deux_faits_fragiles_un_pluriel(marrakech):
+    e, faits, a, b = marrakech
+    x, y = etiquette(faits, "RX1", PRES), etiquette(faits, "RX1", PRES, "ssp585")
+    fin = "Les modèles ne s'accordent pas sur ce changement."
+    s = redacteur._nettoyer(section(f"La plus forte pluie en un jour change de {x} puis de {y}. {fin}", f"Elle change de {x}. {fin}"), "pluie", e)
+    assert s.paragraphes[0].endswith("ne s'accordent pas sur ces changements.") and s.paragraphes[1].endswith(fin)

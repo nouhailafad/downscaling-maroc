@@ -40,6 +40,8 @@ ORDRE_DU_RAPPORT = ("resume", "temperature", "pluie", "incertitude")
 ZONES_POUR_UNE_SYNTHESE = 4                              # à partir de quatre zones, le résumé est une synthèse écrite par le code
 RIEN_A_DIRE = re.compile(r"^Les (?:résultats|changements) (?:concernant|pour|sur) les autres indicateurs\b|^(?:[\w' ]+, )?(?:Les|Des|Aucune?|Il n'y a (?:pas|aucune?)) .*\b(?:informations?|données?|faits?)\b.*(?:\bmanqu\w+|\bdisponibles?\b|\bfournie?s?\b|\babsente?s?\b)", re.I)
 ACCORD_SEUL = re.compile(r"^Les modèles (?:s'accordent|sont d'accord|convergent|(?:indiquent|montrent) un accord) sur (?:ce changement|(?:tous )?ces changements)\.$")
+ACCORD_PARTIEL = {"fragile": re.compile(r"^(Les modèles ne s'accordent pas sur) ce changement\.$"), "moyen": re.compile(r"^(La plupart des modèles indiquent) ce changement\.$")}
+MONTRE_DEUX_FOIS = re.compile(r"^(L[ae]s? [^{},]{3,60}?) (?:montre|indique)(?:nt)? que (les simulations (?:montrent|indiquent)) ", re.I)
 ZONES_CITEES = "Les zones citées sont celles où le changement est le plus faible ou le plus fort sous "
 PHRASE_VIDE = re.compile(r"^(?:(?:Les |Ces )(?:simulations|modèles|résultats) (?:indiquent|montrent) (?:ces|cette|ce|cet) (?:évolutions?|changements?|résultats?|tendances?)|"
                          r"L'accord des modèles n'est pas une preuve|Les scénarios sont des hypothèses\b.*)\.$", re.I)          # déjà dit ailleurs par le code
@@ -160,8 +162,8 @@ def _message(nom: str, etat: Etat, autorises: list[Fait], ancienne: dict | None,
 
 
 def _sans_tic(phrase: str) -> str:
-    """« Par ailleurs, la pluie diminue. » → « La pluie diminue. »"""
-    reste = TIC.sub("", phrase)
+    """« Par ailleurs, la pluie diminue. » → « La pluie diminue. » ; « La pluie montre que les simulations montrent » → « Pour la pluie, les simulations montrent »."""
+    reste = MONTRE_DEUX_FOIS.sub(lambda m: f"Pour {m[1][0].lower()}{m[1][1:]}, {m[2]} ", TIC.sub("", phrase))
     return reste[:1].upper() + reste[1:]
 
 
@@ -181,9 +183,18 @@ def _note_des_zones(nom: str, etat: Etat) -> str:
     return f"{ZONES_CITEES}{SCENARIOS[max(etat['plan']['scenarios'])]}{reserve}. Le tableau de cette section donne toutes les zones."
 
 
-def _accord_une_fois(paragraphes: list[str], solides: set[str]) -> list[str]:
+def _au_pluriel(phrase: str, precedente: str, etiquettes: dict[str, str]) -> str:
+    """Deux faits fragiles dans la phrase d'avant : « Les modèles ne s'accordent pas sur ces changements. »"""
+    citees = [etiquettes.get(i) for i in ETIQUETTE.findall(precedente)]
+    for nom, forme in ACCORD_PARTIEL.items():
+        if len(citees) > 1 and set(citees) == {nom}:
+            phrase = forme.sub(r"\1 ces changements.", phrase)
+    return phrase
+
+
+def _accord_une_fois(paragraphes: list[str], etiquettes: dict[str, str]) -> list[str]:
     """« Les modèles s'accordent sur ce changement » : une seule fois si tous les faits cités sont solides, sinon à sa place et au bon nombre."""
-    coupes = [phrases(p) for p in paragraphes]
+    coupes, solides = [phrases(p) for p in paragraphes], {i for i, e in etiquettes.items() if e == "solide"}
     if sum(bool(ACCORD_SEUL.match(p)) for x in coupes for p in x) > 1 and set(ETIQUETTE.findall(" ".join(paragraphes))) <= solides:
         restes = [" ".join(p for p in x if not ACCORD_SEUL.match(p)) for x in coupes]
         restes = [x for x in restes if x]
@@ -195,7 +206,7 @@ def _accord_une_fois(paragraphes: list[str], solides: set[str]) -> list[str]:
             if ACCORD_SEUL.match(p):
                 p, nombre = f"Les modèles s'accordent sur {'ces changements' if nombre > 1 else 'ce changement'}.", 0
             nombre += len(ETIQUETTE.findall(p))
-            ecrites.append(p)
+            ecrites.append(_au_pluriel(p, ecrites[-1] if ecrites else "", etiquettes))
         sortie.append(" ".join(ecrites))
     return sortie
 
@@ -212,7 +223,7 @@ def _nettoyer(s: Section, nom: str, etat: Etat | None = None) -> Section:
     utiles = [" ".join(_sans_tic(p) for p in phrases(x) if not inutile(p)) for x in s.paragraphes]
     paragraphes = [x for x in utiles if x] or s.paragraphes
     if etat is not None:
-        paragraphes = _accord_une_fois(paragraphes, {f["id"] for f in etat["faits"] if f["etiquette"] == "solide"})
+        paragraphes = _accord_une_fois(paragraphes, {f["id"]: f["etiquette"] for f in etat["faits"]})
         if nom == "incertitude" and (sources := _debut_des_incertitudes(etat)):
             paragraphes = [sources, *(p for p in paragraphes if p != sources)]
         if note := _note_des_zones(nom, etat):

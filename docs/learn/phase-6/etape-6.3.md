@@ -70,6 +70,7 @@ Aucun nombre n'était faux. C'est le texte qui était maladroit.
 | « Les modèles s'accordent sur ce changement » à chaque paragraphe | Une règle par paragraphe | Une seule fois si **tous** les faits cités sont solides |
 | Question sur les canicules, réponse qui commence par la température moyenne | L'indicateur demandé n'était pas nommé dans la consigne | Il est nommé ; si l'ordre est mauvais, une seconde version est demandée |
 | Six zones énumérées dans un seul paragraphe | L'agent recevait les faits des six zones | Il reçoit la zone qui change le moins et celle qui change le plus ; le tableau garde les six |
+| « La plupart des modèles » placé sur le mauvais scénario | Le code cherchait les mots, sans regarder sur quel nombre ils portaient | Le code vérifie le nombre visé, et demande une phrase par scénario |
 | « Les modèles ne s'accordent pas » alors que l'accord est de 5/5 | Le Vérificateur avait fait une remarque fausse et le Rédacteur l'a suivie ; le code ne contrôlait que le cas inverse | Un désaccord annoncé sans résultat fragile est refusé ; le code ignore cette remarque, car il contrôle déjà l'accord |
 
 La dernière ligne est la plus importante : un agent qui relit peut aussi se tromper. Le code garde le dernier mot sur ce qu'il peut calculer.

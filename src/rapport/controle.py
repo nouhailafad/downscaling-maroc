@@ -54,6 +54,8 @@ PRUDENCE = re.compile(r"\b(?:simulations?|modèles?|projections?)\b.{0,60}?\b(?:
 ACCORD_DIT = re.compile(r"\bmodèles (?:\w+ )?(?:s'accordent|sont d'accord|convergent|concordent)|\btous les modèles\b|\baccord (?:fort|clair|net|solide)\b", re.I)
 DESACCORD_DIT = re.compile(r"ne s'accordent pas|ne sont pas d'accord|divergent|désaccord|incertain\w*|incertitude|fragiles?|pas (?:solide|sûr|établi)\w*|contradictoires?", re.I)
 DESACCORD_AFFIRME = re.compile(r"modèles (?:\w+ )?(?:ne s'accordent pas|ne sont pas d'accord|divergent|se contredisent)|désaccord", re.I)
+PLUPART = re.compile(r"\b(?:la plupart|la majorité) des (?:modèles|simulations)\b", re.I)
+AUTRE_PROPOSITION = re.compile(r"\b(?:tandis que|alors que|mais)\b|;", re.I)
 PLUPART_DITE = re.compile(r"la plupart|la majorité|majoritairement|avec prudence|prudence", re.I)
 EXAGERATION = re.compile(r"\bfidèlement\b|\bparfait\w*|\bexcellente?s?\b|\bsans (?:aucune )?erreur\b|\bimpeccable\w*", re.I)
 MOTS_NOMBRES = {"deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7, "huit": 8}
@@ -219,7 +221,23 @@ def _controler_accord(phrase: str, suivante: str, faits: Mapping[str, Fait]) -> 
         messages.append(f"{', '.join(partiels)} : un modèle au moins va dans l'autre sens. Écris « les modèles s'accordent », pas « tous les modèles ».")
     if moyens and not (PLUPART_DITE.search(texte) or DESACCORD_DIT.search(texte)):
         messages.append(f"{', '.join(moyens)} : écris « la plupart des modèles indiquent ».")
+    elif moyens and _plupart_mal_placee(phrase, suivante, ici):
+        messages.append(f"« La plupart des modèles » concerne seulement {', '.join(moyens)}. Écris une phrase pour chaque scénario, et « La plupart des modèles indiquent ce changement. » "
+                        f"juste après {', '.join(moyens)}.")
     return messages
+
+
+def _plupart_mal_placee(phrase: str, suivante: str, ici: list[Fait]) -> bool:
+    """« La plupart des modèles » doit porter sur un fait moyen, pas sur le fait solide cité dans la même phrase."""
+    if len({f.etiquette for f in ici}) == 1:
+        return False
+    if m := PLUPART.search(phrase):
+        coupes = [0, *(c.start() for c in AUTRE_PROPOSITION.finditer(phrase)), len(phrase)]
+        debut, fin = max(c for c in coupes if c <= m.start()), min(c for c in coupes if c > m.start())
+        etiquettes = {f.id: f.etiquette for f in ici}
+        vises = [etiquettes[x[1]] for x in ETIQUETTE.finditer(phrase, debut, fin)]
+        return bool(vises) and "moyen" not in vises
+    return bool(not ETIQUETTE.search(suivante) and PLUPART.search(suivante) and re.search(r"\bce(?:tte)? (?:changement|résultat|évolution|tendance|hausse|baisse)\b", suivante, re.I))
 
 
 def _controler_desaccord(phrase: str, precedents: list[str], faits: Mapping[str, Fait]) -> str | None:

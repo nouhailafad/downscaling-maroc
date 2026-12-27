@@ -82,6 +82,7 @@
 | D76 | Approuver demande un nom ; la touche Entrée n'approuve pas | On sait qui a validé, et personne ne publie par accident | Un geste de plus |
 | D77 | Hors ligne, une question nouvelle est traitée par les règles du programme, et la page le dit | Une réponse honnête vaut mieux qu'un refus ou qu'une réponse inventée | Texte plus simple pour une question nouvelle |
 | D78 | Les figures sont créées avec `Figure(...)`, sans `pyplot`, dans tout ce que l'application utilise | Streamlit ferme les figures de `pyplot` après chaque affichage, même pendant qu'un agent dessine | Les scripts d'exploration gardent `pyplot` |
+| D79 | « La plupart des modèles » doit porter sur le nombre concerné ; si une phrase mélange deux niveaux d'accord sans le dire clairement, elle est refusée | À Marrakech, la réserve était placée sur le scénario solide | L'agent écrit parfois une phrase de plus |
 
 ## À décider
 
