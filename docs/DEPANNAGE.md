@@ -42,6 +42,7 @@
 | Pas d'Internet pendant une démonstration | Réseau absent | Choisir « Hors ligne, réponses déjà gardées » ; les exemples déjà joués marchent entièrement |
 | Une carte du rapport a des axes trop petits ou décalés | Étude faite avant la correction du 27 décembre : Streamlit fermait la figure pendant le dessin | Relancer la question |
 | « Fournisseur occupé, attente de 45 s » | Gemini est surchargé | Laisser faire : après 65 s, les règles du programme finissent l'étude |
+| « La clé 2 sur 3 est refusée par Google » | Clé supprimée, fausse, ou sans autorisation | Rien à faire pour l'étude : une autre clé a répondu. Corriger ou effacer sa ligne dans `.env`, puis `python scripts/cle.py etat` |
 | « méthode QDM refusée » dans un rapport | Les calculs gardés ont changé, ou sont abîmés | Supprimer les fichiers `validation_*_QDM_*.json` de `donnees/corrige/`, puis relancer la question : ils sont recalculés |
 | `ARRÊT` pendant `experiences.py` | Limite de Gemini atteinte, ou service en panne | Relancer la même commande plus tard : les réponses déjà reçues sont relues |
 | `Pas assez de place` avec `pannes.py` | La copie demande environ 3 Go libres | Libérer de la place sur le disque |

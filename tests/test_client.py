@@ -146,7 +146,7 @@ def test_connexion_instable_ne_coute_rien(monkeypatch):
     budget = Budget(1)                                                    # une seule requête permise
     client = ClientLLM(fournisseur, budget, None)
     assert client.appeler("a", "s", "u", Exemple).note == 3
-    assert pauses == [2, 4, 8, 15] and budget.utilises == 1 and fournisseur._compteur.etat(fournisseur.modeles[0])["demandes"] == 1
+    assert pauses == [2, 4, 8, 15] and budget.utilises == 1 and fournisseur._acces[0].compteur.etat(fournisseur.modeles[0])["demandes"] == 1
     budget.maximum = 2
     with pytest.raises(f.FournisseurIndisponible, match="Vérifie Internet.*getaddrinfo"):
         client.appeler("a", "s", "autre", Exemple)

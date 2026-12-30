@@ -1,9 +1,10 @@
 """Mémoire des limites de Gemini, partagée par tous les programmes : l'application, les scripts, les tests avec le vrai service.
 
-Trois choses sont gardées dans un petit fichier, pour chaque modèle :
+Quatre choses sont gardées dans un petit fichier, pour chaque clé et chaque modèle :
     les départs des 60 dernières secondes    → attendre un peu, plutôt que recevoir une erreur 429
     le nombre de demandes du jour            → savoir où on en est
     l'heure de retour, si la limite du jour est atteinte → ne plus rien demander avant
+    la fin d'une pause, si Google a refusé la clé ou dit que sa minute est pleine → utiliser une autre clé
 
 Ce compteur connaît seulement les demandes parties d'ici. C'est toujours la réponse de Google qui décide :
 une limite atteinte par un autre programme, ailleurs, est vue dès la première réponse 429.
@@ -31,6 +32,7 @@ FICHIER = RACINE / "executions" / "limites_gemini.json"
 FENETRE_S = 60.0
 MARGE_S = 1.0
 VERROU_PERIME_S = 5.0
+MOTIFS = ("minute", "refusee")           # pourquoi une clé est mise en pause
 ECART_IGNORE_S = 90.0                    # en dessous, l'horloge de l'ordinateur est jugée juste
 _FIL = threading.Lock()
 
@@ -111,10 +113,13 @@ class Compteur:
         maintenant, d = self._horloge(), tout.get(f"{self._cle}/{modele}")
         d = d if isinstance(d, dict) else {}
         garde = {"departs": d.get("departs", []), "decalage": d.get("decalage", 0.0), "limite": d.get("limite")}
+        if isinstance(d.get("pause"), (int, float)) and d["pause"] > maintenant and d.get("motif") in MOTIFS:
+            garde |= {"pause": d["pause"], "motif": d["motif"]}
+        d = {c: v for c, v in d.items() if c not in ("pause", "motif")}          # une pause finie disparaît
         google = maintenant + garde["decalage"]
         if not isinstance(d.get("remise"), (int, float)) or d["remise"] <= google:
             d = {"remise": prochaine_remise(google), "demandes": 0, "epuise": False}
-        return {**d, **garde, "departs": [t for t in garde["departs"] if 0 <= maintenant - t < FENETRE_S]}
+        return {"demandes": 0, "epuise": False, **d, **garde, "departs": [t for t in garde["departs"] if 0 <= maintenant - t < FENETRE_S]}
 
     def _modifier(self, modele: str, changer: Callable[[dict], float]) -> float:
         with _FIL, self._verrou():
@@ -146,13 +151,40 @@ class Compteur:
             return 0.0
         self._modifier(modele, changer)
 
+    def attente(self, modele: str) -> float:
+        """Secondes avant de pouvoir demander avec cette clé : fin de sa pause, ou place dans sa minute. 0 : tout de suite."""
+        maintenant, d = self._horloge(), self._ligne(self._lire(), modele)
+        plein = len(d["departs"]) >= self.par_minute
+        return max(d.get("pause", maintenant) - maintenant, FENETRE_S - (maintenant - min(d["departs"])) + MARGE_S if plein else 0.0)
+
+    def arreter(self, modele: str, motif: str, secondes: float) -> None:
+        """Laisse cette clé tranquille un moment. motif : « minute » ou « refusee »."""
+        self._modifier(modele, lambda d: d.update(pause=self._horloge() + secondes, motif=motif) or 0.0)
+
+    def reprendre(self, modele: str) -> None:
+        """La pause a été faite : la clé peut resservir."""
+        def changer(d: dict) -> float:
+            d.pop("pause", None)
+            d.pop("motif", None)
+            return 0.0
+        self._modifier(modele, changer)
+
+    def refusee(self, modele: str) -> bool:
+        """Google a refusé cette clé il y a peu : inutile de la présenter de nouveau maintenant."""
+        return self._ligne(self._lire(), modele).get("motif") == "refusee"
+
     def noter_epuise(self, modele: str, limite: int | None = None) -> None:
         """Google a répondu « limite du jour atteinte », et donne souvent la valeur de cette limite."""
         self._modifier(modele, lambda d: d.update(epuise=True, limite=limite or d["limite"]) or 0.0)
 
     def noter_disponible(self, modele: str) -> None:
         """Google a accepté une demande : la limite n'est pas atteinte, quoi que dise notre mémoire."""
-        self._modifier(modele, lambda d: d.update(epuise=False) or 0.0)
+        def changer(d: dict) -> float:
+            d["epuise"] = False
+            d.pop("pause", None)
+            d.pop("motif", None)
+            return 0.0
+        self._modifier(modele, changer)
 
     def regler_heure(self, modele: str, date_http: str | None) -> None:
         """L'heure de Google, donnée avec chaque réponse. Une horloge fausse d'une heure donnerait une fausse heure de retour."""
@@ -175,6 +207,7 @@ class Compteur:
         return d["remise"] - d["decalage"] if d["epuise"] else None
 
     def etat(self, modele: str) -> dict:
-        """{"demandes", "derniere_minute", "epuise", "remise", "limite"} : pour l'affichage."""
+        """{"demandes", "derniere_minute", "epuise", "remise", "limite", "motif", "pause"} : pour l'affichage."""
         d = self._ligne(self._lire(), modele)
-        return {"demandes": d["demandes"], "derniere_minute": len(d["departs"]), "epuise": d["epuise"], "remise": d["remise"] - d["decalage"], "limite": d["limite"]}
+        return {"demandes": d["demandes"], "derniere_minute": len(d["departs"]), "epuise": d["epuise"], "remise": d["remise"] - d["decalage"], "limite": d["limite"],
+                "motif": d.get("motif"), "pause": d.get("pause")}

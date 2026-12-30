@@ -144,15 +144,13 @@ def env(tmp_path, monkeypatch):
     chemin = tmp_path / ".env"
     chemin.write_text("# note\nGEMINI_API_KEY=\nEARTHENGINE_PROJET=projet-a\n", encoding="utf-8")
     monkeypatch.setattr(script, "ENV", chemin)
-    monkeypatch.setattr(script.garder, "__defaults__", (chemin,))
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr(f, "FICHIER_ENV", chemin)
     return chemin
 
 
-def coller(monkeypatch, texte, raison="", reponse="n"):
+def coller(monkeypatch, texte, raison=""):
     monkeypatch.setattr(script.getpass, "getpass", lambda _: texte)
     monkeypatch.setattr(script, "essayer_cle", lambda _: raison)
-    monkeypatch.setattr("builtins.input", lambda _: reponse)
 
 
 def test_ajouter_une_cle(env, monkeypatch, capsys):
@@ -172,11 +170,10 @@ def test_une_mauvaise_cle_ne_change_rien(env, monkeypatch, capsys, texte, raison
     assert mot in ecran and "Rien n'est changé" in ecran and CLE not in ecran
 
 
-@pytest.mark.parametrize("reponse, gardee", [("n", "ancienne-cle-0123456789"), ("o", CLE)])
-def test_remplacer_demande_un_accord(env, monkeypatch, reponse, gardee):
+def test_une_autre_cle_s_ajoute_sans_toucher_a_la_premiere(env, monkeypatch):
     env.write_text("GEMINI_API_KEY=ancienne-cle-0123456789\n", encoding="utf-8")
-    coller(monkeypatch, CLE, reponse=reponse)
-    assert script.ajouter() == 0 and f"GEMINI_API_KEY={gardee}\n" in env.read_text(encoding="utf-8")
+    coller(monkeypatch, CLE)
+    assert script.ajouter() == 0 and env.read_text(encoding="utf-8") == f"GEMINI_API_KEY=ancienne-cle-0123456789\nGEMINI_API_KEY_2={CLE}\n"
 
 
 def test_essayer_une_cle(monkeypatch):

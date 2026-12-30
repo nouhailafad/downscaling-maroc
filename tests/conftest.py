@@ -1,10 +1,12 @@
 """Petites données fabriquées, partagées par les tests. Aucun réseau, aucun fichier volumineux."""
+import os
+
 import numpy as np
 import pytest
 import xarray as xr
 
 from src.agents import collecteur
-from src.llm import compteur
+from src.llm import compteur, fournisseur
 
 LAT = np.array([31.0, 31.25, 31.5])
 LON = np.array([-8.0, -7.75, -7.5])
@@ -37,6 +39,14 @@ def pluie(debut, fin, facteur=1.0, prob=0.15, echelle=7.0, graine=0):
 def _compteur_a_part(monkeypatch, tmp_path):
     """Les tests ne touchent pas au vrai compteur de demandes à Gemini."""
     monkeypatch.setattr(compteur, "FICHIER", tmp_path / "limites_gemini.json")
+
+
+@pytest.fixture(autouse=True)
+def _sans_les_vraies_cles(monkeypatch, tmp_path):
+    """Les tests ne lisent jamais les clés de cet ordinateur : ni le fichier .env, ni les variables de Windows."""
+    monkeypatch.setattr(fournisseur, "FICHIER_ENV", tmp_path / "env_absent")
+    for nom in [n for n in os.environ if n.startswith("GEMINI_API_KEY")]:
+        monkeypatch.delenv(nom)
 
 
 @pytest.fixture(autouse=True)

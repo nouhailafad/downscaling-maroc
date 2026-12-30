@@ -106,7 +106,7 @@ def _effacer(dossier: Path) -> None:
 
 
 def _lancer(commande: list[str], dossier: Path, limite_s: int) -> tuple[bool, str]:
-    propre = {k: v for k, v in os.environ.items() if k not in ("MODE_DONNEES", "COPIE_DONNEES", "GEMINI_API_KEY", "PYTHONPATH")}
+    propre = {k: v for k, v in os.environ.items() if k not in ("MODE_DONNEES", "COPIE_DONNEES", "PYTHONPATH") and not k.startswith("GEMINI_API_KEY")}
     r = subprocess.run(commande, cwd=dossier, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=limite_s, env={**propre, "PYTHONUTF8": "1"})
     return r.returncode == 0, (r.stdout + r.stderr).strip()
 

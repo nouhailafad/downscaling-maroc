@@ -57,6 +57,13 @@
 
 Le plus récent en haut.
 
+### Plusieurs clés Gemini, après l'étape 9.1
+- `GEMINI_API_KEY`, `GEMINI_API_KEY_2`, `GEMINI_API_KEY_3`... : la suivante prend la suite dans la même demande quand une clé est pleine, épuisée ou refusée.
+- Chaque clé a ses propres compteurs et son heure de retour dans `executions/limites_gemini.json`, sans la clé elle-même.
+- `python scripts/cle.py ajouter` ajoute une clé au lieu de remplacer la première. `etat` montre chaque clé.
+- Corrigé au passage : un fichier de limites incomplet pouvait arrêter une étude.
+- Essayé avec un faux Google sur l'ordinateur, sous Linux. À vérifier sous Windows avec les vraies clés.
+
 ### Étape 9.1, quatre périodes de 2021 à 2100
 - 96 fichiers de plus, extraits dans Colab : 2021-2040, 2061-2080 et 2015-2020. Empreintes, nombre de jours, grilles et raccords entre périodes contrôlés.
 - 8 064 changements au lieu de 4 032. Les 4 032 anciens sont exactement les mêmes.

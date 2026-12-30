@@ -108,6 +108,7 @@
 | D102 | Quand deux sources d'incertitude ont moins de 10 points d'écart, le rapport cite les deux | En 2061-2080, 44 % et 43 % : écrire « surtout du modèle » serait trompeur | |
 | D103 | Les années 2015-2020 sont téléchargées mais ne forment pas une période étudiée | Six ans, c'est trop court pour une moyenne de climat | Une question sur 2015 à 2020 est encore refusée |
 | D104 | L'instrument de mesure n'est pas modifié après avoir vu un résultat, même quand il se trompe | Corriger l'instrument pour gagner trois nombres ferait douter de tous les autres | 564 sur 567 au lieu de 567 sur 567, avec l'explication |
+| D105 | Plusieurs clés Gemini, essayées dans l'ordre de `.env`. La première libre sert ; on attend seulement si toutes sont pleines. Une limite du jour ferme la clé jusqu'à minuit en Californie, une limite par minute pour le temps donné par Google, un refus pour une heure | 500 requêtes par jour arrêtent une série d'expériences | Chaque clé doit venir d'un projet Google différent. Changer de clé ne coûte rien au budget. Rejeté : changer de clé pour une surcharge ou une coupure du réseau, car une autre clé n'y peut rien |
 
 ## À décider
 

@@ -79,8 +79,8 @@ python -m streamlit run app.py             # l'application, avec les données co
 python -m pytest                           # tous les tests, sans réseau et sans les données
 python scripts/lancer.py "ta question"     # les agents dans le terminal ; --sans-llm : règles seulement
 python scripts/lire_trace.py               # ce que les agents ont fait, et leur coût
-python scripts/cle.py ajouter              # colle la clé Gemini : elle n'est pas affichée
-python scripts/cle.py etat                 # Google accepte-t-il encore des demandes ?
+python scripts/cle.py ajouter              # colle une clé Gemini : elle n'est pas affichée. À relancer pour chaque clé
+python scripts/cle.py etat                 # pour chaque clé : Google accepte-t-il encore des demandes ?
 python scripts/pannes.py                   # six pannes réelles, sur une copie des données
 python scripts/experiences.py              # les agents contre un pipeline fixe et contre un seul prompt
 python scripts/compter_sens.py             # dit-on « diminue » quand le signe est incertain ?
@@ -90,6 +90,8 @@ python scripts/verifier_installation.py    # installation et état des données
 python scripts/verifier_depot.py           # aucune clé dans l'historique, et une copie neuve qui marche
 python scripts/preparer_demo.py            # refait la démonstration à partir des données complètes
 ```
+Avec plusieurs clés Gemini, la suivante prend la suite dès que l'une est pleine pour la minute, épuisée pour la journée ou refusée. Google compte par projet : chaque clé doit venir d'un projet différent.
+
 Les autres programmes de `scripts/` servent à étudier une étape. Leur rôle est écrit au début de chaque fichier.
 
 ## Le dépôt

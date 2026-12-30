@@ -10,6 +10,7 @@ import sys
 import _commun  # noqa: F401
 
 from src.config import RACINE, charger_config, chemin_era5, chemin_gcm
+from src.llm.fournisseur import cles_par_nom
 
 MODULES = ["xarray", "netCDF4", "cftime", "xsdba", "xclim", "regionmask", "matplotlib", "ee", "langgraph",
            "langgraph.checkpoint.sqlite", "pydantic", "openai", "mcp", "streamlit", "reportlab", "yaml", "dotenv"]
@@ -38,8 +39,9 @@ def main() -> int:
     if env.exists():
         from dotenv import dotenv_values
         valeurs = dotenv_values(env)
-        for nom in ("GEMINI_API_KEY", "EARTHENGINE_PROJET"):
-            ligne(True if valeurs.get(nom) else None, f"{nom} {'rempli' if valeurs.get(nom) else 'vide'} dans .env")
+        nombre = len(cles_par_nom())
+        ligne(True if nombre else None, f"{nombre} clé(s) Gemini" if nombre else "Aucune clé Gemini : python scripts/cle.py ajouter")
+        ligne(True if valeurs.get("EARTHENGINE_PROJET") else None, f"EARTHENGINE_PROJET {'rempli' if valeurs.get('EARTHENGINE_PROJET') else 'vide'} dans .env")
         if (RACINE / ".git").exists() and shutil.which("git"):
             ignore = subprocess.run(["git", "check-ignore", "-q", ".env"], cwd=RACINE).returncode == 0
             ligne(ignore, "Le fichier .env est ignoré par Git")

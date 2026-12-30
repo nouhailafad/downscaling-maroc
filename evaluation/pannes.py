@@ -45,7 +45,7 @@ from src.donnees.manifeste import construire_manifeste, lire_manifeste
 from src.donnees.preparation import chemin_prepare
 from src.journal import lire_trace
 from src.llm.client import ClientLLM
-from src.llm.fournisseur import FournisseurIndisponible, Reponse, fournisseur_reel
+from src.llm.fournisseur import FournisseurIndisponible, Reponse, cles_par_nom, fournisseur_reel
 
 DEMANDE = "Comment vont évoluer les canicules à Agadir vers 2050 ?"
 VARIABLE = "tasmax"
@@ -275,7 +275,7 @@ def service_occupe() -> Iterator[list[float]]:
     reglages = charger_config()["llm"]
     try:
         with mock.patch.dict(reglages, {"base_url": f"http://127.0.0.1:{serveur.server_port}/"}), \
-                mock.patch.dict(os.environ, {reglages["variable_cle"]: "cle-sans-valeur", "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}):
+                mock.patch.dict(os.environ, {**dict.fromkeys(cles_par_nom(), ""), reglages["variable_cle"]: "cle-sans-valeur", "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}):
             yield demandes
     finally:
         serveur.shutdown()

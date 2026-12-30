@@ -19,7 +19,7 @@ import _commun  # noqa: F401
 from evaluation import experiences as x
 from src.config import RACINE, charger_config
 from src.llm.compteur import en_clair
-from src.llm.fournisseur import FournisseurIndisponible, compteur_du_projet, fournisseur_reel
+from src.llm.fournisseur import FournisseurIndisponible, fournisseur_reel, retour_des_cles
 
 A_GARDER = ("reponses_*", "mesures.json")                # les réponses de Gemini : rien d'autre n'est réutilisé
 
@@ -44,7 +44,7 @@ def connexion(series: int):
     except FournisseurIndisponible as e:
         dire(f"[ERREUR] {e}")
         return None
-    if retour := compteur_du_projet().retour(charger_config()["llm"]["modele"]):
+    if retour := retour_des_cles(charger_config()["llm"]["modele"]):
         dire(f"[ERREUR] La limite de requêtes du jour est atteinte. Relance la même commande après le {en_clair(retour)}.")
         return None
     deja = sum(1 for _ in x.DOSSIER.glob("reponses_*/*.json"))

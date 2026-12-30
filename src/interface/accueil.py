@@ -8,7 +8,7 @@ from src.agents.demandes import LONGUEUR_MAX
 from src.config import charger_config, mode_demo
 from src.interface import style
 from src.llm.compteur import en_clair
-from src.llm.fournisseur import FournisseurIndisponible, compteur_du_projet
+from src.llm.fournisseur import FournisseurIndisponible, retour_des_cles
 from src.periodes import en_liste, futurs
 
 MODES = {"en_ligne": ("En ligne", {}), "hors_ligne": ("Hors ligne, réponses déjà gardées", {"hors_ligne": True}),
@@ -36,7 +36,7 @@ def _lancer() -> None:
 def _limite_du_jour() -> str:
     """Prévenir avant de lancer, plutôt qu'après."""
     try:
-        retour = compteur_du_projet().retour(charger_config()["llm"]["modele"])
+        retour = retour_des_cles(charger_config()["llm"]["modele"])
     except FournisseurIndisponible:                      # pas de clé : l'étude le dira
         return ""
     return f"La limite de requêtes du jour est atteinte. Le modèle de langage revient le {en_clair(retour)}. Avant, les réponses déjà gardées et les règles du programme marchent." if retour else ""
