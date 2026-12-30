@@ -44,13 +44,12 @@ Pour voir un résultat sans rien installer : [un rapport, avant l'accord humain]
 
 ## Ce qui a été mesuré
 
-Avec la version 1.0, qui étudiait deux périodes. Les résultats de ces deux périodes n'ont pas changé.
-
 | Mesure | Résultat |
 |---|---|
-| Nombres exacts dans 27 rapports, comparés à un calcul fait à part | 1670 sur 1670 dans les textes, 2928 sur 2928 dans les tableaux |
+| Nombres exacts dans 29 rapports, comparés à un calcul fait à part | 1811 sur 1814 dans les textes, 3336 sur 3336 dans les tableaux. Les 3 autres sont justes, mais l'instrument ne sait pas lire leur phrase |
 | Pannes réelles provoquées | 6 gérées sur 6 |
-| Demandes comprises | 12 sur 12, contre 9 sur 12 pour des règles par mots-clés |
+| Demandes comprises | 15 sur 15, contre 12 sur 15 pour des règles par mots-clés |
+| Signe incertain écrit comme une hausse ou une baisse | 0 fois sur 33 pour les agents, 25 sur 86 pour un seul prompt qui reçoit les mêmes résultats |
 | Choix des modèles et de la méthode | Les agents choisissent comme une règle fixe : pas mieux |
 
 Les détails, les limites et les résultats décevants sont dans `EVALUATION.md`.
@@ -84,6 +83,7 @@ python scripts/cle.py ajouter              # colle la clé Gemini : elle n'est p
 python scripts/cle.py etat                 # Google accepte-t-il encore des demandes ?
 python scripts/pannes.py                   # six pannes réelles, sur une copie des données
 python scripts/experiences.py              # les agents contre un pipeline fixe et contre un seul prompt
+python scripts/compter_sens.py             # dit-on « diminue » quand le signe est incertain ?
 python scripts/controler_pdf.py            # le PDF publié dit-il exactement ce qui a été calculé ?
 python scripts/verifier_interface.py       # l'application, essayée comme par un utilisateur
 python scripts/verifier_installation.py    # installation et état des données

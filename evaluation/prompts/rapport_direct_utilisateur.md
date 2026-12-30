@@ -1,7 +1,7 @@
 <donnees>
 Demande de l'utilisateur : {demande}
 Zones possibles : {zones}
-Périodes possibles : 2041-2060 et 2081-2100, comparées à 1981-2014. Scénarios : SSP2-4.5 suppose des émissions moyennes de gaz à effet de serre, SSP5-8.5 des émissions très fortes.
+Périodes possibles : {periodes}, comparées à 1981-2014. Scénarios : SSP2-4.5 suppose des émissions moyennes de gaz à effet de serre, SSP5-8.5 des émissions très fortes.
 Faits disponibles :
 {faits}
 </donnees>

@@ -99,7 +99,9 @@ Température maximale moyenne, de la zone qui change le moins à celle qui chang
 | `python scripts/preparer_donnees.py` | Contrôle et prépare les nouveaux fichiers seulement |
 | `python scripts/calcul_complet.py` | Refait les calculs, puis les compare à la référence |
 | `python scripts/preparer_demo.py` | Refait la démonstration, avec Gemini |
-| `python scripts/verifier_etape.py 9.1` | Tout cela, puis les tests, deux rapports et l'application |
+| `python scripts/experiences.py` | Refait les expériences de l'étape 8.1 |
+| `python scripts/compter_sens.py` | Compte les « augmente » et « diminue » écrits quand le signe est incertain |
+| `python scripts/verifier_etape.py 9.1` | Les quatre premières commandes, puis les tests, deux rapports et l'application |
 
 ## 8. Les choix, et les autres possibilités
 
@@ -115,11 +117,12 @@ Température maximale moyenne, de la zone qui change le moins à celle qui chang
 |---|---|---|
 | Des moyennes étranges dans Colab : 9,38 °C au lieu de 26,54 °C | Le programme additionnait des millions de nombres peu précis (`float32`) | Calculer la moyenne en `float64`. Les données étaient justes |
 | Le rapport disait « surtout du modèle » pour 44 % contre 43 % | Ce cas n'existait pas avec deux périodes | Citer les deux sources |
+| Une expérience injuste pour le prompt unique | Sa consigne citait encore deux périodes | Lire les périodes dans `config.yaml`, et refaire la mesure |
 | Des nombres qui se touchent sous une carte | Une figure avec une seule carte est étroite | Écrire un nombre sur deux |
 
 ## 10. Ce qui n'est pas parfait
 
-- Les expériences de l'étape 8.1 ont été faites avec deux périodes.
+- Un seul prompt qui reçoit nos résultats recopie les nombres aussi bien que les agents : 1344 sur 1344. Il est moins prudent : il affirme une hausse ou une baisse pour 25 signes incertains sur 86, les agents pour 0 sur 33.
 - Le texte ne cite que deux périodes sur quatre. Les autres sont dans les tableaux.
 - En 2021-2040, une partie du changement peut venir du hasard du climat, et on n'a qu'une simulation par modèle.
 

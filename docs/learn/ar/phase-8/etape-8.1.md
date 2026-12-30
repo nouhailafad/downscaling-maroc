@@ -2,6 +2,8 @@
 
 > الـ phase 8 · 27 ديسمبر 2026 · الملفات: `evaluation/exactitude.py` و `evaluation/experiences.py` و `evaluation/prompts/` و `scripts/experiences.py` و `tests/test_experiences.py`
 
+> **منذ الـ étape 9.1** أعدنا التجارب مع أربع فترات. الأرقام الجديدة موجودة في `EVALUATION.md`، الجزء 3. هذه الورقة تصف القياس الأول.
+
 ## 1. في دقيقة واحدة
 
 سؤال صريح: هل الـ agents مفيدون فعلا؟ نطرح نفس الأسئلة الثلاثة على عدة أنظمة، ونقيس كل شيء بنفس الطريقة. إذا كانت النتيجة مخيبة نحتفظ بها ونشرحها.

@@ -2,6 +2,8 @@
 
 > Phase 8 · 27 décembre 2026 · Fichiers : `evaluation/exactitude.py`, `evaluation/experiences.py`, `evaluation/prompts/`, `scripts/experiences.py`, `tests/test_experiences.py`
 
+> **Depuis l'étape 9.1**, les expériences ont été refaites avec quatre périodes. Les nouveaux nombres sont dans `EVALUATION.md`, partie 3. Cette fiche décrit la première mesure.
+
 ## 1. En une minute
 
 Question honnête : les agents servent-ils à quelque chose ? On pose les mêmes trois demandes à plusieurs systèmes, et on mesure tout de la même façon. Un résultat décevant est gardé et expliqué.

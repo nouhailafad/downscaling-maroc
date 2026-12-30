@@ -42,6 +42,7 @@ from src.journal import lire_trace
 from src.llm.client import Budget, ClientLLM, SortieInvalide
 from src.llm.fournisseur import CleRefusee, FournisseurIndisponible, QuotaDuJourEpuise
 from src.llm.prompts import remplir, systeme
+from src.periodes import en_liste, futurs
 from src.rapport.assemblage import contenu, valeur_signee
 from src.rapport.controle import controler_phrase, phrases
 from src.rapport.faits import SCENARIOS, remplacer_etiquettes
@@ -263,7 +264,7 @@ def rapport_direct(client: ClientLLM, demande: str, etat: Mapping | None) -> dic
         faits = [Fait.model_validate(f) for f in etat["faits"]]
         lignes = "\n".join(["identifiant | indicateur | zone | période | scénario | valeur et intervalle | formule autorisée", decrire_avec_valeurs(faits), *phrases_des_sources(etat.get("incertitude") or [])])
     message = (PROMPTS / "rapport_direct_utilisateur.md").read_text(encoding="utf-8").strip()
-    for cle, valeur in (("{demande}", demande), ("{zones}", ", ".join(z["nom"] for z in charger_config()["zones"].values())), ("{faits}", lignes)):
+    for cle, valeur in (("{demande}", demande), ("{zones}", ", ".join(z["nom"] for z in charger_config()["zones"].values())), ("{periodes}", en_liste(list(futurs()))), ("{faits}", lignes)):
         message = message.replace(cle, valeur)
     try:
         r = insister(lambda _: client.appeler("prompt_unique", f"{commun}\n\n{regles}", message, RapportLibre))

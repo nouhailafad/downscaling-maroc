@@ -257,6 +257,8 @@ def test_une_serie_complete(terrain):
     assert "| Demandes bien comprises | 3 sur 3 | 3 sur 3 | sans plan | sans plan |" in texte and "%" not in texte.split("### E5")[0]
     # le vérificateur ne sait pas qui a écrit, et le prompt sans données n'en reçoit aucune
     assert not any(re.search(r"agent|pipeline|prompt", u, re.I) for a, _, u in gemini.recus if a == "verificateur")
+    ligne = "Périodes possibles : 2021-2040, 2041-2060, 2061-2080 et 2081-2100, comparées à 1981-2014."                # les mêmes périodes pour tous les systèmes
+    assert all(ligne in u for a, _, u in gemini.recus if a == "prompt_unique")
     seuls = [u for a, _, u in gemini.recus if a == "prompt_unique" and "Faits disponibles :\naucun" in u]
     assert len(seuls) == 3 and not any(re.search(r"F\d{3}|°C|\d %", u) for u in seuls)
 

@@ -107,6 +107,7 @@
 | D101 | Au-delà de deux périodes, le texte cite la plus proche et la plus lointaine ; les tableaux donnent toutes les périodes, quatre colonnes au plus | Citer les quatre ferait un texte deux fois plus long et répétitif | Un tableau de plus par variable |
 | D102 | Quand deux sources d'incertitude ont moins de 10 points d'écart, le rapport cite les deux | En 2061-2080, 44 % et 43 % : écrire « surtout du modèle » serait trompeur | |
 | D103 | Les années 2015-2020 sont téléchargées mais ne forment pas une période étudiée | Six ans, c'est trop court pour une moyenne de climat | Une question sur 2015 à 2020 est encore refusée |
+| D104 | L'instrument de mesure n'est pas modifié après avoir vu un résultat, même quand il se trompe | Corriger l'instrument pour gagner trois nombres ferait douter de tous les autres | 564 sur 567 au lieu de 567 sur 567, avec l'explication |
 
 ## À décider
 

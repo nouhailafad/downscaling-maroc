@@ -27,7 +27,7 @@ Une ligne par étape.
 | 7.3 | oui, sous Windows | `python scripts/pannes.py` | 6 pannes gérées sur 6 : 3 réparées, 3 signalées dans le PDF ; vraies données intactes, 761 tests | 3 défauts trouvés et corrigés |
 | 8.1 | oui, sous Windows | `python scripts/experiences.py` | 3 séries, 163 requêtes ; 1670 nombres conformes sur 1670 dans 27 rapports, 830 tests | trois demandes seulement ; un nom de zone abîmé, corrigé |
 | 8.2 | oui, sous Windows | `python scripts/verifier_etape.py 8.2` | aucune clé dans 29 commits ; démonstration rejouée sans clé ni données dans une copie neuve, 843 tests | sans clé, une question nouvelle est écrite par les règles |
-| 9.1 | oui, sous Windows | `python scripts/verifier_etape.py 9.1` | quatre périodes : 8 064 changements, les 4 032 anciens identiques ; 2 PDF conformes sur 2, 882 tests | les expériences de l'étape 8.1 datent de la version à deux périodes |
+| 9.1 | oui, sous Windows | `python scripts/verifier_etape.py 9.1`, `python scripts/experiences.py` | quatre périodes : 8 064 changements, les 4 032 anciens identiques ; 2 PDF conformes sur 2 ; expériences refaites, 1811 nombres conformes sur 1814 dans 29 rapports, 890 tests | trois demandes seulement ; le texte ne cite que deux périodes sur quatre |
 
 ## 2. Qualité du downscaling (étapes 3.2 et 6.1)
 
@@ -133,26 +133,25 @@ Ce ne sont pas des résultats : 352 points, un seul modèle (IPSL-CM6A-LR), sans
 
 E2 a deux versions : un prompt sans données, puis un prompt avec les bons résultats déjà calculés. E5 retire : les contrôles du texte, la boucle de méthode, la règle de diversité, les étiquettes.
 
-### Résultats, 27 décembre 2026, sous Windows
+### Résultats, 30 décembre 2026, sous Windows
 
-> Mesurés avec la version 1.0, qui avait deux périodes : 2041-2060 et 2081-2100.
-
-Trois demandes, trois séries, 163 requêtes, 14 minutes, `gemini-3.5-flash-lite`.
+Quatre périodes, trois demandes, trois séries, `gemini-3.5-flash-lite`. Commandes : `python scripts/experiences.py`, puis `python scripts/compter_sens.py`.
 
 | Mesure | Agents | Pipeline fixe | Un prompt, sans données | Un prompt, avec les résultats |
 |---|---|---|---|---|
 | Rapports | 9 | 3 | 9 | 9 |
 | Demandes bien comprises | 9 sur 9 | 3 sur 3 | sans plan | sans plan |
-| Nombres conformes | 555 sur 555 | 196 sur 196 | 24 sur 208 | 1155 sur 1158 |
-| dont ambigus | 0 | 0 | 3 | 3 |
-| dont absents de nos calculs | 0 | 0 | 181 | 0 |
-| Ordre de grandeur compatible | 205 sur 205 | 72 sur 72 | 96 sur 104 | 386 sur 386 |
-| Noms de zone abîmés | 1 | 0 | 0 | 0 |
-| Désaccords entre modèles signalés | 28 sur 28 | 13 sur 13 | 2 sur 2 | 48 sur 54 |
-| Note de relecture, sur 7 | 6,9 | 7,0 | 6,6 | 6,2 |
-| Mots par rapport | 453 | 524 | 265 | 696 |
-| Réponses du modèle de langage | 8,9 | 0 | 1 | 1 |
-| Durée, en secondes | 45 | 9 | non mesuré | non mesuré |
+| Nombres conformes | 564 sur 567 | 196 sur 196 | 37 sur 230 | 1344 sur 1344 |
+| dont ambigus | 3 | 0 | 4 | 0 |
+| dont absents de nos calculs | 0 | 0 | 189 | 0 |
+| Ordre de grandeur compatible | 209 sur 209 | 72 sur 72 | 106 sur 117 | 448 sur 448 |
+| Noms de zone abîmés | 0 | 0 | 0 | 0 |
+| Désaccords entre modèles signalés | 38 sur 38 | 15 sur 15 | 2 sur 3 | 83 sur 86 |
+| **Signe incertain écrit comme une hausse ou une baisse** | **0 sur 33** | 0 sur 13 | non mesurable | **25 sur 86** |
+| Note de relecture, sur 7 | 6,9 | 7,0 | 6,2 | 6,7 |
+| Mots par rapport | 511 | 553 | 292 | 833 |
+| Réponses du modèle de langage | 9,4 | 0 | 1 | 1 |
+| Durée, en secondes | 82 | 10 | non mesuré | non mesuré |
 
 | Décision | Comme la règle fixe |
 |---|---|
@@ -160,25 +159,44 @@ Trois demandes, trois séries, 163 requêtes, 14 minutes, `gemini-3.5-flash-lite
 | Méthode de correction | 9 sur 9 |
 | Nombres du rapport | 9 sur 9 |
 
-E4 : 27 rapports différents relus dans leur PDF. Texte : 1670 nombres conformes sur 1670. Tableaux et annexe : 2928 sur 2928. Sept PDF d'une version plus ancienne n'ont pas été comparés.
+E4 : 29 rapports différents relus dans leur PDF. Texte : 1811 nombres conformes sur 1814. Tableaux et annexe : 3336 sur 3336. Sept PDF d'une version plus ancienne n'ont pas été comparés.
 
-E5 : dans la première version de l'agent, 12 sections sur 27 avaient au moins une erreur, 30 en tout. Après les contrôles : 0. Sans étiquettes, l'agent a recopié 525 nombres justes sur 525.
+E3 : les six pannes, mesurées sous Windows le 27 décembre, ont été refaites sous Linux le 30 décembre avec quatre périodes. Même résultat : 6 gérées sur 6.
+
+E5 : dans la première version de l'agent, 11 sections sur 27 avaient au moins une erreur, 33 en tout : accord des modèles mal dit (17), zone, période, scénario ou indicateur mal dit (16). Après les contrôles : 0. Sans étiquettes ni contrôles, l'agent a recopié 543 nombres justes sur 543, mais il a écrit une hausse ou une baisse pour 17 signes incertains sur 34.
+
+**Les 3 nombres ambigus des agents sont vrais.** La phrase est « un changement de −6 % pour la pluie totale de l'année et un changement de +7 % (entre −1 et +17 %) pour la plus forte pluie en un jour ». L'instrument ne sait pas lire « X pour A et Y pour B ». Il n'a pas été changé après avoir vu ce résultat : le tableau garde 564 sur 567.
 
 ### Ce que ces résultats disent
 
 1. **Les agents ne décident pas mieux que la règle.** Mêmes modèles, même méthode, mêmes nombres. Une règle simple suffit pour ces choix.
-2. **Un seul prompt sans données ne suffit pas.** Ses ordres de grandeur sont souvent bons (96 sur 104), mais presque aucun nombre ne se retrouve dans un calcul, et rien ne le dit au lecteur.
-3. **Un seul prompt avec les bons résultats recopie bien les nombres.** Aucun nombre faux, 3 dans une phrase ambiguë. C'est le résultat le plus gênant pour le projet. Il oublie 6 désaccords entre modèles sur 54, et dépasse la longueur demandée. Ces résultats, il a d'abord fallu les calculer.
-4. **Les étiquettes n'ont évité aucune erreur ici.** Elles donnent une garantie, pas un gain mesuré.
-5. **Les contrôles du texte servent.** Après l'ajout du contrôle des noms, 31 erreurs trouvées dans 13 premières versions sur 27 : zone, période, scénario ou indicateur mal dit (19), accord des modèles mal dit (10), étiquette mal employée (1), nom de zone abîmé (1). Il en reste 0 à la fin.
-6. **L'apport des agents est ailleurs** : comprendre une demande libre (12 sur 12 contre 9 sur 12 pour les règles, voir plus bas), dire les désaccords, corriger leur texte.
+2. **Un seul prompt sans données ne suffit pas.** Ses ordres de grandeur sont souvent bons (106 sur 117), mais presque aucun nombre ne se retrouve dans un calcul, et rien ne le dit au lecteur.
+3. **Un seul prompt avec les bons résultats recopie les nombres sans aucune faute : 1344 sur 1344.** C'est le résultat le plus gênant pour le projet. Mais ces résultats, il a d'abord fallu les calculer.
+4. **Il est moins prudent que les agents.** Il écrit « diminue de −6 % (entre −11 et +8 %) » alors que le signe n'est pas sûr : 25 fois sur 86, contre 0 sur 33 pour les agents. La consigne était pourtant la même. Il oublie aussi 3 désaccords sur 86, et écrit 833 mots quand on en demande 450 au plus.
+5. **Les étiquettes n'ont évité aucune erreur de nombre.** Elles donnent une garantie sur les nombres, pas un gain mesuré.
+6. **Les contrôles du texte servent** : 33 erreurs dans les premières versions, 0 à la fin.
+7. **L'apport des agents est ailleurs** : comprendre une demande libre (15 sur 15 contre 12 sur 15 pour les règles, voir plus bas), dire l'incertitude, corriger leur texte.
+
+### Avant : la version 1.0, le 27 décembre, avec deux périodes
+
+| Mesure | Agents | Pipeline fixe | Un prompt, sans données | Un prompt, avec les résultats |
+|---|---|---|---|---|
+| Nombres conformes | 555 sur 555 | 196 sur 196 | 24 sur 208 | 1155 sur 1158 |
+| Ordre de grandeur compatible | 205 sur 205 | 72 sur 72 | 96 sur 104 | 386 sur 386 |
+| Noms de zone abîmés | 1 | 0 | 0 | 0 |
+| Désaccords entre modèles signalés | 28 sur 28 | 13 sur 13 | 2 sur 2 | 48 sur 54 |
+
+E4 : 1670 nombres conformes sur 1670 dans les textes de 27 rapports, 2928 sur 2928 dans les tableaux. E5 : 30 erreurs dans les premières versions, 0 à la fin. Dans les textes de ce jour-là, le prompt qui reçoit les résultats affirmait déjà 14 signes incertains sur 54, et les agents 0 sur 22.
 
 ### Un défaut trouvé par l'expérience
 
-Dans un rapport des agents sur neuf, la zone s'appelait « Casablanca-Trader ». Les nombres étaient justes, donc aucun contrôle ne l'a vu. Le gardien refuse maintenant un nom de zone abîmé. Le tableau garde ce défaut : il a bien eu lieu. Au second passage, avec les réponses gardées : 0 nom abîmé, et les mêmes comptes de nombres et de désaccords. Le code remplace aussi « en 2081-2100, puis en 2041-2060 », qui racontait le temps à l'envers.
+Dans un rapport des agents sur neuf, la zone s'appelait « Casablanca-Trader ». Les nombres étaient justes, donc aucun contrôle ne l'a vu. Le gardien refuse maintenant un nom de zone abîmé. Le tableau de la version 1.0 garde ce défaut : il a bien eu lieu. Au second passage, avec les réponses gardées : 0 nom abîmé, et les mêmes comptes de nombres et de désaccords. Le code remplace aussi « en 2081-2100, puis en 2041-2060 », qui racontait le temps à l'envers.
 
 ### Limites de cette mesure
 
+- Le 30 décembre, une première mesure était injuste : la consigne du prompt unique citait encore deux périodes. Elle a été corrigée, puis le prompt unique a été interrogé de nouveau. Les réponses des agents n'ont pas été redemandées. Avant la correction : 1266 nombres conformes sur 1278, et 30 signes incertains sur 78.
+- Le compte des signes incertains a été ajouté après avoir lu les textes. Il n'était pas prévu au départ. La règle, elle, était dans les consignes de tous.
+- Deux défauts de langue restent dans les textes des agents : « la plupart des modèles s'accordent » alors que les cinq sont d'accord (une fois), et une phrase mal construite dans deux paragraphes. Les nombres sont justes.
 - Trois demandes et un seul modèle de langage. On compte, on ne généralise pas.
 - Les textes ont été relus à la main. Le premier contrôle était injuste avec les prompts uniques : il ne comprenait pas « respectivement », et cherchait les désaccords une seule phrase plus loin. Il a été corrigé, puis appliqué de nouveau à tous les textes. Avant : 1153 sur 1158 et 25 sur 54.
 - La note de relecture ne permet pas de classer les systèmes. Elle vient du même modèle de langage, et elle varie : au second passage, trois textes au plus avaient changé, de quelques mots, et la note des agents est passée de 6,9 à 6,6, comme le prompt sans données.

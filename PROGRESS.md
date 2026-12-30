@@ -2,7 +2,7 @@
 
 ## Où on en est
 
-- **Étape en cours :** aucune. Les expériences de l'étape 8.1 restent à refaire avec quatre périodes
+- **Étape en cours :** aucune
 - **Dernière étape validée :** 9.1, quatre périodes de 2021 à 2100
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
 
@@ -51,7 +51,7 @@
 | 8.3 | Rapport écrit | à faire |  |  | |
 | 8.4 | Diapositives et jury | à faire |  |  | |
 | 8.5 | MCP, bonus | à faire |  |  | |
-| 9.1 | Quatre périodes, de 2021 à 2100 | validée | 2026-12-30 | 882 réussis | vérifiée sous Windows : 8 064 valeurs identiques ; Gemini : 15 demandes sur 15, 2 rapports conformes sur 2 |
+| 9.1 | Quatre périodes, de 2021 à 2100 | validée | 2026-12-30 | 890 réussis | vérifiée sous Windows : 8 064 valeurs identiques ; Gemini : 15 demandes sur 15, 2 rapports conformes sur 2 ; expériences refaites |
 
 ## Journal
 
@@ -64,6 +64,8 @@ Le plus récent en haut.
 - Rapport : le texte compare la période la plus proche et la plus lointaine, les tableaux donnent les quatre. Application : le tableau des régions montre l'évolution dans le temps.
 - Trouvé en relisant : en 2061-2080, le modèle (44 %) et le scénario (43 %) pèsent autant, et le texte disait « surtout du modèle ». Corrigé.
 - Trouvé en relisant : les nombres sous la barre de couleurs se touchaient quand une figure n'a qu'une carte. Corrigé.
+- Expériences refaites : agents 564 nombres conformes sur 567, un seul prompt avec les résultats 1344 sur 1344. Mais ce prompt affirme une hausse ou une baisse pour 25 signes incertains sur 86, les agents pour 0 sur 33.
+- Trouvé en relisant : la consigne du prompt unique citait encore deux périodes. Corrigé avant la mesure finale, avec un test.
 
 ### Étape 8.2, un dépôt propre
 - `python scripts/demo.py` : l'application avec les vrais résultats, sans clé, sans données et sans Internet. Moins de 1 Mo.
