@@ -166,7 +166,7 @@ def test_vraies_reponses_rejouees():
     from src.science.incertitude import bilan_des_parts
     from test_faits import CHOIX, CINQ, plan, selection
     from test_incertitude import valeurs_de_reference
-    p, v = plan(), {c: {k: x for k, x in d.items() if k[0] in CINQ} for c, d in valeurs_de_reference().items()}
+    p, v = plan(), {c: {k: x for k, x in d.items() if k[0] in CINQ} for c, d in valeurs_de_reference().items() if c[2] in plan().periodes}
     faits = fabriquer_faits(p, selection(CINQ), CHOIX, v)
     parts = bilan_des_parts(v, p.variables, p.indicateurs, p.zones, p.periodes, CINQ, p.scenarios)
     chemins = sorted((RACINE / "tests" / "enregistrements").glob("evaluateur_*.json"))

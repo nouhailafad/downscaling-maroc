@@ -15,9 +15,10 @@ from src.agents.etat import Etat
 from src.config import charger_config
 from src.llm.client import ERREURS_LLM
 from src.llm.prompts import remplir, systeme
+from src.periodes import a_ecrire, en_liste, futurs
 from src.rapport.controle import Erreur, controler_texte, parle_des_sources, phrases, source_mal_attribuee
 from src.rapport.faits import ETIQUETTE, SCENARIOS, decrire_faits, faits_de_section, faits_par_theme, indicateurs_demandes, zones_extremes
-from src.rapport.trous import TITRES, phrases_des_sources, resume_de_plusieurs_zones, section_a_trous
+from src.rapport.trous import A_EGALITE, TITRES, phrases_des_sources, resume_de_plusieurs_zones, section_a_trous
 from src.science.indices import NOMS
 
 if TYPE_CHECKING:
@@ -43,6 +44,8 @@ ACCORD_SEUL = re.compile(r"^Les modèles (?:s'accordent|sont d'accord|convergent
 ACCORD_PARTIEL = {"fragile": re.compile(r"^(Les modèles ne s'accordent pas sur) ce changement\.$"), "moyen": re.compile(r"^(La plupart des modèles indiquent) ce changement\.$")}
 MONTRE_DEUX_FOIS = re.compile(r"^(L[ae]s? [^{},]{3,60}?) (?:montre|indique)(?:nt)? que (les simulations (?:montrent|indiquent)) ", re.I)
 ZONES_CITEES = "Les zones citées sont celles où le changement est le plus faible ou le plus fort sous "
+PERIODES_CITEES = "Cette section donne aussi, en tableau, les résultats de "
+ZONES_EN_TABLEAU = "Cette section donne toutes les zones en tableau."
 PHRASE_VIDE = re.compile(r"^(?:(?:Les |Ces )(?:simulations|modèles|résultats) (?:indiquent|montrent) (?:ces|cette|ce|cet) (?:évolutions?|changements?|résultats?|tendances?)|"
                          r"L'accord des modèles n'est pas une preuve|Les scénarios sont des hypothèses\b.*)\.$", re.I)          # déjà dit ailleurs par le code
 TIC = re.compile(r"^(?:En effet|Par ailleurs|De plus|En outre|Enfin|Ainsi|De même|En résumé|En conclusion|En somme|Il (?:est important|convient|faut|est à) (?:de |à )?(?:noter|souligner|rappeler) que),?\s+", re.I)
@@ -170,10 +173,11 @@ def _sans_tic(phrase: str) -> str:
 
 def _sans_retour_en_arriere(phrase: str) -> str:
     """« diminue de A en 2081-2100, puis de B en 2041-2060 » : « puis » raconte le temps à l'envers. Le code écrit « et »."""
-    periodes = sorted(charger_config()["periodes"]["futurs"])
+    motif = re.compile("|".join(map(re.escape, futurs())))
     for m in reversed(list(PUIS.finditer(phrase))):
         avant, apres = phrase[:m.start()], phrase[m.end():]
-        if periodes[-1] in avant and periodes[0] not in avant and periodes[0] in apres:
+        derniere, suivante = next(iter(motif.findall(avant)[-1:]), ""), next(iter(motif.findall(apres)), "")
+        if derniere and suivante and suivante < derniere:
             phrase = f"{avant}, et {apres}"
     return phrase
 
@@ -191,7 +195,13 @@ def _note_des_zones(nom: str, etat: Etat) -> str:
     if nom not in ("temperature", "pluie") or len(etat["plan"]["zones"]) < ZONES_POUR_UNE_SYNTHESE:
         return ""
     reserve = ", parmi les zones qui ont la même unité" if nom == "pluie" and any(f["unite"] == "mm" for f in etat["faits"]) else ""
-    return f"{ZONES_CITEES}{SCENARIOS[max(etat['plan']['scenarios'])]}{reserve}. Le tableau de cette section donne toutes les zones."
+    return f"{ZONES_CITEES}{SCENARIOS[max(etat['plan']['scenarios'])]}{reserve}. {ZONES_EN_TABLEAU}"
+
+
+def _note_des_periodes(nom: str, etat: Etat) -> str:
+    """Au-delà de deux périodes, le texte compare la plus proche et la plus lointaine. Le lecteur doit savoir où sont les autres."""
+    autres = [p for p in futurs() if p in etat["plan"]["periodes"] and p not in a_ecrire(etat["plan"]["periodes"])]
+    return f"{PERIODES_CITEES}{en_liste(autres)}." if autres and nom in ("temperature", "pluie") else ""
 
 
 def _au_pluriel(phrase: str, precedente: str, etiquettes: dict[str, str]) -> str:
@@ -229,7 +239,7 @@ def _nettoyer(s: Section, nom: str, etat: Etat | None = None) -> Section:
     def inutile(p: str) -> bool:
         if ETIQUETTE.search(p):
             return False
-        ajoutee = nom == "incertitude" and etat is not None and parle_des_sources(p) or p.startswith(ZONES_CITEES) or p == "Le tableau de cette section donne toutes les zones."
+        ajoutee = nom == "incertitude" and etat is not None and (parle_des_sources(p) or f"viennent {A_EGALITE}" in p) or p.startswith((ZONES_CITEES, PERIODES_CITEES)) or p == ZONES_EN_TABLEAU
         return bool(ajoutee or PHRASE_VIDE.match(p) or RIEN_A_DIRE.match(p))
     utiles = [" ".join(_sans_retour_en_arriere(_sans_tic(p)) for p in phrases(x) if not inutile(p)) for x in s.paragraphes]
     paragraphes = [x for x in utiles if x] or s.paragraphes
@@ -237,7 +247,7 @@ def _nettoyer(s: Section, nom: str, etat: Etat | None = None) -> Section:
         paragraphes = _accord_une_fois(paragraphes, {f["id"]: f["etiquette"] for f in etat["faits"]})
         if nom == "incertitude" and (sources := _debut_des_incertitudes(etat)):
             paragraphes = [sources, *(p for p in paragraphes if p != sources)]
-        if note := _note_des_zones(nom, etat):
+        for note in filter(None, (_note_des_zones(nom, etat), _note_des_periodes(nom, etat))):
             paragraphes = [*paragraphes[:-1], f"{paragraphes[-1]} {note}"]
     return Section(titre_section=TITRES[nom], paragraphes=paragraphes, faits_utilises=cites)
 

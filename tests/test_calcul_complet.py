@@ -101,9 +101,9 @@ def test_comparaison_des_deux_ordinateurs(monkeypatch, tmp_path, capsys):
 
 
 def test_reference_complete():
-    """Sept modèles, trois méthodes, huit indicateurs, six zones, deux périodes, deux scénarios."""
+    """Sept modèles, trois méthodes, huit indicateurs, six zones, quatre périodes, deux scénarios."""
     t = pd.read_csv(cc.REFERENCE_CSV)
-    assert len(t) == 7 * 3 * 8 * 6 * 2 * 2 and not t.duplicated(["modele", "methode", "indicateur", "zone", "periode", "scenario"]).any()
+    assert len(t) == 7 * 3 * 8 * 6 * 4 * 2 == 8064 and not t.duplicated(["modele", "methode", "indicateur", "zone", "periode", "scenario"]).any()
     assert t.changement.notna().all() and set(CINQ) <= set(t.modele)
 
 

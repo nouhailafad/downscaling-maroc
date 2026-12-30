@@ -1,0 +1,21 @@
+{
+ "agent": "redacteur",
+ "modele": "gemini-3.5-flash-lite",
+ "date": "2026-12-30",
+ "reponse": {
+  "titre_section": "Incertitudes",
+  "paragraphes": [
+   "Dans la zone Oriental, la plus longue série de jours secs augmente de {{F009}} sous le scénario SSP2-4.5 en 2021-2040 et de {{F011}} en 2041-2060. Les modèles s'accordent sur ce changement.",
+   "Pour la pluie totale de l'année en 2021-2040, les simulations montrent {{F001}} sous SSP2-4.5 et {{F010}} pour la plus longue série de jours secs sous SSP5-8.5. La plupart des modèles indiquent ce changement.",
+   "Les simulations montrent {{F025}} pour la plus forte pluie en un jour sous SSP2-4.5 et {{F026}} sous SSP5-8.5 en 2021-2040. La plupart des modèles indiquent ce changement."
+  ],
+  "faits_utilises": [
+   "F009",
+   "F011",
+   "F001",
+   "F010",
+   "F025",
+   "F026"
+  ]
+ }
+}

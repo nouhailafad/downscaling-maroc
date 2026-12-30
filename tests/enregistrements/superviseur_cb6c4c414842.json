@@ -1,0 +1,7 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "tokens": 1461,
+ "utilisateur": "<donnees>\nDemande : كيف ستتغير الأمطار في أكادير حوالي سنة 2050؟\nDonnées disponibles localement : 8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2021-2040', '2041-2060', '2061-2080', '2081-2100']\n</donnees>\nProduis le plan.",
+ "reponse": "{\n  \"hors_perimetre\": false,\n  \"raison_hors_perimetre\": \"\",\n  \"zones\": [\n    \"souss_massa\"\n  ],\n  \"variables\": [\n    \"pr\"\n  ],\n  \"scenarios\": [\n    \"ssp245\",\n    \"ssp585\"\n  ],\n  \"periodes\": [\n    \"2041-2060\"\n  ],\n  \"indicateurs\": [\n    \"PRtot\",\n    \"R1\",\n    \"CDD\",\n    \"RX1\"\n  ],\n  \"etapes\": [\n    \"collecter\",\n    \"corriger\",\n    \"evaluer\",\n    \"rediger\",\n    \"verifier\"\n  ],\n  \"hypotheses\": [\n    \"Aucun scénario précisé : les deux sont étudiés.\"\n  ],\n  \"justification\": \"Akadir (Agadir) est dans la zone souss_massa. La demande porte sur les pluies (pr).\"\n}"
+}

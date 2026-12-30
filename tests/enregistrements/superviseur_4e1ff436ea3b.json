@@ -1,0 +1,7 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "tokens": 1375,
+ "utilisateur": "<donnees>\nDemande : Comment va évoluer la pluie à Fès vers 2050 ?\nDonnées disponibles localement : 8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2021-2040', '2041-2060', '2061-2080', '2081-2100']\n</donnees>\nProduis le plan.",
+ "reponse": "{\"hors_perimetre\": true, \"raison_hors_perimetre\": \"La ville de F\\u00e8s n'est incluse dans aucune des zones autoris\\u00e9es.\", \"zones\": [], \"variables\": [], \"scenarios\": [], \"periodes\": [], \"indicateurs\": [], \"etapes\": [\"collecter\", \"corriger\", \"evaluer\", \"rediger\", \"verifier\"], \"hypotheses\": [], \"justification\": \"F\\u00e8s ne fait partie d'aucune zone pr\\u00e9vue dans le p\\u00e9rim\\u00e8tre d'\\u00e9tude.\"}"
+}

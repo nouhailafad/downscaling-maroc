@@ -11,6 +11,7 @@ import unicodedata
 
 from src.agents.contrats import ETAPES, Plan
 from src.config import charger_config
+from src.periodes import en_liste, expression_sans_periode, futurs, periode_de, periodes_citees
 
 LONGUEUR_MAX = 1000
 
@@ -23,8 +24,6 @@ _COURT_TERME = r"demain|aujourd'?hui|ce soir|ce week-?end|(?:cette|la) semaine|(
 _CONSEIL = r"dois-je|doit-on|faut-il|est-ce que je (?:dois|peux)|conseille"
 _SCENARIOS = {"ssp245": r"ssp ?2-?4\.?5|emissions? (?:moyennes?|moderees?)",
               "ssp585": r"ssp ?5-?8\.?5|emissions? (?:tres )?(?:fortes?|elevees?)|pire scenario|pessimiste"}
-_BIENTOT = r"(?:les |des |ces )?prochaines? annees|(?:la )?prochaine decennie|(?:la )?decennie prochaine|bientot"
-_PERIODES = {0: r"milieu (?:du|de) siecle", 1: r"fin (?:du|de) siecle"}
 
 
 def simplifier(texte: str) -> str:
@@ -80,32 +79,28 @@ def annees_citees(demande: str) -> list[int]:
 
 def annees_non_couvertes(demande: str) -> tuple[list[str], bool]:
     """(années hors des périodes étudiées, une période valable est aussi demandée ?)."""
-    texte, bornes = simplifier(demande), charger_config()["periodes"]["futurs"].values()
     annees = annees_citees(demande)
-    dehors = [str(x) for x in dict.fromkeys(annees) if not any(a <= x <= b for a, b in bornes)]
-    if not annees and (m := re.search(rf"\b(?:{_BIENTOT})\b", texte)):
-        dehors = [f"« {m[0]} »"]
-    valable = any(a <= x <= b for x in annees for a, b in bornes) or any(_contient(m, texte) for m in _PERIODES.values())
-    return dehors, valable
+    dehors = [str(x) for x in dict.fromkeys(annees) if periode_de(x) is None]
+    if not annees and (mots := expression_sans_periode(simplifier(demande))):
+        dehors = [f"« {mots} »"]
+    return dehors, bool(_periodes(demande))
 
 
 def refus_annees(dehors: list[str]) -> Plan:
     """Aucun résultat n'est inventé pour une année sans données : on propose les périodes possibles."""
-    futurs = list(charger_config()["periodes"]["futurs"])
     verbe = "n'est pas couvert" if len(dehors) == 1 else "ne sont pas couverts"
-    return refus(f"{' et '.join(dehors)} {verbe} : ce système n'a pas de données pour cet horizon. Périodes possibles : {' et '.join(futurs)}. "
-                 f"Tu peux demander, par exemple, « vers 2050 » ou « en fin de siècle ».")
+    return refus(f"{' et '.join(dehors)} {verbe} : ce système n'a pas de données pour cet horizon. Périodes possibles : {en_liste(list(futurs()))}. "
+                 f"Tu peux demander, par exemple, « vers 2030 », « vers 2050 » ou « en fin de siècle ».")
 
 
 def note_annees(dehors: list[str]) -> str:
     return f"{', '.join(dehors)} : sans données, non étudié. Le rapport porte seulement sur les périodes couvertes."
 
 
-def _periodes(texte: str) -> list[str]:
-    noms, bornes = list(charger_config()["periodes"]["futurs"]), list(charger_config()["periodes"]["futurs"].values())
-    annees = [int(a) for a in re.findall(r"(?<!\d)(2[01]\d\d)(?!\d)", texte)]
-    return [nom for i, (nom, (a, b)) in enumerate(zip(noms, bornes, strict=True))
-            if _contient(_PERIODES[i], texte) or any(a <= x <= b for x in annees)]
+def _periodes(demande: str) -> list[str]:
+    """Les périodes demandées. « dans 20 ans » compte comme une année écrite."""
+    trouvees = {*periodes_citees(simplifier(demande)), *(p for x in annees_citees(demande) if (p := periode_de(x)))}
+    return [nom for nom in futurs() if nom in trouvees]
 
 
 def plan_par_regles(demande: str) -> Plan:
@@ -113,7 +108,8 @@ def plan_par_regles(demande: str) -> Plan:
     c, texte = charger_config(), simplifier(demande)
     zones = zones_citees(demande)
     if _contient(_COURT_TERME, texte):
-        return refus("Prévision à court terme : ce système étudie le climat de 2041 à 2100, pas la météo.")
+        a, b = min(x for x, _ in futurs().values()), max(x for _, x in futurs().values())
+        return refus(f"Prévision à court terme : ce système étudie le climat de {a} à {b}, pas la météo.")
     if _contient(_CONSEIL, texte):
         return refus("Le système décrit l'évolution du climat. Il ne prend pas de décision à ta place.")
     sans_donnees, valable = annees_non_couvertes(demande)
@@ -139,7 +135,7 @@ def plan_par_regles(demande: str) -> Plan:
     zones = ou_tout(zones, list(c["zones"]), "Lieu")
     variables = ou_tout(variables, c["variables"], "Sujet")
     scenarios = ou_tout([s for s, motif in _SCENARIOS.items() if _contient(motif, texte)], c["scenarios"], "Scénario")
-    periodes = ou_tout(_periodes(texte), list(c["periodes"]["futurs"]), "Horizon")
+    periodes = ou_tout(_periodes(demande), list(futurs()), "Horizon")
     return Plan(hors_perimetre=False, raison_hors_perimetre="", zones=zones, variables=variables, scenarios=scenarios,
                 periodes=periodes, indicateurs=[i for v in variables for i in c["indicateurs_par_variable"][v]],
                 etapes=list(ETAPES), hypotheses=hypotheses, justification="Plan fait par mots-clés, sans modèle de langage.")
@@ -163,10 +159,14 @@ def controler_plan(plan: Plan, demande: str) -> tuple[Plan, list[str]]:
     if dehors and not citees:
         return refus_ville(dehors), [f"Plan refusé par le code : {', '.join(dehors)} n'est dans aucune zone."]
     sans_donnees, _ = annees_non_couvertes(demande)
-    voulues, corrections = _periodes(simplifier(demande)), []
+    voulues, corrections = _periodes(demande), []
     if sans_donnees and voulues and (set(plan.periodes) != set(voulues) or note_annees(sans_donnees) not in plan.hypotheses):
         corrections = [note_annees(sans_donnees)]        # le modèle de langage ne doit pas remplacer 2030 par une autre période en silence
         plan = Plan.model_validate({**plan.model_dump(), "periodes": voulues, "hypotheses": [*plan.hypotheses, *corrections]})
+    elif manquantes := [p for p in voulues if p not in plan.periodes]:
+        gardees = plan.periodes if set(plan.periodes) & set(voulues) else []         # tout est faux : seules les périodes de la demande restent
+        corrections = [f"Période corrigée par le code, d'après la demande : {en_liste(manquantes)}."]
+        plan = Plan.model_validate({**plan.model_dump(), "periodes": [p for p in futurs() if p in {*gardees, *voulues}]})
     oubliees = [z for z in citees if z not in plan.zones]
     if not oubliees or _contient("sauf|hors|excepte|sans", simplifier(demande)):
         return plan, corrections

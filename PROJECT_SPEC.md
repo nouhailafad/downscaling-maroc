@@ -13,7 +13,7 @@ Exemple : « Comment vont évoluer les canicules à Agadir vers 2050 ? »
 | Zone | Six régions du Maroc (`config.yaml`) |
 | Variables | `tasmax` (température maximale du jour), `pr` (pluie du jour) |
 | Passé | 1981–2014 |
-| Futurs | 2041–2060 et 2081–2100 |
+| Futurs | 2021–2040, 2041–2060, 2061–2080 et 2081–2100 |
 | Scénarios | SSP2-4.5 (émissions moyennes), SSP5-8.5 (émissions très fortes) |
 | Modèles mondiaux | 8 candidats CMIP6, 5 retenus par l'agent Collecteur |
 | Référence | ERA5, grille de 0,25° (environ 28 km) |

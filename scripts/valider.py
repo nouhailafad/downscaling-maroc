@@ -34,7 +34,7 @@ def tableau_markdown(tableaux: dict[str, pd.DataFrame], choix: dict, modeles: li
         lignes += [f"| {r['methode']} | {_fr(r['biais'])} | {_fr(r['distribution'])} | {_fr(r['extremes'])} | **{_fr(r['global'])}** | "
                    f"{_fr(r['ecart_signal'])} | {r['barrieres']} |" for r in t.to_dict("records")]
         lignes += ["", f"Règle par défaut : **{choix[variable].methode}**. {choix[variable].raison}", ""]
-    lignes += ["Compétence : 1 = parfait, 0 = pas mieux que l'interpolation, négatif = pire. Signal déformé : pire cas des quatre futurs."]
+    lignes += ["Compétence : 1 = parfait, 0 = pas mieux que l'interpolation, négatif = pire. Signal déformé : pire cas de tous les futurs."]
     return "\n".join(lignes) + "\n"
 
 

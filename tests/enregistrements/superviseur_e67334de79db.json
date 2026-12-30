@@ -1,0 +1,7 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "tokens": 1582,
+ "utilisateur": "<donnees>\nDemande : Fais-moi un rapport sur le climat du Maroc en fin de siècle.\nDonnées disponibles localement : 8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2021-2040', '2041-2060', '2061-2080', '2081-2100']\n</donnees>\nProduis le plan.",
+ "reponse": "{\n  \"hors_perimetre\": false,\n  \"raison_hors_perimetre\": \"\",\n  \"zones\": [\n    \"rif_nord\",\n    \"casablanca_settat\",\n    \"marrakech_haut_atlas\",\n    \"souss_massa\",\n    \"oriental\",\n    \"sud_saharien\"\n  ],\n  \"variables\": [\n    \"tasmax\",\n    \"pr\"\n  ],\n  \"scenarios\": [\n    \"ssp245\",\n    \"ssp585\"\n  ],\n  \"periodes\": [\n    \"2081-2100\"\n  ],\n  \"indicateurs\": [\n    \"TXmoy\",\n    \"TXx\",\n    \"TX35\",\n    \"VCJ\",\n    \"PRtot\",\n    \"R1\",\n    \"CDD\",\n    \"RX1\"\n  ],\n  \"etapes\": [\n    \"collecter\",\n    \"corriger\",\n    \"evaluer\",\n    \"rediger\",\n    \"verifier\"\n  ],\n  \"hypotheses\": [\n    \"Aucune zone spécifique n'est mentionnée : toutes les zones du Maroc sont étudiées.\",\n    \"Aucune variable spécifique n'est mentionnée : les variables tasmax et pr sont étudiées.\",\n    \"Aucun scénario spécifique n'est mentionné : tous les scénarios sont étudiés.\"\n  ],\n  \"justification\": \"La demande porte sur le climat du Maroc en fin de siècle (période 2081-2100).\"\n}"
+}

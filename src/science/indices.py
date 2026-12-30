@@ -106,7 +106,7 @@ def _relire(chemin, periodes: list[str]) -> dict[str, xr.Dataset] | None:
 
 
 def calculer_indices(modele: str, variable: str, methode: str, reglages: dict | None = None, etendue: str = "terre") -> dict[str, xr.Dataset]:
-    """Indicateurs annuels du passé et des quatre futurs : {"passe": ..., "ssp585_2081_2100": ...}.
+    """Indicateurs annuels du passé et de tous les futurs : {"passe": ..., "ssp585_2081_2100": ...}.
 
     On calcule sur toute la terre de la carte : les cartes et les moyennes de zone viennent des mêmes nombres.
     Seuls les indicateurs sont gardés, pas les 26 Go de données quotidiennes.

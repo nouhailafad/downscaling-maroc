@@ -1,0 +1,43 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "date": "2026-12-30",
+ "reponse": {
+  "hors_perimetre": false,
+  "raison_hors_perimetre": "",
+  "zones": [
+   "oriental"
+  ],
+  "variables": [
+   "pr"
+  ],
+  "scenarios": [
+   "ssp245",
+   "ssp585"
+  ],
+  "periodes": [
+   "2021-2040",
+   "2041-2060",
+   "2061-2080",
+   "2081-2100"
+  ],
+  "indicateurs": [
+   "PRtot",
+   "R1",
+   "CDD",
+   "RX1"
+  ],
+  "etapes": [
+   "collecter",
+   "corriger",
+   "evaluer",
+   "rediger",
+   "verifier"
+  ],
+  "hypotheses": [
+   "Aucun scénario précisé : les deux sont étudiés.",
+   "Aucune période précisée : toutes les périodes sont étudiées."
+  ],
+  "justification": "La zone correspond à l'Oriental. La demande porte sur la pluie et la sécheresse, ce qui implique la variable pr et les indicateurs associés."
+ }
+}

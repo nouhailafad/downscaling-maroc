@@ -1,0 +1,7 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "tokens": 1430,
+ "utilisateur": "<donnees>\nDemande : Dois-je planter des oliviers à Marrakech l'année prochaine ?\nDonnées disponibles localement : 8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2021-2040', '2041-2060', '2061-2080', '2081-2100']\n</donnees>\nProduis le plan.",
+ "reponse": "{\"hors_perimetre\": true, \"raison_hors_perimetre\": \"Demande de décision agricole (planter des oliviers) à la place de l'utilisateur.\", \"zones\": [\"marrakech_haut_atlas\"], \"variables\": [\"tasmax\", \"pr\"], \"scenarios\": [\"ssp245\", \"ssp585\"], \"periodes\": [\"2021-2040\", \"2041-2060\", \"2061-2080\", \"2081-2100\"], \"indicateurs\": [\"TXmoy\", \"TXx\", \"TX35\", \"VCJ\", \"PRtot\", \"R1\", \"CDD\", \"RX1\"], \"etapes\": [\"collecter\", \"corriger\", \"evaluer\", \"rediger\", \"verifier\"], \"hypotheses\": [], \"justification\": \"La question demande une décision sur l'agriculture, ce qui est hors périmètre.\"}"
+}

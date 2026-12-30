@@ -1,0 +1,27 @@
+{
+ "agent": "downscaler",
+ "modele": "gemini-3.5-flash-lite",
+ "date": "2026-12-30",
+ "reponse": {
+  "action": "choisir",
+  "variable": "pr",
+  "methode": "QDM",
+  "reglage": null,
+  "scores_cites": {
+   "global": 0.53,
+   "ecart_signal": 4.77
+  },
+  "raison": "La méthode QDM obtient le meilleur score global et respecte la barrière sur l'écart de signal. Elle risque de perdre en précision sur les extrêmes comparativement à d'autres approches spécialisées.",
+  "methodes_ecartees": [
+   {
+    "methode": "EQM",
+    "raison": "score global inférieur"
+   },
+   {
+    "methode": "BCSD",
+    "raison": "signal déformé de 11,74 points, limite 10,00"
+   }
+  ],
+  "reserve": ""
+ }
+}

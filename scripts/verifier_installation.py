@@ -51,11 +51,12 @@ def main() -> int:
     for var in c["variables"]:
         n = sum(chemin_era5(var, y).exists() for y in range(a, b + 1))
         ligne(True if n == b - a + 1 else None, f"ERA5 {var} : {n} années sur {b - a + 1}")
+    attendus = len(c["variables"]) * len(c["scenarios"]) * len(c["periodes"]["futurs"])
     for modele in c["modeles_candidats"]:
         n = sum(chemin_gcm(modele, var, "historical", a, b).exists() for var in c["variables"])
         f = sum(chemin_gcm(modele, var, s, x, y).exists() for var in c["variables"]
                 for s in c["scenarios"] for x, y in c["periodes"]["futurs"].values())
-        ligne(True if n == 2 and f == 8 else None, f"CMIP6 {modele} : passé {n}/2, futurs {f}/8")
+        ligne(True if n == 2 and f == attendus else None, f"CMIP6 {modele} : passé {n}/2, futurs {f}/{attendus}")
     mode = os.environ.get("MODE_DONNEES", "reelles")
     print(f"\nMode de données : {mode}. {'Aucune erreur.' if not erreurs else f'{erreurs} erreur(s) à corriger.'}")
     return int(erreurs > 0)

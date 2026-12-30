@@ -1,0 +1,50 @@
+{
+ "agent": "verificateur",
+ "modele": "gemini-3.5-flash-lite",
+ "date": "2026-12-30",
+ "reponse": {
+  "grille": {
+   "resume": {
+    "scenario_nomme": 1,
+    "periode_et_zone": 1,
+    "incertitude_dite": 1,
+    "pas_de_certitude": 1,
+    "pas_de_cause_inventee": 1,
+    "termes_expliques": 1,
+    "langue_claire": 1
+   },
+   "pluie": {
+    "scenario_nomme": 1,
+    "periode_et_zone": 1,
+    "incertitude_dite": 1,
+    "pas_de_certitude": 1,
+    "pas_de_cause_inventee": 1,
+    "termes_expliques": 1,
+    "langue_claire": 1
+   },
+   "incertitude": {
+    "scenario_nomme": 1,
+    "periode_et_zone": 1,
+    "incertitude_dite": 1,
+    "pas_de_certitude": 1,
+    "pas_de_cause_inventee": 0,
+    "termes_expliques": 1,
+    "langue_claire": 0
+   }
+  },
+  "erreurs": [
+   {
+    "section": "incertitude",
+    "critere": "pas_de_cause_inventee",
+    "phrase": "Pour la pluie totale de l'année en 2021-2040, les simulations montrent un changement de −6 % (entre −11 et +8 %) sous SSP2-4.5 et un changement de +7 jours (entre −1 et +16 jours) pour la plus longue série de jours secs sous SSP5-8.5.",
+    "correction": "Pour la pluie totale de l'année en 2021-2040, les simulations montrent un changement de −6 % (entre −11 et +8 %) sous SSP2-4.5."
+   },
+   {
+    "section": "incertitude",
+    "critere": "langue_claire",
+    "phrase": "Pour la pluie totale de l'année en 2021-2040, les simulations montrent un changement de −6 % (entre −11 et +8 %) sous SSP2-4.5 et un changement de +7 jours (entre −1 et +16 jours) pour la plus longue série de jours secs sous SSP5-8.5.",
+    "correction": "Cette phrase mélange deux variables différentes et deux scénarios différents dans une même formulation difficile à suivre."
+   }
+  ]
+ }
+}

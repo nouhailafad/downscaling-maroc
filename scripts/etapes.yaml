@@ -182,7 +182,7 @@
       commande: [python, scripts/lancer.py, --reprendre, derniere, --decision, approuver]
       attendu: "Statut : publie(?s:.*)EXÉCUTION TERMINÉE"
       montrer: 5
-    - nom: Les 12 demandes avec Gemini, 1 à 3 minutes
+    - nom: Les 15 demandes avec Gemini, 1 à 3 minutes
       commande: [python, scripts/tester_demandes.py, --reponses]
       attendu: "DEMANDES VÉRIFIÉES"
       montrer: 3
@@ -373,9 +373,9 @@
       commande: [python, scripts/montrer_rapport.py]
       attendu: "RAPPORT COMPLET"
       montrer: 2
-    - nom: Une année sans données, 2030
-      commande: [python, scripts/lancer.py, "Quelle chaleur à Agadir en 2030 ?"]
-      attendu: "hors_perimetre(?s:.*)2041-2060 et 2081-2100"
+    - nom: Une année sans données, 2015
+      commande: [python, scripts/lancer.py, "Quelle chaleur à Agadir en 2015 ?"]
+      attendu: "hors_perimetre(?s:.*)2061-2080 et 2081-2100"
       montrer: 5
 
 "6.1":
@@ -604,3 +604,75 @@
       montrer: 30
   a_regarder:
     - "python scripts/demo.py, puis lancer un des trois exemples"
+
+"9.1":
+  titre: Quatre périodes, de 2021 à 2100
+  controles:
+    - nom: Installation et données
+      commande: [python, scripts/verifier_installation.py]
+      attendu: "(?s)^(?!.*À FAIRE\\] CMIP6).*futurs 16/16.*Aucune erreur"
+      montrer: 12
+    - nom: Préparation des nouveaux fichiers, 2 à 10 minutes
+      commande: [python, scripts/preparer_donnees.py]
+      attendu: "PRÉPARATION TERMINÉE"
+      limite_s: 3600
+      montrer: 30
+    - nom: Calcul complet et double contrôle, 15 à 40 minutes
+      commande: [python, scripts/calcul_complet.py]
+      attendu: "Comparées : 8064 valeurs(?s:.*)CALCUL COMPLET TERMINÉ"
+      limite_s: 10800
+      montrer: 60
+    - nom: La démonstration refaite, avec Gemini
+      commande: [python, scripts/preparer_demo.py]
+      attendu: "DÉMONSTRATION PRÊTE"
+      limite_s: 3600
+      montrer: 14
+    - nom: Tests
+      commande: [python, -m, pytest]
+      attendu: "[0-9]+ passed"
+      limite_s: 1800
+      montrer: 2
+    - nom: Les 15 demandes avec Gemini, 1 à 3 minutes
+      commande: [python, scripts/tester_demandes.py, --reponses]
+      attendu: "DEMANDES VÉRIFIÉES"
+      limite_s: 900
+      montrer: 60
+    - nom: Rapport 1 sur 2, 2030
+      commande: [python, scripts/lancer.py, "Fera-t-il plus chaud à Agadir en 2030 ?"]
+      attendu: "2021-2040(?s:.*)sections : .*agent(?s:.*)EN PAUSE"
+      limite_s: 1800
+      montrer: 18
+    - nom: Texte du rapport 1
+      commande: [python, scripts/montrer_rapport.py]
+      attendu: "RAPPORT COMPLET"
+      montrer: 2
+    - nom: Approbation 1 sur 2
+      commande: [python, scripts/lancer.py, --reprendre, derniere, --decision, approuver, --par, "Essai automatique"]
+      attendu: "PDF validé"
+      montrer: 3
+    - nom: Rapport 2 sur 2, les quatre périodes
+      commande: [python, scripts/lancer.py, "Comment vont évoluer la chaleur et la pluie à Marrakech ?"]
+      attendu: "2021-2040, 2041-2060, 2061-2080, 2081-2100(?s:.*)sections : .*agent(?s:.*)EN PAUSE"
+      limite_s: 1800
+      montrer: 18
+    - nom: Texte du rapport 2
+      commande: [python, scripts/montrer_rapport.py]
+      attendu: "RAPPORT COMPLET"
+      montrer: 2
+    - nom: Approbation 2 sur 2
+      commande: [python, scripts/lancer.py, --reprendre, derniere, --decision, approuver, --par, "Essai automatique"]
+      attendu: "PDF validé"
+      montrer: 3
+    - nom: Les deux PDF relus et comparés aux calculs
+      commande: [python, scripts/controler_pdf.py, "2"]
+      attendu: "Défauts de texte connus : 0\\s+PDF CONFORMES : 2 sur 2"
+      montrer: 6
+    - nom: L'application, avec les règles du programme
+      commande: [python, scripts/verifier_interface.py, --sans-llm]
+      attendu: "INTERFACE PRÊTE : 7 contrôles sur 7"
+      limite_s: 1200
+      montrer: 11
+  a_regarder:
+    - "python -m streamlit run app.py, puis « Comment vont évoluer la pluie et la sécheresse dans l'Oriental ? », onglet Résultats"
+  a_renvoyer:
+    - "les deux derniers rapport.pdf, dans executions/"

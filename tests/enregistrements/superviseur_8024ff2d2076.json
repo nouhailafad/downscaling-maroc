@@ -1,0 +1,7 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "tokens": 1479,
+ "utilisateur": "<donnees>\nDemande : Fera-t-il plus chaud à Agadir en 2030 ?\nDonnées disponibles localement : 8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2021-2040', '2041-2060', '2061-2080', '2081-2100']\n</donnees>\nProduis le plan.",
+ "reponse": "{\n  \"hors_perimetre\": false,\n  \"raison_hors_perimetre\": \"\",\n  \"zones\": [\n    \"souss_massa\"\n  ],\n  \"variables\": [\n    \"tasmax\"\n  ],\n  \"scenarios\": [\n    \"ssp245\",\n    \"ssp585\"\n  ],\n  \"periodes\": [\n    \"2021-2040\"\n  ],\n  \"indicateurs\": [\n    \"TXmoy\",\n    \"TXx\",\n    \"TX35\",\n    \"VCJ\"\n  ],\n  \"etapes\": [\n    \"collecter\",\n    \"corriger\",\n    \"evaluer\",\n    \"rediger\",\n    \"verifier\"\n  ],\n  \"hypotheses\": [\n    \"Aucun scénario précisé : les deux sont étudiés.\"\n  ],\n  \"justification\": \"Agadir est dans la zone Souss-Massa. L'année 2030 correspond à la période 2021-2040. La demande porte sur la température.\"\n}"
+}

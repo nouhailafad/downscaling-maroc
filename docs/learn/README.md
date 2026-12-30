@@ -37,4 +37,5 @@ Une fiche par étape, à lire **avant** le commit : il faut pouvoir expliquer l'
 | design | `phase-7/design.md` | `ar/phase-7/design.md` | hiérarchie visuelle, contraste, CSS, fichier statique |
 | 8.1 | `phase-8/etape-8.1.md` | `ar/phase-8/etape-8.1.md` | expérience comparative, retrait d'élément, instrument de mesure, relecteur à l'aveugle |
 | 8.2 | `phase-8/etape-8.2.md` | `ar/phase-8/etape-8.2.md` | reproductible, clone, historique Git, secret, étiquette de version |
+| 9.1 | `phase-9/etape-9.1.md` | `ar/phase-9/etape-9.1.md` | période de climat, raccord, non-régression, graine, sources presque égales |
 

@@ -6,7 +6,8 @@
 |---|---|---|---|---|
 | **ERA5** | Le climat passé, reconstitué à partir de mesures (réanalyse) | Google Earth Engine | 34 années × 2 variables = 68 | environ 400 Mo |
 | **CMIP6, passé** | 8 modèles mondiaux, 1981–2014 | Pangeo, par Colab | 8 × 2 = 16 | |
-| **CMIP6, futurs** | 2 scénarios × 2 périodes | Pangeo, par Colab | 8 par modèle | environ 0,5 Go au total |
+| **CMIP6, futurs** | 2 scénarios × 4 périodes de 20 ans | Pangeo, par Colab | 16 par modèle | environ 0,9 Go au total |
+| **CMIP6, 2015-2020** | Les années entre le passé et le premier futur. Pas une période étudiée | Pangeo, par Colab | 4 par modèle | environ 60 Mo |
 
 **Rangement obligatoire** (les noms comptent : le code les cherche)
 
@@ -78,11 +79,19 @@ La file d'attente peut être longue. **Ne mélange pas les deux sources pour une
 
 ### 3.4 Rapporter les fichiers
 - [ ] Dès qu'IPSL est fini, télécharge le dossier Drive `cmip6` et copie son contenu (les `.nc` **et** `manifeste_extraction.csv`) dans `donnees/brut/cmip6/`.
-- [ ] `python scripts/verifier_installation.py` → `CMIP6 IPSL-CM6A-LR : passé 2/2, futurs 8/8`.
+- [ ] `python scripts/verifier_installation.py` → `CMIP6 IPSL-CM6A-LR : passé 2/2, futurs 8/16`. Les 8 autres viennent à la partie 3.6.
 - [ ] Recommence quand les autres sont finis.
 
 ### 3.5 Les futurs des 7 autres modèles
 Remplace dans Drive `demande_extraction.json` par `notebooks/demande_futurs.json`, **renommé** `demande_extraction.json` (56 fichiers), puis relance les cellules. Plus tard, l'agent Collecteur saura écrire lui-même cette demande.
+
+### 3.6 Les périodes 2021-2040, 2061-2080 et 2015-2020
+Les deux premiers carnets donnent 2041-2060 et 2081-2100. Un troisième donne le reste : 96 fichiers, environ 480 Mo.
+
+- [ ] Ouvre `notebooks/periodes_colab.ipynb` dans Colab et lance les parties 1 à 6, dans l'ordre. Session coupée ? Relance tout : les fichiers déjà faits sont sautés.
+- [ ] La dernière ligne affiche `PÉRIODES COMPLÈTES`. Télécharge `periodes_tasmax.zip` et `periodes_pr.zip`.
+- [ ] Extrais les deux archives dans `donnees/brut/cmip6/`. Accepte de remplacer `manifeste_extraction.csv` : le nouveau contient aussi les anciennes lignes.
+- [ ] `python scripts/verifier_installation.py` affiche `futurs 16/16` pour chaque modèle.
 
 ### Plan de secours : ESGF
 Un fichier Pangeo manque ? Cherche-le dans l'archive officielle ESGF par `source_id`, `experiment_id`, `variable_id`, et `table_id = day`. Plus de 30 minutes sur un modèle ? **Change de modèle.**

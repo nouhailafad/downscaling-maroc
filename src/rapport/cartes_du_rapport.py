@@ -160,8 +160,16 @@ def _echelle(champs: list[xr.DataArray], centree: bool) -> np.ndarray:
     return MaxNLocator(8, symmetric=centree).tick_values(bas, haut if haut > bas else bas + 1)
 
 
-def _barre(fig, image, axes, code: str, niveaux: np.ndarray, **place) -> None:
-    barre = fig.colorbar(image, ax=axes, ticks=niveaux, **place)
+def _reperes(niveaux: np.ndarray, etroite: bool) -> np.ndarray:
+    """Les nombres écrits sous la barre : un sur deux quand la figure n'a qu'une carte, sinon ils se touchent. Zéro reste toujours écrit."""
+    if not etroite or len(niveaux) < 7:
+        return niveaux
+    zero = np.flatnonzero(np.isclose(niveaux, 0))
+    return niveaux[zero[0] % 2 if zero.size else 0::2]
+
+
+def _barre(fig, image, axes, code: str, niveaux: np.ndarray, etroite: bool = False, **place) -> None:
+    barre = fig.colorbar(image, ax=axes, ticks=_reperes(niveaux, etroite), **place)
     barre.set_label(f"{NOMS[code]}, changement ({UNITES[code]})", fontsize=8.5)
     barre.formatter = lambda x, _: f"{x:g}".replace("-", "−").replace(".", ",")
     barre.update_ticks()
@@ -177,7 +185,7 @@ def _police_de_l_ecran() -> str:
 
 
 def carte_seule(ds: xr.Dataset, code: str, periode: str, scenario: str, zones: list[str], plusieurs_modeles: bool = True) -> bytes:
-    """Une carte pour l'application, en PNG au fond transparent. Même échelle pour les deux périodes et les deux scénarios : on peut comparer en changeant de choix."""
+    """Une carte pour l'application, en PNG au fond transparent. Même échelle pour toutes les périodes et les deux scénarios : on peut comparer en changeant de choix."""
     centree, nom, blanc = code == "PRtot", f"{code}|{periode}|{scenario}", ECRAN["encre"]
     niveaux, palette = _echelle([ds[v] for v in ds.data_vars if v.startswith(f"{code}|") and not v.endswith("|accord")], centree), _palette(centree, ECRAN)
     accord, sortie = ds[f"{nom}|accord"] if plusieurs_modeles else xr.ones_like(ds[nom]), io.BytesIO()
@@ -209,7 +217,7 @@ def _planche(etat: Etat, variable: str, sortie: Path) -> str:
         for i, (ax, s) in enumerate(zip(axes[0], champs, strict=True)):
             image = _carte(ax, champs[s], accords[s], palette, norme, cadre, [] if toutes else list(zones))
             ax.set_title(f"({'abcd'[i]}) {SCENARIOS[s]}" if n > 1 else SCENARIOS[s], fontsize=9.5, loc="left")
-        _barre(fig, image, axes, code, niveaux, orientation="horizontal", shrink=0.62, aspect=34, pad=0.02)
+        _barre(fig, image, axes, code, niveaux, n == 1, orientation="horizontal", shrink=0.62, aspect=34, pad=0.02)
         fig.savefig(sortie, facecolor="white")
     qui = f"médiane de {len(modeles)} modèles" if len(modeles) > 1 else modeles[0]
     vues = slice(cadre[0] + 0.3, cadre[1] - 0.3), slice(cadre[2] + 0.3, cadre[3] - 0.3)
@@ -239,7 +247,7 @@ def _intervalles(etat: Etat, sortie: Path) -> str | None:
     couleurs, ecart = {"ssp245": NOIR, "ssp585": ACCENT}, {"ssp245": 0.16, "ssp585": -0.16}
     en_mm = False
     with style_figure():
-        fig, axes = nouvelle_figure(1, len(panneaux), figsize=(6.3 if len(panneaux) > 1 else 4.8, 0.9 + 0.27 * (len(lignes) + 0.6 * len(zones))), layout="constrained")
+        fig, axes = nouvelle_figure(1, len(panneaux), figsize=(6.3 if len(panneaux) > 1 else 4.8, 0.9 + (0.27 if len(lignes) <= 12 else 0.2) * (len(lignes) + 0.6 * len(zones))), layout="constrained")
         for i, (ax, (code, siens)) in enumerate(zip(axes[0], panneaux, strict=True)):
             unites = [f.unite for f in siens]
             unite = "%" if "%" in unites else unites[0]

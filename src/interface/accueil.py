@@ -9,6 +9,7 @@ from src.config import charger_config, mode_demo
 from src.interface import style
 from src.llm.compteur import en_clair
 from src.llm.fournisseur import FournisseurIndisponible, compteur_du_projet
+from src.periodes import en_liste, futurs
 
 MODES = {"en_ligne": ("En ligne", {}), "hors_ligne": ("Hors ligne, réponses déjà gardées", {"hors_ligne": True}),
          "sans_llm": ("Aucun, règles seules", {"sans_llm": True})}
@@ -48,14 +49,14 @@ def _chiffres() -> str:
     regions = ", ".join(z["nom"] for z in c["zones"].values())
     a, b = c["periodes"]["passe"]
     return ('<div class="chiffres">' + "".join(f"<div><b>{n}</b>{nom}</div>" for n, nom in valeurs) + "</div>"
-            f'<p class="note">{style.texte(f"{regions}. Périodes étudiées : {" et ".join(c["periodes"]["futurs"])}, comparées à {a}-{b}.")}</p>')
+            f'<p class="note">{style.texte(f"{regions}. Périodes étudiées : {en_liste(list(futurs()))}, comparées à {a}-{b}.")}</p>')
 
 
 def afficher() -> None:
     style.terre()
     style.barre()
     with st.container(key="accueil"):
-        style.bloc('<h1 class="accroche">Le climat du Maroc,<br>vers 2050.</h1>'
+        style.bloc('<h1 class="accroche">Le climat du Maroc,<br>jusqu\'en 2100.</h1>'
                    '<p class="chapeau">Pose une question sur la chaleur ou la pluie. Des agents choisissent les modèles, corrigent leurs erreurs '
                    "et écrivent un rapport. Rien n'est publié sans ton accord.</p>")
         with st.form("demande", border=False):

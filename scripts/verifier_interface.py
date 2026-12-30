@@ -203,7 +203,7 @@ def main() -> int:
     assert all(x in page for x in (identifiant, nouvelle["id"], "publié", "refusé", "à valider")), "études absentes de l'historique"
     dire("Refus et historique", "rapport refusé gardé sans être publié, études retrouvées")
 
-    e = _attendre(_lancer("Quel temps fera-t-il à Agadir en 2030 ?", mode))
+    e = _attendre(_lancer("Quelle était la chaleur à Agadir en 2015 ?", mode))
     page = _html(_page(execution=e["id"]))
     assert "hors du cadre" in page and "2041-2060" in page
     dire("Question impossible", "expliquée en français, avec les périodes possibles")

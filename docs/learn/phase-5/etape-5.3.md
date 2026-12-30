@@ -41,6 +41,8 @@ Un tableau avec une ligne par exécution terminée, même refusée : date, deman
 
 ## 5. Les années possibles
 
+> **Depuis l'étape 9.1**, les données vont de 2021 à 2100 sans trou : 2030 et 2070 sont acceptées. Ce qui suit décrit l'étape 5.3.
+
 | Années | Réponse |
 |---|---|
 | 1981-2014 | Le passé, qui sert de comparaison |

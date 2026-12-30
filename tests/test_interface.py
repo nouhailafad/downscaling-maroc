@@ -196,7 +196,7 @@ def test_la_valeur_affichee_est_celle_du_fait(etude):
     fiche = unescape(resultats.fiche(f))
     from src.rapport.assemblage import valeur_signee
     assert valeur_signee(f) in fiche and f.id in fiche and "modèles sur" in fiche
-    t = unescape(resultats.tableau_des_regions(faits, f.indicateur, f.zone))
+    t = unescape(resultats.tableau_des_regions(faits, f.indicateur, f.zone, f.scenario))
     assert t.count("<tr") == 3 and re.search(r'class="choisi"><td>' + resultats.nom_zone(f.zone), t)
 
 

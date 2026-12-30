@@ -3,8 +3,10 @@
 
 periodes:
   passe: [1981, 2014]
-  futurs:
+  futurs:                      # quatre périodes de 20 ans, sans trou de 2021 à 2100
+    "2021-2040": [2021, 2040]
     "2041-2060": [2041, 2060]
+    "2061-2080": [2061, 2080]
     "2081-2100": [2081, 2100]
 
 scenarios: [ssp245, ssp585]
@@ -181,6 +183,7 @@ llm:
   delai_s: 60
 
 # Fixé avant les résultats finaux (étape 6.1). Les seuils datent de l'étape 3.2 et n'ont pas été ajustés depuis
+# Gelé de nouveau à l'étape 9.1 : seules les périodes ont changé, avant de voir les nouveaux résultats. Voir DECISIONS.md, D99
 protocole_gele:
-  date: 2026-12-26
-  empreinte: "f0ae78b1d5903124"
+  date: 2026-12-30
+  empreinte: "a83da5a05d6c30e2"

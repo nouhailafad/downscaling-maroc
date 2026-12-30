@@ -13,8 +13,7 @@ On pose une question en français : « Comment vont évoluer les canicules à Ag
 Sans clé, sans télécharger les données et sans Internet après l'installation. Il faut Python 3.12 et Git. Sous Windows, dans PowerShell :
 
 ```powershell
-git clone https://github.com/nouhailafad/downscaling-maroc.git
-downscaling-maroc ; cd downscaling-maroc
+git clone ADRESSE_DU_DEPOT downscaling-maroc ; cd downscaling-maroc
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
@@ -36,7 +35,7 @@ Pour voir un résultat sans rien installer : [un rapport, avant l'accord humain]
              la demande     modèles       méthode       (code seul)                 phrases                      ou refuse
 ```
 
-- **Données.** ERA5 pour le passé (1981-2014), huit modèles CMIP6 dont cinq retenus, deux scénarios, deux périodes futures.
+- **Données.** ERA5 pour le passé (1981-2014), huit modèles CMIP6 dont cinq retenus, deux scénarios, quatre périodes futures de 2021 à 2100.
 - **Correction.** Quatre méthodes comparées : interpolation, EQM, QDM et BCSD. Une méthode qui déforme le changement futur est refusée.
 - **Nombres.** L'agent écrit une étiquette, `{{F012}}`. Le code la remplace par la valeur calculée, puis contrôle la phrase.
 - **Pannes.** Modèle cassé, service absent, programme arrêté : le système se répare, ou le rapport dit ce qui a changé.
@@ -44,6 +43,8 @@ Pour voir un résultat sans rien installer : [un rapport, avant l'accord humain]
 ![Les résultats : la valeur choisie, la carte, et d'où vient l'incertitude](docs/images/resultats.jpg)
 
 ## Ce qui a été mesuré
+
+Avec la version 1.0, qui étudiait deux périodes. Les résultats de ces deux périodes n'ont pas changé.
 
 | Mesure | Résultat |
 |---|---|
@@ -59,7 +60,7 @@ Les détails, les limites et les résultats décevants sont dans `EVALUATION.md`
 - ERA5 est une réanalyse, pas des mesures de stations.
 - Une grille de 0,25° ne crée pas de détail réel : les modèles mondiaux ont des cases d'environ 80 à 250 km.
 - L'intervalle affiché décrit un ensemble de simulations. Ce n'est pas une probabilité.
-- Six régions seulement, et deux périodes : 2041-2060 et 2081-2100. Ce ne sont pas des prévisions météo.
+- Six régions seulement, et des moyennes sur vingt ans : 2021-2040, 2041-2060, 2061-2080 et 2081-2100. Ce ne sont pas des prévisions météo.
 
 ## Tout refaire avec les données complètes
 

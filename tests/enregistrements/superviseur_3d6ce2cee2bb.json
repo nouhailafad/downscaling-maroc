@@ -1,0 +1,7 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "tokens": 1485,
+ "utilisateur": "<donnees>\nDemande : Y aura-t-il plus de canicules à Tanger en 2070 ?\nDonnées disponibles localement : 8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2021-2040', '2041-2060', '2061-2080', '2081-2100']\n</donnees>\nProduis le plan.",
+ "reponse": "{\n  \"hors_perimetre\": false,\n  \"raison_hors_perimetre\": \"\",\n  \"zones\": [\n    \"rif_nord\"\n  ],\n  \"variables\": [\n    \"tasmax\"\n  ],\n  \"scenarios\": [\n    \"ssp245\",\n    \"ssp585\"\n  ],\n  \"periodes\": [\n    \"2061-2080\"\n  ],\n  \"indicateurs\": [\n    \"TXmoy\",\n    \"TXx\",\n    \"TX35\",\n    \"VCJ\"\n  ],\n  \"etapes\": [\n    \"collecter\",\n    \"corriger\",\n    \"evaluer\",\n    \"rediger\",\n    \"verifier\"\n  ],\n  \"hypotheses\": [\n    \"Aucun scénario précisé : les deux sont étudiés.\"\n  ],\n  \"justification\": \"Tanger se trouve dans la zone rif_nord. La demande concerne les canicules (chaleur) et cible l'année 2070, qui correspond à la période 2061-2080.\"\n}"
+}

@@ -13,7 +13,7 @@ from src.agents.contrats import Fait, variable_de
 from src.config import charger_config
 from src.interface import recit, style
 from src.rapport import cartes_du_rapport as cartes
-from src.rapport.assemblage import _cellule, valeur_signee
+from src.rapport.assemblage import COLONNES_MAX, _cellule, valeur_signee
 from src.rapport.faits import SCENARIOS, _nombre, _unite, indicateurs_demandes
 from src.science.incertitude import en_pourcents
 from src.science.indices import NOMS
@@ -73,14 +73,20 @@ def intervalles(faits: list[Fait], choisi: Fait) -> str:
     return f'<div class="intervalles">{traits}</div><p class="note">Changement ({escape(choisi.unite)}) : la valeur, et du 10e au 90e centile.</p>'
 
 
-def tableau_des_regions(faits: list[Fait], code: str, zone: str) -> str:
-    """Toutes les valeurs d'un indicateur : une ligne par région. La région choisie est en couleur."""
+def tableau_des_regions(faits: list[Fait], code: str, zone: str, scenario: str) -> str:
+    """Les valeurs d'un indicateur : une ligne par région. La région choisie est en couleur.
+
+    L'écran n'a la place que pour quatre colonnes de valeurs. Avec plus de deux périodes, on lit l'évolution dans le temps, pour le scénario choisi.
+    """
     siens = {(f.zone, f.periode, f.scenario): f for f in faits if f.indicateur == code}
+    un_seul = len({k[1:] for k in siens}) > COLONNES_MAX
+    if un_seul:
+        siens = {k: f for k, f in siens.items() if k[2] == scenario}
     zones, colonnes = list(dict.fromkeys(k[0] for k in siens)), sorted({k[1:] for k in siens})
     unites = {z: next(f.unite for k, f in siens.items() if k[0] == z) for z in zones}
     lignes = [(f"{nom_zone(z)} ({unites[z]})" if len(set(unites.values())) > 1 else nom_zone(z), *(_cellule(siens[z, *c]) if (z, *c) in siens else "-" for c in colonnes)) for z in zones]
     unite = "" if len(set(unites.values())) > 1 else f" ({next(iter(unites.values()))})"
-    html = style.titre(f"{NOMS[code]}{unite}", 3) + '<div class="large">' + style.tableau(["Région", *(f"{p}\n{SCENARIOS[s]}" for p, s in colonnes)], lignes, tuple(range(1, len(colonnes) + 1)), zones.index(zone)) + "</div>"
+    html = style.titre(f"{NOMS[code]}{unite}{f', {SCENARIOS[scenario]}' if un_seul else ''}", 3) + '<div class="large">' + style.tableau(["Région", *(p if un_seul else f"{p}\n{SCENARIOS[s]}" for p, s in colonnes)], lignes, tuple(range(1, len(colonnes) + 1)), zones.index(zone)) + "</div>"
     note = "Entre crochets : du 10e au 90e centile. " if any(f.borne_basse is not None for f in siens.values()) else ""
     return html + f'<p class="note">{note}{"† : les modèles ne s'accordent pas sur le sens du changement." if any(f.etiquette == "fragile" for f in siens.values()) else ""}</p>'
 
@@ -141,7 +147,7 @@ def afficher(info: dict) -> None:
         style.bloc(parts(etat.get("incertitude") or [], variable, periode))
         if code not in cartes.UNITES:
             _montrer_carte(etat, variable, code, periode, scenario, zone)
-    style.bloc(tableau_des_regions(faits, code, zone))
+    style.bloc(tableau_des_regions(faits, code, zone, scenario))
 
 
 def _montrer_carte(etat: dict, variable: str, code: str, periode: str, scenario: str, zone: str) -> None:

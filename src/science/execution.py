@@ -1,4 +1,4 @@
-"""Corrige un modèle complet : le passé et les quatre futurs, avec un cache.
+"""Corrige un modèle complet : le passé et tous les futurs, avec un cache.
 
     r = executer("IPSL-CM6A-LR", "tasmax", "QDM")
     r.passe, r.futurs[("ssp585", "2081-2100")]
@@ -25,6 +25,10 @@ from src.science.moteur import METHODES_MOTEUR, VERSION_MOTEUR, apprendre, regla
 
 PASSE = "passe"
 METHODES = (*METHODES_MOTEUR, "BCSD")
+# Le bruit minuscule ajouté à la pluie dépend de ce numéro. Il reste attaché à la période :
+# ajouter 2021-2040 et 2061-2080 n'a donc pas changé un seul nombre des quatre futurs de la version 1.0
+_GRAINES = {("historical", 1981): 1, ("ssp245", 2041): 2, ("ssp245", 2081): 3, ("ssp585", 2041): 4, ("ssp585", 2081): 5,
+            ("ssp245", 2021): 6, ("ssp245", 2061): 7, ("ssp585", 2021): 8, ("ssp585", 2061): 9}
 
 
 @dataclass
@@ -105,7 +109,7 @@ def _corriger_avec_bcsd(modele: str, variable: str, masque: xr.DataArray) -> tup
 
 def executer(modele: str, variable: str, methode: str, reglages: dict | None = None, etendue: str = "zones",
              cache: bool = True) -> Resultat:
-    """Apprend sur tout le passé (1981-2014), puis corrige le passé et les quatre futurs."""
+    """Apprend sur tout le passé (1981-2014), puis corrige le passé et tous les futurs."""
     debut = time.monotonic()
     if methode not in METHODES:
         raise ValueError(f"Méthode inconnue : « {methode} ». Possibles : {', '.join(METHODES)}.")
@@ -120,12 +124,12 @@ def executer(modele: str, variable: str, methode: str, reglages: dict | None = N
     elif lu is None:
         ref = vers_points(ouvrir_prepare(ERA5, variable), masque)
         correction, series, stats = None, {}, {}
-        for graine, (nom, (experience, a, b)) in enumerate(_periodes().items(), 1):
+        for rang, (nom, (experience, a, b)) in enumerate(_periodes().items(), 1):
             x = vers_points(ouvrir_prepare(modele, variable, experience, a, b), masque)
             if correction is None:                               # la première période est le passé
                 correction = apprendre(methode, ref, x, variable, r)
                 del ref
-            series[nom] = correction.appliquer(x, graine)
+            series[nom] = correction.appliquer(x, _GRAINES.get((experience, a), 10 + rang))
             stats[nom] = dict(correction.stats)
         if cache:
             _ecrire_cache(chemin, series, stats)

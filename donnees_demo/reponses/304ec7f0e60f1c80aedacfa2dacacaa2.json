@@ -1,0 +1,22 @@
+{
+ "agent": "redacteur",
+ "modele": "gemini-3.5-flash-lite",
+ "date": "2026-12-30",
+ "reponse": {
+  "titre_section": "Précipitations",
+  "paragraphes": [
+   "Dans l'Oriental, la plus longue série de jours secs augmente de {{F015}} en 2081-2100 sous SSP2-4.5 et de {{F016}} sous SSP5-8.5. Elle augmente de {{F009}} en 2021-2040 sous SSP2-4.5. Les simulations montrent {{F010}} en 2021-2040 sous SSP5-8.5. Les modèles s'accordent sur ces changements, sauf pour cette dernière tendance où la plupart des modèles indiquent ce changement.",
+   "La pluie totale de l'année diminue de {{F007}} en 2081-2100 sous SSP2-4.5 et de {{F008}} sous SSP5-8.5. Elle diminue de {{F002}} en 2021-2040 sous SSP5-8.5. Les simulations montrent {{F001}} en 2021-2040 sous SSP2-4.5. Les modèles s'accordent sur ces changements, à l'exception de cette période sous SSP2-4.5 où la plupart des modèles indiquent ce changement."
+  ],
+  "faits_utilises": [
+   "F015",
+   "F016",
+   "F009",
+   "F010",
+   "F007",
+   "F008",
+   "F002",
+   "F001"
+  ]
+ }
+}

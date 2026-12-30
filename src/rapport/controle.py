@@ -12,6 +12,7 @@ from functools import lru_cache
 
 from src.agents.contrats import Fait, Section, chiffres_libres
 from src.config import charger_config
+from src.periodes import futurs, mots_des_periodes
 from src.rapport.faits import ETIQUETTE, SCENARIOS, mode_emploi, sens
 from src.rapport.limites import LIMITES, UN_SEUL_MODELE
 from src.science.indices import NOMS
@@ -87,9 +88,9 @@ def motifs_connus() -> dict[str, list[tuple[str, re.Pattern]]]:
     emissions = r"émissions (?:très )?"
     scenarios = [("ssp245", re.compile(rf"\bssp\s?2-?4\.?5\b|{emissions}(?:moyennes|modérées|intermédiaires)|scénario (?:moyen|modéré|intermédiaire)", re.I)),
                  ("ssp585", re.compile(rf"\bssp\s?5-?8\.?5\b|{emissions}(?:fortes|élevées)|scénario (?:fort|élevé|pessimiste)", re.I))]
-    periodes, mots = [], (r"milieu (?:du|de) siècle", r"fin (?:du|de) siècle")
-    for (nom, (a, b)), mot in zip(c["periodes"]["futurs"].items(), mots, strict=True):
-        periodes.append((nom, re.compile(rf"\b(?:{'|'.join(str(x) for x in range(a, b + 1))})\b|{mot}", re.I)))
+    mots = mots_des_periodes()
+    periodes = [(nom, re.compile("|".join([rf"\b(?:{'|'.join(str(x) for x in range(a, b + 1))})\b", *([rf"\b(?:{mots[nom]})\b"] if nom in mots else [])]), re.I))
+                for nom, (a, b) in futurs().items()]
     return {"zone": zones, "scenario": scenarios, "periode": periodes}
 
 

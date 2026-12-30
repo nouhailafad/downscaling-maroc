@@ -79,7 +79,7 @@ def test_un_texte_juste_est_entierement_conforme_et_une_erreur_est_vue(reference
                 abime = texte[:m.start(1)] + f"{faux:.{1 if m[2] == '°C' else 0}f}".replace(".", ",") + texte[m.end(1):]
                 r = controler({nom: abime.split("\n")}, reference)
                 vues, essais = vues + (r.comptes["conforme"] < r.total), essais + 1
-    assert (vues, essais) == (283, 284)                  # le seul raté est une valeur de 33,5 écrite « 33 » au lieu de « 34 »
+    assert (vues, essais) == (564, 566)                  # les deux ratés finissent par ,5 : 11,5 écrit « 11 » au lieu de « 12 », 33,5 écrit « 33 » au lieu de « 34 »
 
 
 def test_desaccord_oublie(reference):

@@ -19,6 +19,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import BaseDocTemplate, CondPageBreak, Flowable, Frame, HRFlowable, Image, KeepTogether, PageTemplate, Paragraph, Spacer, Table, TableStyle
 
+from src.periodes import en_liste
 from src.rapport.assemblage import ENTETES_CORRECTIONS, ENTETES_SOURCES, Contenu, Tableau
 from src.rapport.style import ACCENT, GRIS, NOIR, POLICES, dossier_polices
 from src.rapport.trous import TITRES
@@ -223,18 +224,25 @@ def _corps(c: Contenu, statut: str, valide: bool, cartes: list[dict], tableau_d_
     if c.hypotheses:
         corps += corps_de([f"Choix faits pour répondre à la question. {' '.join(c.hypotheses)}"])
 
-    tableaux = {t.variable: t for t in c.tableaux}
+    def tableaux_de(variable: str | None) -> list[Flowable]:
+        """Les tableaux d'une variable. S'il y en a plusieurs, chaque légende dit ses périodes."""
+        siens, sortie = [t for t in c.tableaux if t.variable == variable], []
+        for t in siens:
+            quoi = "Température" if variable == "tasmax" else "Précipitations"
+            if len(siens) > 1:
+                quoi += f", {en_liste(list(dict.fromkeys(p for p, _ in t.colonnes)))}"
+            crochets = f" Entre crochets : {c.intervalle}." if "[" in str(t.zones) else ""
+            croix = " † Moins de 80 % des modèles ont le même signe." if "†" in str(t.zones) else ""
+            sortie += [Spacer(1, 4), _TableauLegende(n("tableau"), f"{quoi}, changement par rapport à 1981-2014, médiane des modèles.{crochets}{croix}", _table_des_valeurs(t, s), s), Spacer(1, 10)]
+        return sortie
+
     for place, variable in (("temperature", "tasmax"), ("pluie", "pr"), ("incertitude", None)):
         if TITRES[place] not in sections:
             continue
         corps += [h1(TITRES[place]), *corps_de(sections[TITRES[place]])]
         if variable is None and c.sources:
             corps.append(KeepTogether([_legende_tableau(n("tableau"), "Origine des différences entre les résultats, en % de la variance. En couleur : la source principale.", s), _table_des_sources(c, s), Paragraph(_texte(c.note_sources), s["note"])]))
-        if variable in tableaux:
-            crochets = f" Entre crochets : {c.intervalle}." if "[" in str(tableaux[variable].zones) else ""
-            croix = " † Moins de 80 % des modèles ont le même signe." if "†" in str(tableaux[variable].zones) else ""
-            table = [Spacer(1, 4), _TableauLegende(n("tableau"), f"{'Température' if variable == 'tasmax' else 'Précipitations'}, changement par rapport à 1981-2014, médiane des modèles.{crochets}{croix}",
-                                                    _table_des_valeurs(tableaux[variable], s), s), Spacer(1, 10)]
+        if table := tableaux_de(variable):
             corps += [*table, *figures(place)] if place in tableau_d_abord else [*figures(place), *table]
         else:
             corps += figures(place)
@@ -248,7 +256,7 @@ def _corps(c: Contenu, statut: str, valide: bool, cartes: list[dict], tableau_d_
     corps += [CondPageBreak(6 * cm), Paragraph("Annexe. Tous les résultats", s["h1"]),
               Paragraph(_texte(f"Médiane des modèles ; entre parenthèses, {c.intervalle}. Accord : nombre de modèles de même signe que la médiane."), s["legende"]),
               _table([[Paragraph(x, s["petit"]) for x in tetes], *([Paragraph(_texte(x), s["petit"]) for x in ligne] for ligne in c.annexe)], LARGEURS_ANNEXE,
-                     filets=[("LEFTPADDING", (0, 0), (-1, -1), 1.5), ("RIGHTPADDING", (0, 0), (-1, -1), 1.5), ("TOPPADDING", (0, 1), (-1, -1), 0.3), ("BOTTOMPADDING", (0, 1), (-1, -1), 0.9)])]
+                     filets=[("LEFTPADDING", (0, 0), (-1, -1), 1.5), ("RIGHTPADDING", (0, 0), (-1, -1), 1.5), ("TOPPADDING", (0, 1), (-1, -1), 0.1), ("BOTTOMPADDING", (0, 1), (-1, -1), 0.6)])]
 
     return corps
 

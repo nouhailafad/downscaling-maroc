@@ -1,4 +1,4 @@
-"""Les changements futurs : huit indicateurs, six zones, quatre futurs, et les premières cartes.
+"""Les changements futurs : huit indicateurs, six zones, tous les futurs, et les premières cartes.
 
 python scripts/calculer_changements.py                       modèle du socle, méthode choisie par la règle
 python scripts/calculer_changements.py --modele EC-Earth3

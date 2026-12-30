@@ -1,0 +1,95 @@
+{
+ "agent": "evaluateur",
+ "modele": "gemini-3.5-flash-lite",
+ "date": "2026-12-30",
+ "reponse": {
+  "sources": [
+   {
+    "variable": "pr",
+    "periode": "2021-2040",
+    "source_dominante": "modele",
+    "explication": "Pour la pluie, le choix du modèle pèse le plus dans les résultats pour la période 2021-2040."
+   },
+   {
+    "variable": "pr",
+    "periode": "2041-2060",
+    "source_dominante": "modele",
+    "explication": "Pour la pluie, le choix du modèle pèse le plus dans les résultats pour la période 2041-2060."
+   },
+   {
+    "variable": "pr",
+    "periode": "2061-2080",
+    "source_dominante": "modele",
+    "explication": "Pour la pluie, le choix du modèle pèse le plus dans les résultats pour la période 2061-2080."
+   },
+   {
+    "variable": "pr",
+    "periode": "2081-2100",
+    "source_dominante": "modele",
+    "explication": "Pour la pluie, le choix du modèle pèse le plus dans les résultats pour la période 2081-2100."
+   }
+  ],
+  "messages_solides": [
+   {
+    "faits": [
+     "F009",
+     "F011",
+     "F012",
+     "F013",
+     "F014",
+     "F015",
+     "F016"
+    ],
+    "message": "La plus longue série de jours secs augmente dans la zone Oriental en 2021-2040, 2041-2060, 2061-2080 et 2081-2100, sous les deux scénarios."
+   },
+   {
+    "faits": [
+     "F002",
+     "F003",
+     "F004",
+     "F005",
+     "F006",
+     "F007",
+     "F008"
+    ],
+    "message": "La pluie totale de l'année diminue dans la zone Oriental en 2021-2040, 2041-2060, 2061-2080 et 2081-2100, sous les deux scénarios."
+   },
+   {
+    "faits": [
+     "F019",
+     "F020",
+     "F021",
+     "F022",
+     "F023",
+     "F024"
+    ],
+    "message": "Le nombre de jours de pluie diminue dans la zone Oriental en 2041-2060, 2061-2080 et 2081-2100, sous les deux scénarios."
+   }
+  ],
+  "messages_fragiles": [
+   {
+    "faits": [
+     "F001",
+     "F010"
+    ],
+    "message": "Le sens du changement n'est pas établi pour la pluie totale de l'année et la plus longue série de jours secs, dans la zone Oriental en 2021-2040, sous les deux scénarios.",
+    "pourquoi": "La plupart des modèles indiquent ce changement"
+   },
+   {
+    "faits": [
+     "F025",
+     "F026",
+     "F027",
+     "F028",
+     "F029",
+     "F030",
+     "F031",
+     "F032"
+    ],
+    "message": "Le sens du changement n'est pas établi pour la plus forte pluie en un jour, dans la zone Oriental en 2021-2040, 2041-2060, 2061-2080 et 2081-2100, sous les deux scénarios.",
+    "pourquoi": "Les modèles ne s'accordent pas sur ce changement"
+   }
+  ],
+  "avertissements": []
+ }
+}

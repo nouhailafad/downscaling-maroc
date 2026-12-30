@@ -127,7 +127,7 @@ def test_registre_ouvert_dans_excel(tmp_path, monkeypatch):
 
 
 def test_une_demande_refusee_est_aussi_dans_le_registre(services, tmp_path):  # noqa: F811
-    lancement.demarrer("La chaleur à Agadir en 2030", id_execution="t", sans_llm=True, services=services(), chemin_memoire=tmp_path / "m.sqlite")
+    lancement.demarrer("La chaleur à Agadir en 2015", id_execution="t", sans_llm=True, services=services(), chemin_memoire=tmp_path / "m.sqlite")
     assert lire_registre(tmp_path / "registre.csv")[0]["statut"] == "hors_perimetre"
 
 

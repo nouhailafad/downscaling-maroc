@@ -2,8 +2,8 @@
 
 ## Où on en est
 
-- **Étape en cours :** aucune, version `v1.0`
-- **Dernière étape validée :** 8.2, un dépôt propre
+- **Étape en cours :** aucune. Les expériences de l'étape 8.1 restent à refaire avec quatre périodes
+- **Dernière étape validée :** 9.1, quatre périodes de 2021 à 2100
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
 
 ## Données
@@ -14,6 +14,7 @@
 | CMIP6, passé des 8 modèles | complet, contrôlé le 24 décembre |
 | CMIP6, 4 futurs d'IPSL-CM6A-LR | complet, contrôlé le 24 décembre |
 | CMIP6, futurs des 7 autres modèles, 56 fichiers | complet, contrôlé le 24 décembre |
+| CMIP6, 2021-2040, 2061-2080 et 2015-2020, 96 fichiers | complet, contrôlé le 30 décembre |
 
 ## Étapes
 
@@ -50,10 +51,19 @@
 | 8.3 | Rapport écrit | à faire |  |  | |
 | 8.4 | Diapositives et jury | à faire |  |  | |
 | 8.5 | MCP, bonus | à faire |  |  | |
+| 9.1 | Quatre périodes, de 2021 à 2100 | validée | 2026-12-30 | 882 réussis | vérifiée sous Windows : 8 064 valeurs identiques ; Gemini : 15 demandes sur 15, 2 rapports conformes sur 2 |
 
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 9.1, quatre périodes de 2021 à 2100
+- 96 fichiers de plus, extraits dans Colab : 2021-2040, 2061-2080 et 2015-2020. Empreintes, nombre de jours, grilles et raccords entre périodes contrôlés.
+- 8 064 changements au lieu de 4 032. Les 4 032 anciens sont exactement les mêmes.
+- « 2030 », « 2070 », « entre 2030 et 2080 » et « dans les prochaines années » sont compris. Une question sans horizon étudie les quatre périodes.
+- Rapport : le texte compare la période la plus proche et la plus lointaine, les tableaux donnent les quatre. Application : le tableau des régions montre l'évolution dans le temps.
+- Trouvé en relisant : en 2061-2080, le modèle (44 %) et le scénario (43 %) pèsent autant, et le texte disait « surtout du modèle ». Corrigé.
+- Trouvé en relisant : les nombres sous la barre de couleurs se touchaient quand une figure n'a qu'une carte. Corrigé.
 
 ### Étape 8.2, un dépôt propre
 - `python scripts/demo.py` : l'application avec les vrais résultats, sans clé, sans données et sans Internet. Moins de 1 Mo.

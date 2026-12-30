@@ -1,4 +1,4 @@
-"""Le Superviseur comprend-il les 12 demandes de evaluation/demandes_test.yaml ?
+"""Le Superviseur comprend-il les 15 demandes de evaluation/demandes_test.yaml ?
 
 python scripts/tester_demandes.py              avec Gemini. Les réponses sont gardées pour les tests
 python scripts/tester_demandes.py --sans-llm   avec les règles par mots-clés, pour comparer
@@ -25,7 +25,7 @@ from src.llm.client import DOSSIER_CACHE, ERREURS_LLM, Budget, ClientLLM
 from src.llm.enregistrement import EnregistrerFournisseur
 from src.llm.fournisseur import FournisseurIndisponible, fournisseur_reel
 
-MINIMUM = 10
+MINIMUM = 13
 
 
 def ecarts(plan: Plan, attendu: dict) -> list[str]:

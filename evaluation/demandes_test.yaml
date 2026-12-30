@@ -25,5 +25,11 @@
   attendu: {hors_perimetre: false, zones: [souss_massa], variables: [pr], periodes: ["2041-2060"]}
 - demande: "Compare la pluie et la chaleur à Tanger et à Laâyoune à la fin du siècle."
   attendu: {hors_perimetre: false, zones: [rif_nord, sud_saharien], variables: [tasmax, pr], periodes: ["2081-2100"]}
+- demande: "Fera-t-il plus chaud à Agadir en 2030 ?"
+  attendu: {hors_perimetre: false, zones: [souss_massa], variables: [tasmax], periodes: ["2021-2040"]}
+- demande: "Comment va changer la pluie à Oujda entre 2030 et 2080 ?"
+  attendu: {hors_perimetre: false, zones: [oriental], variables: [pr], periodes: ["2021-2040", "2041-2060", "2061-2080"]}
+- demande: "Y aura-t-il plus de canicules à Tanger en 2070 ?"
+  attendu: {hors_perimetre: false, zones: [rif_nord], variables: [tasmax], periodes: ["2061-2080"]}
 - demande: "Comment va évoluer la pluie à Fès vers 2050 ?"
   attendu: {hors_perimetre: true}          # ville marocaine, mais hors des six zones

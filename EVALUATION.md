@@ -27,6 +27,7 @@ Une ligne par étape.
 | 7.3 | oui, sous Windows | `python scripts/pannes.py` | 6 pannes gérées sur 6 : 3 réparées, 3 signalées dans le PDF ; vraies données intactes, 761 tests | 3 défauts trouvés et corrigés |
 | 8.1 | oui, sous Windows | `python scripts/experiences.py` | 3 séries, 163 requêtes ; 1670 nombres conformes sur 1670 dans 27 rapports, 830 tests | trois demandes seulement ; un nom de zone abîmé, corrigé |
 | 8.2 | oui, sous Windows | `python scripts/verifier_etape.py 8.2` | aucune clé dans 29 commits ; démonstration rejouée sans clé ni données dans une copie neuve, 843 tests | sans clé, une question nouvelle est écrite par les règles |
+| 9.1 | oui, sous Windows | `python scripts/verifier_etape.py 9.1` | quatre périodes : 8 064 changements, les 4 032 anciens identiques ; 2 PDF conformes sur 2, 882 tests | les expériences de l'étape 8.1 datent de la version à deux périodes |
 
 ## 2. Qualité du downscaling (étapes 3.2 et 6.1)
 
@@ -64,6 +65,30 @@ Seuils gelés le : 26 décembre 2026, sans aucun ajustement depuis le 24 décemb
 
 Référence : `evaluation/changements_reference.csv`, 4 032 changements (7 modèles, 3 méthodes, 8 indicateurs, 6 zones, 2 périodes, 2 scénarios). Le calcul complet est refait sous Windows et comparé, écart permis 0,1. Résultat du 26 décembre, sous Windows : 4 032 valeurs identiques à 0,01 près, plus grand écart 0,00.
 
+### Quatre périodes au lieu de deux (étape 9.1), 30 décembre
+
+2021-2040 et 2061-2080 sont ajoutées : 8 064 changements. Les 4 032 changements des deux anciennes périodes sont **exactement** les mêmes : 0 différence. Le calcul refait sous Windows donne les mêmes 8 064 valeurs à 0,01 près, plus grand écart 0,00.
+
+La barrière du signal garde le pire de tous les futurs. Avec huit futurs au lieu de quatre, elle bouge un peu pour la pluie, et les méthodes retenues restent les mêmes : QDM pour les deux variables.
+
+| Variable | Méthode | Écart de signal, 4 futurs | Écart de signal, 8 futurs | Barrière |
+|---|---|---|---|---|
+| `tasmax` | EQM | 0,45 °C | 0,45 °C | **refusé** |
+| `tasmax` | QDM | 0,00 °C | 0,00 °C | OK |
+| `tasmax` | BCSD | 0,03 °C | 0,03 °C | OK |
+| `pr` | EQM | 8,06 points | 8,13 points | OK |
+| `pr` | QDM | 4,77 points | 4,77 points | OK |
+| `pr` | BCSD | 11,30 points | 11,74 points | **refusé** |
+
+Température maximale moyenne, médiane des cinq modèles, la plus petite et la plus grande des six zones :
+
+| Scénario | 2021-2040 | 2041-2060 | 2061-2080 | 2081-2100 |
+|---|---|---|---|---|
+| SSP2-4.5 | +0,9 à +1,6 °C | +1,6 à +2,4 °C | +2,0 à +2,7 °C | +2,3 à +3,1 °C |
+| SSP5-8.5 | +1,0 à +1,4 °C | +1,8 à +2,6 °C | +2,8 à +4,0 °C | +4,4 à +5,6 °C |
+
+Avant 2040, les deux scénarios donnent presque la même chaleur. Ils se séparent surtout après 2060.
+
 ### D'où viennent les différences (étape 6.2)
 
 Cinq modèles, deux scénarios, trois méthodes. Moyenne sur les six zones et les quatre indicateurs de chaque variable. Commande : `python scripts/tester_evaluateur.py --sans-llm`.
@@ -76,6 +101,17 @@ Cinq modèles, deux scénarios, trois méthodes. Moyenne sur les six zones et le
 | `pr` | 2081-2100 | 57 % | 11 % | 12 % | 20 % | modèle | modèle, 57 % |
 
 Solidité des 192 faits : 151 solides, 21 moyens, 20 fragiles.
+
+Ajout du 30 décembre, les deux nouvelles périodes :
+
+| Variable | Période | Modèle | Scénario | Méthode | Combinaisons | Source principale | Sans EQM |
+|---|---|---|---|---|---|---|---|
+| `tasmax` | 2021-2040 | 74 % | 2 % | 8 % | 16 % | modèle | modèle, 84 % |
+| `tasmax` | 2061-2080 | 44 % | 43 % | 7 % | 6 % | modèle et scénario, presque égaux | presque égaux, 48 % et 48 % |
+| `pr` | 2021-2040 | 52 % | 6 % | 8 % | 34 % | modèle | modèle, 51 % |
+| `pr` | 2061-2080 | 69 % | 7 % | 9 % | 15 % | modèle | modèle, 67 % |
+
+Pour la chaleur, le poids du scénario passe de 2 % en 2021-2040 à 65 % en 2081-2100. Solidité des 384 faits : 290 solides, 52 moyens, 42 fragiles. La période la plus proche a le plus de faits non solides (33 sur 96) : le changement y est encore petit.
 
 ### Essais exploratoires, 24 décembre
 
@@ -98,6 +134,8 @@ Ce ne sont pas des résultats : 352 points, un seul modèle (IPSL-CM6A-LR), sans
 E2 a deux versions : un prompt sans données, puis un prompt avec les bons résultats déjà calculés. E5 retire : les contrôles du texte, la boucle de méthode, la règle de diversité, les étiquettes.
 
 ### Résultats, 27 décembre 2026, sous Windows
+
+> Mesurés avec la version 1.0, qui avait deux périodes : 2041-2060 et 2081-2100.
 
 Trois demandes, trois séries, 163 requêtes, 14 minutes, `gemini-3.5-flash-lite`.
 
@@ -162,6 +200,8 @@ Limites : un nombre arrondi à l'entier, comme « 2 à 3 °C », peut être conf
 La diversité compte quand même. Avec le seul groupe sans modèle très sensible, la température maximale en 2081-2100 sous SSP5-8.5 augmenterait de 4,5 °C au lieu de 4,9 °C, et l'intervalle serait de 0,7 °C au lieu de 2,4 °C : l'incertitude serait cachée.
 
 ### Comprendre la demande, 12 demandes (étape 4.1)
+
+> Le jeu a 15 demandes depuis l'étape 9.1. Mesuré le 30 décembre 2026 sous Windows, une seule série : Gemini puis contrôle par le code, **15 sur 15**, aucun hors-sujet accepté, aucun plan corrigé par le code. Règles par mots-clés : 12 sur 15, et 1 hors-sujet accepté. Le tableau ci-dessous est celui des 12 premières demandes.
 
 | Mesure | Règles par mots-clés | Gemini, puis contrôle par le code |
 |---|:-:|:-:|

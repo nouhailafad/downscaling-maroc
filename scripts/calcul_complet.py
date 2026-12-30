@@ -170,7 +170,7 @@ def main() -> int:
         print("[ERREUR] Une méthode manque dans la comparaison. Pour BCSD : python scripts/installer_bcsd.py")
         return 1
 
-    executer_taches("Indicateurs du passé et des quatre futurs", [(f"{m} {v} {k}", lambda m=m, v=v, k=k: calculer_indices(m, v, k, etendue="zones"))
+    executer_taches("Indicateurs du passé et de tous les futurs", [(f"{m} {v} {k}", lambda m=m, v=v, k=k: calculer_indices(m, v, k, etendue="zones"))
                                                                   for m in tous for v in c["variables"] for k in METHODES])
     print("\nDOUBLE CONTRÔLE")
     conforme = comparer(tous_les_changements(tous))

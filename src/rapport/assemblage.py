@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from src.agents.contrats import Fait, variable_de
 from src.agents.etat import Etat
 from src.config import charger_config
+from src.periodes import futurs
 from src.rapport.faits import ESPACE, SCENARIOS, _nombre, _unite, remplacer_etiquettes
 from src.rapport.limites import LIMITES, UN_SEUL_MODELE
 from src.rapport.methode import _LETTRES, NOMS_VARIABLES, _liste, references, texte_methode
@@ -20,12 +21,16 @@ from src.science.incertitude import en_pourcents
 from src.science.indices import NOMS
 
 ORDRE = ("resume", "temperature", "pluie", "incertitude")
+COLONNES_MAX = 4
 DEMANDE_LONGUE = 3                                       # au-delà, le titre ne cite plus les zones
 
 
 @dataclass
 class Tableau:
-    """Les valeurs d'une variable : une ligne par indicateur, zone par zone, une colonne par période et scénario."""
+    """Les valeurs d'une variable : une ligne par indicateur, zone par zone, une colonne par période et scénario.
+
+    Une page n'a la place que pour quatre colonnes : avec plus de périodes, une variable a plusieurs tableaux.
+    """
 
     variable: str
     colonnes: list[tuple[str, str]]                      # (période, scénario)
@@ -71,16 +76,19 @@ def _tableaux(faits: list[Fait]) -> list[Tableau]:
     noms, sortie = charger_config()["zones"], []
     for v in dict.fromkeys(variable_de(f.indicateur) for f in faits):
         siens = {(f.zone, f.indicateur, f.periode, f.scenario): f for f in faits if variable_de(f.indicateur) == v}
-        futurs = sorted({(k[2], k[3]) for k in siens})
-        zones = []
-        for z in dict.fromkeys(k[0] for k in siens):
-            lignes = []
-            for i in dict.fromkeys(k[1] for k in siens if k[0] == z):
-                cases = [siens.get((z, i, p, s)) for p, s in futurs]
-                unite = next(f.unite for f in cases if f)
-                lignes.append((f"{NOMS[i]} ({unite})", *(_cellule(f) if f else "-" for f in cases)))
-            zones.append((noms[z]["nom"], lignes))
-        sortie.append(Tableau(v, [(p, SCENARIOS[s]) for p, s in futurs], zones))
+        periodes, scenarios = sorted({k[2] for k in siens}), sorted({k[3] for k in siens})
+        pas = max(1, COLONNES_MAX // len(scenarios))                       # les scénarios d'une période restent côte à côte
+        for debut in range(0, len(periodes), pas):
+            futurs = [(p, s) for p in periodes[debut:debut + pas] for s in scenarios if any(k[2:] == (p, s) for k in siens)]
+            zones = []
+            for z in dict.fromkeys(k[0] for k in siens):
+                lignes = []
+                for i in dict.fromkeys(k[1] for k in siens if k[0] == z):
+                    cases = [siens.get((z, i, p, s)) for p, s in futurs]
+                    unite = next(f.unite for f in cases if f)
+                    lignes.append((f"{NOMS[i]} ({unite})", *(_cellule(f) if f else "-" for f in cases)))
+                zones.append((noms[z]["nom"], lignes))
+            sortie.append(Tableau(v, [(p, SCENARIOS[s]) for p, s in futurs], zones))
     return sortie
 
 
@@ -112,11 +120,19 @@ def _sources(incertitude: list[dict]) -> tuple[list[tuple[str, ...]], str]:
     return lignes, note
 
 
+def _quand(periodes: list[str]) -> str:
+    """« 2041-2060 et 2081-2100 », ou « de 2021 à 2100 » quand au moins trois périodes se suivent."""
+    tri = [p for p in futurs() if p in periodes]
+    rangs = [list(futurs()).index(p) for p in tri]
+    suivies = len(tri) > 2 and rangs[-1] - rangs[0] == len(tri) - 1
+    return f"de {futurs()[tri[0]][0]} à {futurs()[tri[-1]][1]}" if suivies else _liste(periodes)
+
+
 def _titre(etat: Etat) -> tuple[str, str]:
     plan, zones = etat["plan"], charger_config()["zones"]
     ou = _liste([zones[z]["nom"] for z in plan["zones"]]) if len(plan["zones"]) <= DEMANDE_LONGUE else f"{_LETTRES[len(plan['zones'])]} régions du Maroc"
     quoi = _liste([{"tasmax": "température maximale", "pr": "précipitations"}[v] for v in plan["variables"]])
-    return f"Projections climatiques : {ou}", f"{quoi[0].upper()}{quoi[1:]}, {_liste(plan['periodes'])}, par rapport à {charger_config()['periodes']['passe'][0]}-{charger_config()['periodes']['passe'][1]}"
+    return f"Projections climatiques : {ou}", f"{quoi[0].upper()}{quoi[1:]}, {_quand(plan['periodes'])}, par rapport à {charger_config()['periodes']['passe'][0]}-{charger_config()['periodes']['passe'][1]}"
 
 
 def _corrections(etat: Etat) -> list[tuple[str, ...]]:

@@ -13,9 +13,8 @@ from src.agents.superviseur import FIN, Services, planifier, router, traiter_imp
 from src.config import RACINE, charger_config
 from src.journal import Journal
 from src.llm.client import Budget, ClientLLM
-from src.llm.enregistrement import FauxFournisseur, RejouerFournisseur, nom_enregistrement
+from src.llm.enregistrement import FauxFournisseur
 from src.llm.fournisseur import FournisseurIndisponible
-from src.llm.prompts import remplir
 
 CAS = yaml.safe_load((RACINE / "evaluation" / "demandes_test.yaml").read_text(encoding="utf-8"))
 PLAN = {"hors_perimetre": False, "raison_hors_perimetre": "", "zones": ["souss_massa"], "variables": ["tasmax", "pr"],
@@ -67,9 +66,14 @@ def test_zones_citees(texte, zones):
     assert demandes.zones_citees(texte) == zones
 
 
+QUATRE = ["2021-2040", "2041-2060", "2061-2080", "2081-2100"]
+
+
 @pytest.mark.parametrize("texte, periodes", [
-    ("vers 2050", ["2041-2060"]), ("en 2100", ["2081-2100"]), ("2050 et 2090", ["2041-2060", "2081-2100"]),
-    ("fin de siècle", ["2081-2100"]), ("", ["2041-2060", "2081-2100"]), ("en 2030 et en 2050", ["2041-2060"]), ("d'ici 2100", ["2081-2100"]),
+    ("vers 2050", ["2041-2060"]), ("en 2100", ["2081-2100"]), ("2050 et 2090", ["2041-2060", "2081-2100"]), ("fin de siècle", ["2081-2100"]), ("", QUATRE),
+    ("en 2030 et en 2050", ["2021-2040", "2041-2060"]), ("d'ici 2100", ["2081-2100"]), ("en 2070", ["2061-2080"]), ("dans les prochaines années", ["2021-2040"]),
+    ("entre 2030 et 2080", QUATRE[:3]), ("de 2041 à 2100", QUATRE[1:]), ("2030-2050", QUATRE[:2]), ("en 2081-2100", ["2081-2100"]), ("au milieu du siècle", ["2041-2060"]),
+    ("en 2015 et en 2030", ["2021-2040"]), ("entre 2000 et 2050", QUATRE[:2]),
 ])
 def test_periodes_par_regles(texte, periodes):
     assert demandes.plan_par_regles(f"La chaleur à Agadir {texte}").periodes == periodes
@@ -81,22 +85,37 @@ def test_regles_une_ville_dedans_et_une_dehors():
 
 
 @pytest.mark.parametrize("texte, annees", [
-    ("La chaleur à Agadir en 2030", "2030"), ("La pluie à Oujda en 2070", "2070"), ("Le climat du Maroc en 2015", "2015"), ("La pluie au Maroc en 2150", "2150"),
-    ("La chaleur à Agadir dans 10 ans", str(datetime.date.today().year + 10)), ("La chaleur à Agadir dans les prochaines années", "prochaines annees"),
-    ("كيف ستكون الحرارة في أكادير سنة 2030", "2030"),
+    ("Le climat du Maroc en 2015", "2015"), ("La chaleur à Agadir en 2020", "2020"), ("La pluie au Maroc en 2150", "2150"),
+    ("La chaleur à Agadir dans 90 ans", str(datetime.date.today().year + 90)), ("كيف كانت الحرارة في أكادير سنة 2018", "2018"),
 ])
 def test_annee_sans_donnees_refusee_sans_appel(texte, annees):
-    """Entre 2015 et 2040, puis entre 2061 et 2080, il n'y a pas de données : le système le dit et propose les bonnes périodes."""
+    """Avant 2021 et après 2100, il n'y a pas de période étudiée : le système le dit et propose les bonnes."""
     c = client()
     p, _ = planifier(texte, c)
-    assert p.hors_perimetre and annees in p.raison_hors_perimetre and "2041-2060 et 2081-2100" in p.raison_hors_perimetre and c.budget.utilises == 0
+    assert p.hors_perimetre and annees in p.raison_hors_perimetre and "2021-2040, 2041-2060, 2061-2080 et 2081-2100" in p.raison_hors_perimetre and c.budget.utilises == 0
 
 
 def test_annee_sans_donnees_a_cote_d_une_annee_valable():
     """Le modèle de langage avait pris une autre période : le code la corrige, et le dit."""
-    p, corrections = planifier("Chaleur et pluie à Agadir en 2030 et en 2050", client(PLAN))
-    assert p.periodes == ["2041-2060"] and "2030" in p.hypotheses[-1] and "2030" in corrections[0]
+    p, corrections = planifier("Chaleur et pluie à Agadir en 2015 et en 2050", client(PLAN))
+    assert p.periodes == ["2041-2060"] and "2015" in p.hypotheses[-1] and "2015" in corrections[0]
     assert not demandes.annees_non_couvertes("La chaleur vers 2050 et en fin de siècle, au-dessus de 35 °C, sous SSP5-8.5")[0]
+
+
+@pytest.mark.parametrize("texte, recu, attendu", [
+    ("en 2030", ["2041-2060"], ["2021-2040"]), ("en 2050 et en 2070", ["2041-2060"], ["2041-2060", "2061-2080"]),
+    ("vers 2050, puis plus tard", ["2041-2060", "2081-2100"], ["2041-2060", "2081-2100"]), ("", ["2041-2060"], ["2041-2060"]),
+])
+def test_periode_fausse_ou_oubliee_corrigee_par_le_code(texte, recu, attendu):
+    """L'année écrite dans la demande décide. Le modèle de langage peut ajouter une période, pas en changer."""
+    p, corrections = planifier(f"Chaleur et pluie à Agadir {texte}", client({**PLAN, "periodes": recu}))
+    assert p.periodes == attendu and bool(corrections) == (recu != attendu)
+
+
+def test_sans_periode_proche_bientot_est_refuse(monkeypatch):
+    c = {**charger_config(), "periodes": {"passe": [1981, 2014], "futurs": {"2041-2060": [2041, 2060]}}}
+    monkeypatch.setattr("src.periodes.charger_config", lambda: c)
+    assert demandes.annees_non_couvertes("La chaleur bientôt") == (["« bientot »"], False)
 
 
 def test_ville_oubliee_par_le_llm_ajoutee_par_le_code():
@@ -132,23 +151,22 @@ def test_la_demande_ne_peut_pas_fermer_la_balise():
 
 def test_vraies_reponses_enregistrees():
     """Les réponses de Gemini gardées sur le disque : contrat respecté, aucun hors-sujet accepté."""
-    dossier, rejouees = RACINE / "tests" / "enregistrements", 0
-    c = ClientLLM(RejouerFournisseur(dossier), Budget(99), None)
-    resume = "8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2041-2060', '2081-2100']"
-    for cas in CAS:
-        texte = remplir("superviseur_utilisateur", demande=cas["demande"], resume_manifeste=resume)
-        if (dossier / nom_enregistrement("superviseur", texte)).exists():
-            plan, alertes = planifier(cas["demande"], c)
+    cas_connus, rejouees = {c["demande"]: c for c in CAS}, 0
+    for chemin in sorted((RACINE / "tests" / "enregistrements").glob("superviseur_*.json")):
+        d = json.loads(chemin.read_text(encoding="utf-8"))
+        demande = d["utilisateur"].split("Demande : ", 1)[1].split("\nDonnées disponibles", 1)[0]
+        if cas := cas_connus.get(demande):                # certaines ont été reçues quand il n'y avait que deux périodes : elles restent valables
+            plan, alertes = planifier(demande, ClientLLM(FauxFournisseur([d["reponse"]]), Budget(1), None))
             rejouees += 1
             assert not any("règles par défaut" in a for a in alertes), cas["demande"]
             assert plan.hors_perimetre or not cas["attendu"]["hors_perimetre"], cas["demande"]
     assert rejouees >= 2
 
 
-def test_les_12_demandes_sont_bien_ecrites():
+def test_les_demandes_sont_bien_ecrites():
     c = charger_config()
     permis = {"zones": zones_permises(), "variables": c["variables"], "scenarios": c["scenarios"], "periodes": list(c["periodes"]["futurs"])}
-    assert len(CAS) == 12 and sum(x["attendu"]["hors_perimetre"] for x in CAS) == 5
+    assert len(CAS) == 15 and sum(x["attendu"]["hors_perimetre"] for x in CAS) == 5
     for cas in CAS:
         for champ, valeurs in cas["attendu"].items():
             assert champ == "hors_perimetre" or set(valeurs) <= set(permis[champ])

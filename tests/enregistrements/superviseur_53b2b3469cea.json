@@ -1,0 +1,7 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "tokens": 1409,
+ "utilisateur": "<donnees>\nDemande : Est-ce qu'il va pleuvoir demain à Casablanca ?\nDonnées disponibles localement : 8 modèles, variables ['tasmax', 'pr'], scénarios ['ssp245', 'ssp585'], périodes ['2021-2040', '2041-2060', '2061-2080', '2081-2100']\n</donnees>\nProduis le plan.",
+ "reponse": "{\"hors_perimetre\": true, \"raison_hors_perimetre\": \"La demande concerne une prévision météo à court terme (\\\"demain\\\"), ce qui est hors périmètre pour les projections climatiques pluriannuelles.\", \"zones\": [\"casablanca_settat\"], \"variables\": [\"pr\"], \"scenarios\": [\"ssp245\", \"ssp585\"], \"periodes\": [], \"indicateurs\": [], \"etapes\": [\"collecter\", \"corriger\", \"evaluer\", \"rediger\", \"verifier\"], \"hypotheses\": [\"Demande de prévision météo journalière.\"], \"justification\": \"Casablanca fait partie de la zone casablanca_settat. La demande mentionne la pluie (\\\"pleuvoir\\\"), mais l'échelle temporelle (\\\"demain\\\") relève de la météo et non du climat, rendant la requête hors périmètre.\"}"
+}

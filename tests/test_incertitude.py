@@ -109,9 +109,9 @@ def test_petit_fichier_relu_puis_repare(monkeypatch, tmp_path):
     appels = []
     monkeypatch.setattr(indices, "_chemin", lambda nom, cle: tmp_path / f"{nom}.nc")
     monkeypatch.setattr(indices, "_cle", lambda *a: "c")
-    monkeypatch.setattr(indices, "calculer_indices", lambda *a, **k: appels.append(a) or {n: None for n in ("passe", *(f"{s}_{p}" for s in ("ssp245", "ssp585") for p in ("2041_2060", "2081_2100")))})
+    monkeypatch.setattr(indices, "calculer_indices", lambda *a, **k: appels.append(a) or {n: None for n in ("passe", *(f"{s}_{p}" for s in ("ssp245", "ssp585") for p in ("2021_2040", "2041_2060", "2061_2080", "2081_2100")))})
     monkeypatch.setattr(indices, "changement", lambda p, f, code, zone, *a: indices.Changement(code, zone, 1, 3, 2.0, "°C"))
     a = indices.changements_par_zone("X", "tasmax", "QDM")
-    assert indices.changements_par_zone("X", "tasmax", "QDM") == a and len(a) == 4 * 6 * 2 * 2 and len(appels) == 1
+    assert indices.changements_par_zone("X", "tasmax", "QDM") == a and len(a) == 4 * 6 * 4 * 2 and len(appels) == 1
     next(tmp_path.glob("*.json")).write_text("{abîmé", encoding="utf-8")
     assert indices.changements_par_zone("X", "tasmax", "QDM") == a and len(appels) == 2

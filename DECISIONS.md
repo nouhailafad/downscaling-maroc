@@ -102,6 +102,11 @@
 | D96 | Les réponses de Gemini aux trois exemples sont livrées, et relues avant de demander à Gemini | La démonstration marche sans clé et sans Internet, sur tout ordinateur | Un exemple ne change plus, sauf avec `--neuf` |
 | D97 | Le plan de travail et le modèle de fiche sont retirés du dépôt | Ils servaient à construire, pas à comprendre | Ils restent dans l'historique de Git |
 | D98 | L'historique entier est relu avant de montrer le dépôt | Une clé effacée d'un fichier reste dans les anciens commits | Une à trois minutes |
+| D99 | Quatre périodes futures de 20 ans, de 2021 à 2100. Remplace D4 et complète D53. Le protocole est gelé de nouveau, avant de voir les nouveaux résultats | « Et en 2030 ? » est une question normale, et il n'y a plus de trou entre 2060 et 2081 | 96 fichiers de plus, et un calcul complet deux fois plus long |
+| D100 | Le bruit ajouté à la pluie garde le même numéro pour les anciennes périodes | Les 4 032 anciens résultats doivent rester les mêmes au chiffre près | Une petite table dans `execution.py` |
+| D101 | Au-delà de deux périodes, le texte cite la plus proche et la plus lointaine ; les tableaux donnent toutes les périodes, quatre colonnes au plus | Citer les quatre ferait un texte deux fois plus long et répétitif | Un tableau de plus par variable |
+| D102 | Quand deux sources d'incertitude ont moins de 10 points d'écart, le rapport cite les deux | En 2061-2080, 44 % et 43 % : écrire « surtout du modèle » serait trompeur | |
+| D103 | Les années 2015-2020 sont téléchargées mais ne forment pas une période étudiée | Six ans, c'est trop court pour une moyenne de climat | Une question sur 2015 à 2020 est encore refusée |
 
 ## À décider
 

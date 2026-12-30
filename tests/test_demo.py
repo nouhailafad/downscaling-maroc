@@ -33,7 +33,7 @@ def en_demo(monkeypatch):
 # --- les résultats livrés
 
 def test_les_nombres_livres_sont_les_vrais(en_demo):
-    """4 032 changements : ceux de la démonstration sont ceux du calcul de référence, sans aucun recalcul."""
+    """8 064 changements : ceux de la démonstration sont ceux du calcul de référence, sans aucun recalcul."""
     assert mode_demo()
     t, n = lire_reference(), 0
     vrais = {(r.modele, r.methode, r.indicateur, r.zone, r.periode, r.scenario): (r.changement, r.unite) for r in t.itertuples()}
@@ -44,7 +44,7 @@ def test_les_nombres_livres_sont_les_vrais(en_demo):
                     vrai, unite = vrais[m, k, i, z, p, s]
                     assert abs(x - vrai) <= 0.0101 and u == unite
                     n += 1
-    assert n == len(vrais) == 4032
+    assert n == len(vrais) == 8064
 
 
 def test_les_scores_sont_livres(en_demo):

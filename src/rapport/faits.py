@@ -17,6 +17,7 @@ import numpy as np
 from src.agents.contrats import Fait, Plan, variable_de
 from src.agents.etat import Etat
 from src.config import charger_config
+from src.periodes import a_ecrire
 from src.science.incertitude import bilan_des_parts
 from src.science.indices import NOMS, changements_par_zone
 
@@ -262,7 +263,7 @@ def faits_par_theme(faits: list[Fait], section: str, maximum: int, premiers: tup
     """Les faits d'une section du rapport : « temperature », « pluie » ou « resume ».
 
     Un thème est un indicateur à une période, pour TOUTES les zones et tous les scénarios : le lecteur peut comparer les zones.
-    D'abord l'indicateur demandé, à la période la plus lointaine puis plus tôt ; ensuite les autres indicateurs, de la même façon.
+    D'abord l'indicateur demandé, à la période la plus lointaine puis à la plus proche ; ensuite les autres indicateurs, de la même façon.
     """
     variables = {"temperature": ("tasmax",), "pluie": ("pr",), "resume": ("tasmax", "pr")}[section]
     listes = []
@@ -270,7 +271,7 @@ def faits_par_theme(faits: list[Fait], section: str, maximum: int, premiers: tup
         siens = [f for f in faits if variable_de(f.indicateur) == v]
         presents = {f.indicateur for f in siens}
         codes = [i for i in dict.fromkeys([*premiers, *ORDRE[v]]) if i in presents]
-        periodes = sorted({f.periode for f in siens}, reverse=True)
+        periodes = a_ecrire([f.periode for f in siens])
         if section == "resume":
             ordre = [(i, periodes[0]) for i in codes[:2]]
         else:

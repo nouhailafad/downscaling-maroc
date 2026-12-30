@@ -1,0 +1,51 @@
+{
+ "agent": "superviseur",
+ "modele": "gemini-3.5-flash-lite",
+ "date": "2026-12-30",
+ "reponse": {
+  "hors_perimetre": false,
+  "raison_hors_perimetre": "",
+  "zones": [
+   "rif_nord",
+   "casablanca_settat",
+   "marrakech_haut_atlas",
+   "souss_massa",
+   "oriental",
+   "sud_saharien"
+  ],
+  "variables": [
+   "tasmax",
+   "pr"
+  ],
+  "scenarios": [
+   "ssp245",
+   "ssp585"
+  ],
+  "periodes": [
+   "2081-2100"
+  ],
+  "indicateurs": [
+   "TXmoy",
+   "TXx",
+   "TX35",
+   "VCJ",
+   "PRtot",
+   "R1",
+   "CDD",
+   "RX1"
+  ],
+  "etapes": [
+   "collecter",
+   "corriger",
+   "evaluer",
+   "rediger",
+   "verifier"
+  ],
+  "hypotheses": [
+   "Aucune zone spécifique n'est mentionnée : toutes les zones du Maroc sont étudiées.",
+   "Aucune variable spécifique n'est mentionnée : tasmax et pr sont incluses.",
+   "Aucun scénario spécifique n'est mentionné : les deux scénarios sont inclus."
+  ],
+  "justification": "La demande porte sur l'ensemble du Maroc en fin de siècle (2081-2100) pour le climat général."
+ }
+}

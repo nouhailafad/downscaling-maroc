@@ -86,7 +86,7 @@ def mesurer_erreurs(corrige: xr.DataArray, vrai: xr.DataArray, variable: str) ->
 
 
 def _signal(modele: str, variable: str, methode: str, reglages: dict) -> tuple[float, float]:
-    """(pire déformation du changement parmi les quatre futurs, maximum atteint). Apprentissage sur tout le passé."""
+    """(pire déformation du changement parmi tous les futurs, maximum atteint). Apprentissage sur tout le passé."""
     brut = executer(modele, variable, REFERENCE, cache=False)
     r = brut if methode == REFERENCE else executer(modele, variable, methode, reglages)
     pire = max(ecart_signal(brut.passe, brut.futurs[f], r.passe, r.futurs[f], variable) for f in brut.futurs)
