@@ -2,7 +2,7 @@
 
 ## Où on en est
 
-- **Étape en cours :** aucune
+- **Étape en cours :** 9.2, animations et transitions, à vérifier sous Windows
 - **Dernière étape validée :** 9.1, quatre périodes de 2021 à 2100
 - **Problèmes ouverts :** aucun. La pluie impossible est réglée à l'étape 3.1 ; la pluie passe les barrières de l'étape 3.2
 
@@ -52,10 +52,18 @@
 | 8.4 | Diapositives et jury | à faire |  |  | |
 | 8.5 | MCP, bonus | à faire |  |  | |
 | 9.1 | Quatre périodes, de 2021 à 2100 | validée | 2026-12-30 | 890 réussis | vérifiée sous Windows : 8 064 valeurs identiques ; Gemini : 15 demandes sur 15, 2 rapports conformes sur 2 ; expériences refaites |
+| 9.2 | Animations et transitions | livrée | 2026-12-30 | 939 réussis | essayée sous Linux dans Chrome ; à vérifier sous Windows |
 
 ## Journal
 
 Le plus récent en haut.
+
+### Étape 9.2, animations et transitions
+- Même page, mêmes couleurs, même disposition : les images avant et après sont comparées. Seule différence, 5 pixels dans l'espacement du grand nombre.
+- La Terre reste dans la page : elle recule quand une étude s'ouvre et revient avec l'accueil.
+- Pendant une étude, seule la nouvelle étape entre. La lumière sous l'étape en cours continue sans saut, même si la page est redessinée chaque seconde.
+- Quand on change un choix dans les résultats, les chiffres roulent depuis l'ancien nombre, les barres glissent et la carte se fond dans la suivante.
+- Tout s'arrête si l'ordinateur demande moins d'animations.
 
 ### Plusieurs clés Gemini, après l'étape 9.1
 - `GEMINI_API_KEY`, `GEMINI_API_KEY_2`, `GEMINI_API_KEY_3`... : la suivante prend la suite dans la même demande quand une clé est pleine, épuisée ou refusée.

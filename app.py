@@ -13,6 +13,7 @@ from src.journal import masquer, valeurs_secretes
 
 st.set_page_config(page_title=style.NOM, layout="wide", initial_sidebar_state="collapsed")
 style.appliquer()
+style.terre()
 try:
     if identifiant := st.query_params.get("execution"):
         suivi.afficher(identifiant)

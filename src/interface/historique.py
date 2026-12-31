@@ -23,6 +23,11 @@ def lignes(etudes: list[dict]) -> str:
 
 def afficher() -> None:
     style.barre()
+    with st.container(key="page"):
+        _contenu()
+
+
+def _contenu() -> None:
     style.bloc('<h1 class="question">Études précédentes</h1>')
     etudes = lanceur.historique()
     if not etudes:

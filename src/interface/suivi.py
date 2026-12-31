@@ -10,6 +10,7 @@ from src.agents import lanceur
 from src.agents.lancement import ReponseImpossible
 from src.config import charger_config
 from src.interface import rapport, recit, resultats, style
+from src.interface.mouvement import TOUR_S
 
 SITUATIONS = {"en_cours": "Étude en cours", "attente": "Brouillon prêt, à valider", "publie": "Rapport publié", "refuse": "Rapport refusé", "hors_perimetre": "Question hors du cadre de l'étude",
               "arrete": "Étude arrêtée", "erreur": "Étude arrêtée par une erreur", "interrompue": "Étude interrompue"}
@@ -18,14 +19,15 @@ UNITES_SIGNAL = {"tasmax": "°C", "pr": "points"}
 
 # ---------------------------------------------------------------- le déroulement
 
-def _ligne(classe: str, heure: str, nom: str, texte: str, detail: str = "") -> str:
-    return (f'<tr class="{classe}"><td class="h">{escape(heure)}</td><td class="a">{escape(nom)}</td>'
+def _ligne(classe: str, heure: str, nom: str, texte: str, detail: str = "", mouvement: str = "") -> str:
+    return (f'<tr class="{classe}"{f" style={chr(34)}{mouvement}{chr(34)}" if mouvement else ""}><td class="h">{escape(heure)}</td><td class="a">{escape(nom)}</td>'
             f"<td>{style.texte(texte)}{f'<small>{escape(detail)}</small>' if detail else ''}</td></tr>")
 
 
-def deroulement(info: dict) -> str:
+def deroulement(info: dict, vues: int | None = None) -> str:
+    """`vues` : le nombre d'étapes déjà à l'écran. Les suivantes entrent, les autres ne bougent pas."""
     plan, passages, lignes = info["etat"].get("plan"), Counter(), []
-    for e in info["etapes"]:
+    for k, e in enumerate(info["etapes"]):
         nom = recit.NOMS.get(e["agent"], e["agent"])
         if e["type"] == "etape":
             passages[e["agent"]] += 1
@@ -36,9 +38,11 @@ def deroulement(info: dict) -> str:
             detail.append("calcul, sans modèle de langage")
         elif demandes := recit.appels(e):
             detail.append(demandes)
-        lignes.append(_ligne(e["type"], recit.duree(e["a_s"]), nom, recit.raconter(e, plan, passages[e["agent"]]), ", ".join(detail)))
+        neuve = vues is not None and k >= vues
+        lignes.append(_ligne(e["type"] + " neuf" * neuve, recit.duree(e["a_s"]), nom, recit.raconter(e, plan, passages[e["agent"]]), ", ".join(detail), f"--i:{k - vues}" if neuve else ""))
     if a := info["actuelle"]:
-        lignes.append(_ligne("actuel", "", recit.NOMS[a["agent"]], f"{recit.AU_TRAVAIL[a['agent']][0].upper()}{recit.AU_TRAVAIL[a['agent']][1:]}", f"depuis {recit.duree(a['depuis_s'])}"))
+        lignes.append(_ligne("actuel", "", recit.NOMS[a["agent"]], f"{recit.AU_TRAVAIL[a['agent']][0].upper()}{recit.AU_TRAVAIL[a['agent']][1:]}", f"depuis {recit.duree(a['depuis_s'])}",
+                             f"--t:-{a['depuis_s'] % TOUR_S:.2f}s"))                   # la lumière continue là où elle était avant le nouveau dessin
     if info["situation"] == "attente":
         lignes.append(_ligne("actuel", "", recit.NOMS["approbation"], "Attend ta réponse", "approuver, corriger ou refuser"))
     lignes += [_ligne("futur", "", recit.NOMS[a], "") for a in recit.a_venir(info["etapes"], info["actuelle"], info["situation"])]
@@ -90,17 +94,18 @@ def _methodes(choix: dict, scores: dict) -> str:
     return html
 
 
-def decisions(info: dict) -> str:
-    e, html = info["etat"], ""
+def decisions(info: dict) -> list[str]:
+    """Un bloc par décision : quand une décision arrive, les autres ne sont pas redessinées."""
+    e, blocs = info["etat"], []
     if (plan := e.get("plan")) and not plan["hors_perimetre"]:
-        html += _plan(plan)
+        blocs.append(_plan(plan))
     if e.get("alertes"):
-        html += style.titre("Alertes") + "".join(style.avis(a) for a in recit.regrouper_alertes(e["alertes"]))
+        blocs.append(style.titre("Alertes") + "".join(style.avis(a) for a in recit.regrouper_alertes(e["alertes"])))
     if e.get("selection"):
-        html += _modeles(e["selection"])
+        blocs.append(_modeles(e["selection"]))
     if e.get("choix_methodes"):
-        html += _methodes(e["choix_methodes"], e.get("scores") or {})
-    return html
+        blocs.append(_methodes(e["choix_methodes"], e.get("scores") or {}))
+    return blocs
 
 
 # ---------------------------------------------------------------- la page
@@ -128,14 +133,19 @@ def _contenu(info: dict) -> None:
 
 
 def _travail(info: dict) -> None:
-    if html := decisions(info):
+    cle, vues = f"vues_{info['id']}", None
+    if info["en_cours"]:                                 # seulement en direct : une étude finie s'affiche d'un coup
+        vues = st.session_state.get(cle, len(info["etapes"]))
+        st.session_state[cle] = len(info["etapes"])
+    if blocs := decisions(info):
         gauche, droite = st.columns([1, 1.05], gap="large")
         with gauche:
-            style.bloc(deroulement(info))
-        with droite:
-            style.bloc(html)
+            style.bloc(deroulement(info, vues))
+        with droite, st.container(key="decisions_vives" if info["en_cours"] else "decisions", gap=None):
+            for html in blocs:
+                style.bloc(html)
     else:
-        style.bloc(deroulement(info))
+        style.bloc(deroulement(info, vues))
 
 
 def _reprendre(identifiant: str) -> None:
@@ -165,7 +175,8 @@ def afficher(identifiant: str) -> None:
     except ReponseImpossible as e:
         style.bloc(f'<h1 class="question">Étude introuvable</h1>{style.avis(str(e))}')
         return
-    if info["en_cours"]:
-        _vivant(identifiant)
-    else:
-        _contenu(info)
+    with st.container(key="page"):
+        if info["en_cours"]:
+            _vivant(identifiant)
+        else:
+            _contenu(info)

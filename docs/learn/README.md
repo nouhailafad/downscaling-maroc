@@ -38,4 +38,5 @@ Une fiche par étape, à lire **avant** le commit : il faut pouvoir expliquer l'
 | 8.1 | `phase-8/etape-8.1.md` | `ar/phase-8/etape-8.1.md` | expérience comparative, retrait d'élément, instrument de mesure, relecteur à l'aveugle |
 | 8.2 | `phase-8/etape-8.2.md` | `ar/phase-8/etape-8.2.md` | reproductible, clone, historique Git, secret, étiquette de version |
 | 9.1 | `phase-9/etape-9.1.md` | `ar/phase-9/etape-9.1.md` | période de climat, raccord, non-régression, graine, sources presque égales |
+| 9.2 | `phase-9/etape-9.2.md` | `ar/phase-9/etape-9.2.md` | transition, image clé, page redessinée, mouvement réduit |
 

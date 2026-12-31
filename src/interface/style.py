@@ -10,6 +10,7 @@ from html import escape
 
 import streamlit as st
 
+from src.interface import mouvement
 from src.rapport.style import ACCENT, GRIS, NOIR
 
 NOM = "Climat Maroc"
@@ -123,13 +124,13 @@ button:focus-visible, a:focus-visible, [role="tab"]:focus-visible {{ outline: 2p
 [data-testid="stWidgetLabel"] p {{ color: {DOUX}; }}
 
 /* l'accueil */
-.terre {{ position: fixed; z-index: 0; width: 80vw; aspect-ratio: 1; left: 35vw; top: 1vw; background: url("/app/static/terre.jpg") center / contain no-repeat; pointer-events: none; animation: poser 1.6s cubic-bezier(.22,1,.36,1) both; }}
+.terre {{ position: fixed; z-index: 0; width: 80vw; aspect-ratio: 1; left: 35vw; top: 1vw; background: url("/app/static/terre.jpg") center / contain no-repeat; pointer-events: none; }}
 .voile {{ position: fixed; inset: 0; z-index: 0; background: linear-gradient(rgba(0,0,0,.82), transparent 9.5rem), linear-gradient(90deg, {FOND} 22%, rgba(0,0,0,.66) 42%, transparent 62%); pointer-events: none; }}
 .ici {{ position: absolute; left: 52.3%; top: 46.1%; width: 1.35rem; height: 1.35rem; margin: -.68rem 0 0 -.68rem; border: 2px solid {ENCRE}; border-radius: 50%; box-shadow: 0 0 0 .35rem rgba(255,255,255,.2); }}
 .ici span {{ position: absolute; left: 2.1rem; top: -.2rem; font-size: 1rem; font-weight: 500; text-shadow: 0 1px 10px {NOIR}; }}
 .st-key-accueil {{ position: relative; z-index: 1; max-width: 46rem; }}
-h1.accroche {{ font-size: clamp(2.7rem, 6.1vw, 5.6rem); line-height: .99; font-weight: 400; letter-spacing: -.045em; color: {ENCRE}; margin: clamp(.4rem, 5vh, 3.6rem) 0 1.2rem; padding: 0; animation: monter .9s .1s cubic-bezier(.22,1,.36,1) both; }}
-.st-key-accueil .chapeau {{ max-width: 27em; margin-bottom: 1.2rem; animation: monter .9s .22s cubic-bezier(.22,1,.36,1) both; }}
+h1.accroche {{ font-size: clamp(2.7rem, 6.1vw, 5.6rem); line-height: .99; font-weight: 400; letter-spacing: -.045em; color: {ENCRE}; margin: clamp(.4rem, 5vh, 3.6rem) 0 1.2rem; padding: 0; }}
+.st-key-accueil .chapeau {{ max-width: 27em; margin-bottom: 1.2rem; }}
 .st-key-champ {{ background: rgba(21,23,27,.86); border: 1px solid #5b616b; border-radius: 2.2rem; padding: .45rem .45rem .45rem 1.1rem; align-items: center; }}
 .st-key-champ:focus-within {{ border-color: {ENCRE}; }}
 .st-key-champ [data-testid="stTextInputRootElement"], .st-key-champ [data-testid="stTextInputRootElement"] * {{ background: transparent; border: 0; box-shadow: none; }}
@@ -139,9 +140,6 @@ h1.accroche {{ font-size: clamp(2.7rem, 6.1vw, 5.6rem); line-height: .99; font-w
 .chiffres {{ display: flex; flex-wrap: wrap; gap: .6rem 3.4rem; margin: 1.6rem 0 0; padding: 0; }}
 .chiffres div {{ color: {DOUX}; font-size: .95rem; }}
 .chiffres b {{ display: block; color: {ENCRE}; font-weight: 300; font-size: 2.2rem; line-height: 1.1; letter-spacing: -.03em; }}
-@keyframes monter {{ from {{ opacity: 0; transform: translateY(18px); }} }}
-@keyframes poser {{ from {{ opacity: 0; transform: scale(1.05); }} }}
-@media (prefers-reduced-motion: reduce) {{ .terre, h1.accroche, .st-key-accueil .chapeau {{ animation: none; }} }}
 @media (max-width: 900px) {{ .block-container {{ padding: 1.2rem 1.2rem 3rem; }} .terre {{ width: 150vw; left: 5vw; top: -30vw; opacity: .45; }} .voile {{ background: linear-gradient(rgba(0,0,0,.25), {FOND} 75%); }} .ici {{ display: none; }}
   .st-key-feuille {{ padding: 1.4rem 1.1rem; }} .st-key-barre {{ gap: .8rem; flex-wrap: nowrap; }} .st-key-barre .enseigne {{ font-size: 1rem; white-space: nowrap; }} .st-key-barre button p {{ font-size: .82rem; white-space: nowrap; }} table.suivi td.a {{ width: 8rem; }} }}
 </style>
@@ -149,11 +147,11 @@ h1.accroche {{ font-size: clamp(2.7rem, 6.1vw, 5.6rem); line-height: .99; font-w
 
 
 def appliquer() -> None:
-    st.html(CSS)
+    st.html(CSS + mouvement.CSS)
 
 
 def terre() -> None:
-    """Le fond de l'accueil : la Terre vue de l'espace, et un repère sur le Maroc. Photo : NASA, Blue Marble, domaine public."""
+    """La Terre vue de l'espace, et un repère sur le Maroc. Dans chaque page, mais visible à l'accueil seulement : elle peut ainsi reculer sans saut. Photo : NASA, Blue Marble, domaine public."""
     st.html('<div class="terre"><div class="ici"><span>Maroc</span></div></div><div class="voile"></div>')
 
 

@@ -53,7 +53,6 @@ def _chiffres() -> str:
 
 
 def afficher() -> None:
-    style.terre()
     style.barre()
     with st.container(key="accueil"):
         style.bloc('<h1 class="accroche">Le climat du Maroc,<br>jusqu\'en 2100.</h1>'
@@ -69,7 +68,8 @@ def afficher() -> None:
         if limite := _limite_du_jour():
             style.bloc(style.avis(limite))
         if refus := st.session_state.get("refus"):
-            style.bloc(style.avis(refus))
+            with st.container(key="refus"):
+                style.bloc(style.avis(refus))
         if (autre := lanceur.en_cours()) is not None and st.button("Suivre l'étude en cours"):
             st.query_params["execution"] = autre
             st.rerun()

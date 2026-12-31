@@ -11,7 +11,7 @@ import streamlit as st
 
 from src.agents.contrats import Fait, variable_de
 from src.config import charger_config
-from src.interface import recit, style
+from src.interface import mouvement, recit, style
 from src.rapport import cartes_du_rapport as cartes
 from src.rapport.assemblage import COLONNES_MAX, _cellule, valeur_signee
 from src.rapport.faits import SCENARIOS, _nombre, _unite, indicateurs_demandes
@@ -30,14 +30,15 @@ def nom_zone(z: str) -> str:
     return charger_config()["zones"][z]["nom"]
 
 
-def fiche(f: Fait) -> str:
-    """La valeur choisie, avec tout ce qu'il faut pour ne pas la citer de travers."""
+def fiche(f: Fait, avant: Fait | None = None) -> str:
+    """La valeur choisie, avec tout ce qu'il faut pour ne pas la citer de travers. `avant` : la valeur affichée juste avant."""
     accord = ""
     if f.accord:
         oui, total = f.accord.split("/")
         accord = f"{oui} modèles sur {total} donnent le même sens de changement. "
     nombre, unite = _nombre(f.valeur, f.unite, True), _unite(f.valeur, f.unite)
-    return (f'<p class="valeur{" longue" if len(nombre) > 3 else ""}">{escape(nombre)}<small>{escape(unite)}</small></p>'
+    ancien = _nombre(avant.valeur, avant.unite, True) if avant and avant.unite == f.unite else ""
+    return (f'<p class="valeur{" longue" if len(nombre) > 3 else ""}">{mouvement.rouler(escape(nombre), ancien)}<small>{escape(unite)}</small></p>'
             f'<p class="chapeau">{style.texte(f"{NOMS[f.indicateur]}, {nom_zone(f.zone)}, {f.periode}, {SCENARIOS[f.scenario]}, par rapport à 1981-2014\u00a0: {valeur_signee(f)}.")}</p>'
             f'<p class="note">{style.texte(f"{accord}{f.formule_autorisee}. Repère dans le rapport : {f.id}.")}</p>')
 
@@ -51,12 +52,22 @@ def _graduations(bas: float, haut: float) -> list[float]:
     return [k * pas for k in range(math.floor(bas / pas), math.ceil(haut / pas) + 1)]
 
 
-def intervalles(faits: list[Fait], choisi: Fait) -> str:
-    """Les deux scénarios sur le même axe : la valeur, et l'intervalle du 10e au 90e centile. Le choix en cours est en couleur."""
+def _sur_l_axe(faits: list[Fait], choisi: Fait) -> tuple[list[Fait], list[float]]:
+    """Les scénarios à montrer ensemble, et les repères de leur axe."""
     siens = sorted((f for f in faits if (f.indicateur, f.zone, f.periode) == (choisi.indicateur, choisi.zone, choisi.periode) and f.borne_basse is not None), key=lambda f: f.scenario)
+    return siens, _graduations(min(f.borne_basse for f in siens), max(f.borne_haute for f in siens)) if siens else []
+
+
+def intervalles(faits: list[Fait], choisi: Fait, avant: Fait | None = None) -> str:
+    """Les deux scénarios sur le même axe : la valeur, et l'intervalle du 10e au 90e centile. Le choix en cours est en couleur.
+
+    Les barres glissent depuis les anciennes seulement si l'axe est le même : sinon, le trajet n'aurait pas de sens.
+    """
+    siens, reperes = _sur_l_axe(faits, choisi)
     if not siens:
         return ""
-    reperes = _graduations(min(f.borne_basse for f in siens), max(f.borne_haute for f in siens))
+    anciens, vieux = _sur_l_axe(faits, avant) if avant and avant.indicateur == choisi.indicateur else ([], [])
+    depuis = {f.scenario: f for f in anciens} if vieux == reperes else {}
     debut, etendue = reperes[0], reperes[-1] - reperes[0]
     decimales = 0 if all(float(v).is_integer() for v in reperes) else 1
 
@@ -68,8 +79,12 @@ def intervalles(faits: list[Fait], choisi: Fait) -> str:
     traits = "".join(f'<i class="repere{" zero" if v == 0 else ""}" style="left:{x(v)}"></i><span class="gradue" style="left:{x(v)}">{signe(v)}</span>' for v in reperes)
     for f in siens:
         largeur = f"{(f.borne_haute - f.borne_basse) / etendue * 100:.1f}%"
-        traits += (f'<div class="barre-s{" choisie" if f.id == choisi.id else ""}"><span style="left:{x(f.borne_basse)}">{escape(SCENARIOS[f.scenario])}</span>'
-                   f'<b style="left:{x(f.borne_basse)};width:{largeur}"></b><em style="left:{x(f.valeur)}"></em></div>')
+        o, glisse, ecart, point = depuis.get(f.scenario), " pousse", "", ""
+        if o:
+            glisse, ecart, point = " glisse", f";--d:{(o.borne_basse - f.borne_basse) / etendue * 100:.1f}", f";--d:{(o.valeur - f.valeur) / etendue * 100:.1f}"
+        taille = f";--e:{(o.borne_haute - o.borne_basse) / (f.borne_haute - f.borne_basse):.3f}" if o and f.borne_haute > f.borne_basse else ""
+        traits += (f'<div class="barre-s{" choisie" if f.id == choisi.id else ""}{glisse}"><span style="left:{x(f.borne_basse)}{ecart}">{escape(SCENARIOS[f.scenario])}</span>'
+                   f'<b style="left:{x(f.borne_basse)};width:{largeur}{ecart}{taille}"></b><em style="left:{x(f.valeur)}{point}"></em></div>')
     return f'<div class="intervalles">{traits}</div><p class="note">Changement ({escape(choisi.unite)}) : la valeur, et du 10e au 90e centile.</p>'
 
 
@@ -133,15 +148,18 @@ def afficher(info: dict) -> None:
     periode = _choisir(c, "Période", sorted({f.periode for f in faits}), f"periode_{i}", str)
     scenario = _choisir(d, "Scénario", sorted({f.scenario for f in faits}), f"scenario_{i}", lambda x: SCENARIOS[x])
     choisi = next((f for f in faits if (f.indicateur, f.zone, f.periode, f.scenario) == (code, zone, periode, scenario)), None)
+    cle = f"choix_{i}"
+    ancien = mouvement.precedent(cle, (code, zone, periode, scenario))
+    avant = next((f for f in faits if (f.indicateur, f.zone, f.periode, f.scenario) == ancien), None)
     variable = variable_de(code)
     if code in cartes.UNITES:
         gauche, milieu, droite = st.columns([1, 1.35, .85], gap="large")
     else:                                                # pas de carte : deux colonnes, sans trou au milieu
         gauche, droite = st.columns(2, gap="large")
     with gauche:
-        style.bloc(fiche(choisi) + intervalles(faits, choisi) if choisi else style.avis("Pas de valeur pour ce choix."))
+        style.bloc(fiche(choisi, avant) + intervalles(faits, choisi, avant) if choisi else style.avis("Pas de valeur pour ce choix."))
     if code in cartes.UNITES:
-        with milieu:
+        with milieu, st.container(key=f"carte_{mouvement.tour(cle)}"):
             _montrer_carte(etat, variable, code, periode, scenario, zone)
     with droite:
         style.bloc(parts(etat.get("incertitude") or [], variable, periode))
